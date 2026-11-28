@@ -1457,11 +1457,10 @@ button:disabled { opacity:.45; }
 .reference-ai-status {display:flex;align-items:center;gap:4px;color:#7b8892;margin:6px 0;font-size:10px;}
 .reference-ai-status button {border:0;padding:2px 4px;color:var(--sr-accent);}
 .reference-empty {font-size:11px;color:#6e7f8b;line-height:1.5;}
-.reference-other-differences,.reference-library-assistance,.reference-sharing {border-top:1px solid #e2e9ee;margin-top:14px;padding-top:12px;}
+.reference-other-differences,.reference-sharing {border-top:1px solid #e2e9ee;margin-top:14px;padding-top:12px;}
 .unified-reference-content summary {cursor:pointer;font-size:11px;line-height:1.5;}
 .reference-readonly-row {padding:8px 0;border-bottom:1px solid #eaf0f4;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere;}
 .reference-readonly-row small {font-size:10px;color:#788691;}
-.reference-library-assistance>summary {display:flex;align-items:center;gap:5px;color:#426e8c;}
 .unified-reference-preview {border:0;border-top:1px solid #e2e9ee;border-radius:0;background:transparent;margin-top:14px;padding-top:12px;overflow:hidden;}
 .unified-reference-preview .comparison-confirmation {background:transparent;padding:10px;margin:0;border:0;}
 .unified-reference-preview .comparison-before-after>div {background:#fff;}
@@ -1592,8 +1591,6 @@ body:has(.unified-reference-workflow) .figma-help {bottom:76px;}
 .reference-row-recommendation.suggested{color:#73818b}
 .reference-other-actions{margin-top:16px}
 .reference-other-actions>h3{font-size:10px;font-weight:500;color:#7c8790;margin:0 0 5px}
-.reference-other-actions .reference-library-assistance{margin:0;padding:0;border:0}
-.reference-other-actions .reference-library-assistance>summary,
 .unified-reference-workflow .reference-share-action{display:flex;align-items:center;gap:7px;width:100%;padding:9px 3px;border:0;background:transparent;border-radius:4px;color:#485b69;font-size:11px;text-align:left;list-style:none}
 .reference-other-actions summary::-webkit-details-marker{display:none}
 .reference-other-actions summary>span,.reference-share-action>span{flex:1}
