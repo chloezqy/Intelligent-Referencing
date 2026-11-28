@@ -1,5 +1,5 @@
 import type {UIElement} from './types';
-import {applyPatches,changedPatches,layoutPatches,libraryProposal,proposalPatches,roots,validatePatches,type EditProposal,type Patch} from './editing';
+import {applyPatches,changedPatches,layoutPatches,libraryProposal,proposalPatches,roots,validatePatches,STYLE_KEYS,descendants,type EditProposal,type Patch} from './editing';
 import {layerStyleProposal} from './layerStyleReference';
 export const ACTION_CATEGORIES=['Colors','Text','Corners','Shadow','Spacing'] as const;
 export type ActionCategory=typeof ACTION_CATEGORIES[number];
@@ -36,4 +36,21 @@ export function unevenSpacing(ids:string[],nodes:UIElement[]):{gaps:number[];gap
  const gaps=ordered.slice(1).map((n,i)=>n[axis]-ordered[i][axis]-ordered[i][size]);
  if(Math.min(...gaps)<0||Math.max(...gaps)-Math.min(...gaps)<1)return null;
  try{const patches=changedPatches(nodes,layoutPatches(ids,nodes,'spacing'));if(!patches.length)return null;return {gaps,gap:gaps.reduce((a,b)=>a+b,0)/gaps.length,patches};}catch{return null;}
+}
+const LEVEL_NAMES:Record<string,string>={productImage:'Image',productTitle:'Title',primaryCTA:'Button',secondaryCTA:'Button',price:'Price',originalPrice:'Price',rating:'Rating',favorite:'Favorite',badge:'Badge',searchBar:'Search bar',filterChip:'Chip',stepper:'Stepper',navTitle:'Title',tabIcon:'Icon',errorBanner:'Banner'};
+const humanize=(value:string)=>value.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+/** "Copy from" levels for a picked source: the object itself, then its direct children that carry their own styles. */
+export function sourceLevels(rootId:string,nodes:UIElement[]):{id:string;label:string}[]{
+ const root=nodes.find(n=>n.id===rootId);if(!root)return [];
+ const styled=(n:UIElement)=>STYLE_KEYS.some(key=>n[key as keyof UIElement]!==undefined&&n[key as keyof UIElement]!=='');
+ const seen=new Set<string>(),children=nodes.filter(n=>n.parent===rootId&&styled(n)).flatMap(n=>{const name=LEVEL_NAMES[n.role||'']||(n.type.charAt(0).toUpperCase()+n.type.slice(1));if(seen.has(name))return [];seen.add(name);return [{id:n.id,label:name}];});
+ return children.length?[{id:root.id,label:`Whole ${humanize(root.type)}`},...children]:[];
+}
+/** Targets for a "Copy from" level: the selection itself for the whole object, otherwise the
+ *  matching layers inside the selection (same type and role as the chosen child). */
+export function levelTargets(ids:string[],nodes:UIElement[],levelId:string|null,rootId:string|null):string[]{
+ if(!levelId||!rootId||levelId===rootId)return ids;
+ const level=nodes.find(n=>n.id===levelId);if(!level)return ids;
+ const matches=descendants(ids,nodes).filter(n=>!ids.includes(n.id)&&n.type===level.type&&(!level.role||n.role===level.role));
+ return matches.length?matches.map(n=>n.id):ids;
 }

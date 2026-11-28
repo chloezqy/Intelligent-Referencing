@@ -6,7 +6,7 @@ import {wrapsMockText,mockContentPadding} from '../mockPresentation';
 import {previewSpotlightNodes} from '../previewSpotlight';
 import ReferenceActions from './ReferenceActions';
 import {appendGestureSamples} from '../gestureSamples';
-import {canvasSelectionTarget,nestedSelection,mergeLayerSelection,canvasMarqueeTargets,isSelectionDrag} from '../selectionInteraction';
+import {canvasSelectionTarget,nestedSelection,mergeLayerSelection,canvasMarqueeTargets,isSelectionDrag,pickSourceTarget} from '../selectionInteraction';
 import {toolDragIntent,moveTargets,movePositions,Positions} from '../toolInteraction';
 import {useSemanticSuggestions} from '../useSemanticSuggestions';
 import {PANEL_SCOPES,scopeMatchCounts,scopeScreens} from '../gestureContext';
@@ -111,6 +111,10 @@ export default function Canvas({
 
   const pendingPointer=useRef<{id:number;start:Point;screenStart:Point;screenPoints:Point[];path:Point[];lastSampleTime:number;node:UIElement|null;rawNodeId:string|null;shift:boolean;deep:boolean;previous:InferredReference|null;dragging:boolean;tool:ToolMode;moveNodes:UIElement[]}|null>(null);
   const lastLayerClick=useRef<{id:string;at:number;point:Point}|null>(null);
+  // Source picking: the last pick (so a double-click can drill into it) and the object a click would pick.
+  const lastPick=useRef<{id:string;at:number;point:Point;picked:string|null}|null>(null);
+  const [pickHoverId,setPickHoverId]=useState<string|null>(null);
+  useEffect(()=>{if(!pickingSource)setPickHoverId(null);},[pickingSource]);
   const [movingIds,setMovingIds]=useState<string[]>([]);
   const panPoint=useRef<Point|null>(null);
   // Gesture & Marquee Path
@@ -235,7 +239,12 @@ export default function Canvas({
       setIsPanning(true);panPoint.current={x:e.clientX,y:e.clientY};containerRef.current?.setPointerCapture(e.pointerId);return;
     }
     setGestureNotice('');
-    if(pickingSource){if(node)onPickSource(node.id);return;}
+    const recentPick=lastPick.current,doublePick=!!(node&&recentPick&&recentPick.id===node.id&&e.timeStamp-recentPick.at<500&&Math.hypot(e.clientX-recentPick.point.x,e.clientY-recentPick.point.y)<6);
+    if(pickingSource||doublePick){
+      if(node){const target=pickSourceTarget(node.id,nodes,{deep:e.metaKey||e.ctrlKey,drill:doublePick,current:doublePick?recentPick!.picked:sourceId,selected:confirmedRef?.selectedIds||[]});if(target)onPickSource(target.id);lastPick.current=doublePick?null:{id:node.id,at:e.timeStamp,point:{x:e.clientX,y:e.clientY},picked:target?.id||null};}
+      return;
+    }
+    lastPick.current=null;
     if(node?.library&&toolMode==='pointer'){commitClick(node,false,inferredRef);return;}
     if(toolMode!=='reference'||!e.shiftKey){
       additiveBase.current=[];
@@ -480,6 +489,8 @@ export default function Canvas({
 
   return (
     <div
+      onMouseOver={pickingSource?(event=>{const id=(event.target as HTMLElement).closest?.('[data-canvas-node]')?.getAttribute('data-canvas-node');const next=id?pickSourceTarget(id,nodes,{selected:confirmedRef?.selectedIds||[]})?.id||null:null;setPickHoverId(previous=>previous===next?previous:next);}):undefined}
+      onMouseLeave={()=>setPickHoverId(null)}
       className={`relative w-full h-full overflow-clip bg-[#f5f5f5] select-none
         ${isPanning || isSpacePressed ? 'cursor-grab' : selectionState === 'drawing' ? 'cursor-crosshair' : toolMode === 'pan' ? 'cursor-grab' : 'cursor-default'}`}
     >
@@ -546,6 +557,7 @@ export default function Canvas({
 
           {sharedReferences.filter(ref=>ref.id===activeSharedId&&!ref.archivedAt).flatMap(ref=>nodes.filter(n=>ref.elementIds.includes(n.id)).map(node=><div key={`shared-${ref.id}-${node.id}`} className={`shared-target absolute pointer-events-none z-20 ${ref.sourceUser==='A'?'shared-a':'shared-b'}`} style={{left:node.x-2,top:node.y-2,width:node.w+4,height:node.h+4,borderRadius:(node.radius||0)+2,borderWidth:2/transform.scale}}/>))}
 
+          {pickingSource&&pickHoverId&&pickHoverId!==sourceId&&nodes.filter(n=>n.id===pickHoverId).map(n=><div key={`pick-${n.id}`} className="source-outline is-candidate absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}/>)}
           {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
           {(previewing||spotlightNodes.length>0)&&<svg data-canvas-spotlight={previewing?'gesture':'comparison'} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
             <defs><mask id="selection-preview-focus" maskUnits="userSpaceOnUse" x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale}>

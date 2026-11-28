@@ -1045,8 +1045,6 @@ button:disabled { opacity:.45; }
 
 .layer-reference-pick{display:flex;justify-content:flex-start;margin:12px 0;}
 .layer-reference-pick button{display:inline-flex;align-items:center;gap:8px;}
-.layer-reference-result{margin:8px 0;min-width:0;}
-.layer-reference-result>.element-preview{display:block;width:min(100%,240px);height:80px;margin:6px 0;}
 
 .color-style-recommendation{display:flex;align-items:center;gap:10px;margin:10px 0;}
 .color-style-recommendation>i,.color-style-alternative>i{width:28px;height:28px;border:1px solid #ddd;border-radius:6px;flex-shrink:0;}
@@ -1149,59 +1147,6 @@ button:disabled { opacity:.45; }
 
 .navigation-rail .rail-button[aria-label="Layers"].active{color:var(--sr-accent);background:#e5f4ff;}
 
-.layer-reference-cards {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.layer-reference-card {
-  display:grid;
-  grid-template-rows:auto 1fr auto;
-  gap:12px;
-  min-width:0;
-  min-height:208px;
-  padding:12px;
-  border:1px solid #e0e5e9;
-  border-radius:12px;
-  background:#f9fbfc;
-}
-.layer-reference-label {font-size:12px;font-weight:500;color:#69636e;}
-.layer-reference-thumbnails {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.layer-reference-thumbnails .element-preview {
-  display:block;
-  width:100%;
-  height:108px;
-}
-.layer-reference-thumbnails > div {flex:1 1 48px;min-width:0;}
-.layer-reference-name {
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:2;
-  overflow:hidden;
-  overflow-wrap:anywhere;
-  font-size:14px;
-  font-weight:600;
-  line-height:1.3;
-  color:#242c31;
-}
-.layer-reference-empty {
-  grid-row:2 / 4;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  color:#716b78;
-  font-size:12px;
-  font-weight:400;
-  text-align:center;
-}
 
 .library-change-category {
   margin-inline-start:16px;
@@ -1538,96 +1483,9 @@ body:has(.unified-reference-workflow) .figma-help {bottom:76px;}
 .reference-role-thumbnail {display:flex;min-width:0;flex:1;height:100%;align-items:center;justify-content:center;}
 .unified-reference-workflow {container-type:inline-size;}
 
-/* Selection AI flow: compact actions, category review, direct application and undo. */
-.native-design-editor .design-ai-actions,.figma-page-inspector .design-ai-actions {margin:4px 12px 16px;border:1px solid #cce5fa;border-radius:12px;background:linear-gradient(145deg,#f0f8ff 0%,#fafdff 46%,#f3f7ff 100%);box-shadow:0 2px 4px #1677be06,0 6px 20px #1677be09,inset 0 1px 0 #fff;padding:12px;container-type:inline-size;min-width:0;color:#1e1e1e;font-size:11px;line-height:16px;}
-.design-ai-actions .ai-actions-heading {padding:0;margin:0 0 12px;border:0;border-radius:0;background:transparent;color:#165d94;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-.design-ai-actions .ai-actions-heading strong {font-size:11px;font-weight:600;flex:1;}
-.design-ai-actions .ai-actions-heading small {font-size:10px;line-height:18px;color:#5681a2;background:#e5f1fc;border:1px solid #d7e9f8;border-radius:20px;padding:0 6px;white-space:nowrap;}
-.design-ai-actions .ai-actions-body {padding:0;display:flex;flex-direction:column;gap:10px;}
-.design-ai-actions .ai-flow-icon {display:block;flex-shrink:0;width:14px;height:14px;object-fit:contain;}
-.design-ai-actions .ai-flow-icon-send {width:24px;height:24px;}
-.design-ai-actions button {font:inherit;cursor:pointer;}
-.design-ai-actions button:disabled {cursor:not-allowed;opacity:.45;}
-.design-ai-actions .ai-flow-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
-.design-ai-actions .ai-flow-actions button {display:flex;flex:1;align-items:center;justify-content:center;gap:8px;min-width:0;padding:8px 6px;border:1px solid #dce8f2;border-radius:7px;background:#ffffffd9;color:#385971;white-space:normal;line-height:15px;box-shadow:0 1px 2px #254d7205;}
-.design-ai-actions .ai-flow-actions button[aria-pressed=true] {background:var(--sr-accent-soft);color:var(--sr-accent-strong);border-color:var(--sr-accent-border);}
-.design-ai-actions .ai-flow-actions button:hover:not(:disabled) {border-color:#8fc9f5;background:#e5f3ff;}
-.design-ai-actions .ai-flow-suggestion {display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #dceaf7;border-radius:8px;background:#ffffffb8;min-width:0;}
-.design-ai-actions .ai-flow-message {display:flex;align-items:flex-start;gap:8px;}
-.design-ai-actions .ai-flow-message p {font-size:11px;line-height:16px;margin:0;min-width:0;overflow-wrap:anywhere;}
-.design-ai-actions .ai-flow-categories {display:flex;flex-wrap:wrap;gap:4px;}
-.design-ai-actions .ai-flow-categories button {display:flex;gap:5px;padding:3px 7px;border:1px solid #cce3f6;border-radius:6px;background:#fff;color:#007be5;}
-.design-ai-actions .ai-flow-categories button span {color:#5ab4f5;}
-.design-ai-actions .ai-flow-categories button[aria-pressed=true] {background:var(--sr-accent);color:white;}
-.design-ai-actions .ai-flow-categories button[aria-pressed=true] span {color:#cdebff;}
-.design-ai-actions .ai-flow-footer {display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
-.design-ai-actions .ai-flow-footer button,.design-ai-actions .ai-flow-suggestion>button {padding:4px 8px;border:0;border-radius:5px;background:transparent;color:#757575;}
-.design-ai-actions .ai-flow-footer .ai-flow-primary {padding:4px 12px;background:var(--sr-accent);color:#fff;}
-.design-ai-actions .ai-flow-footer button:first-child:not(.ai-flow-primary) {color:#007be5;}
-.design-ai-actions .ai-flow-details-heading {display:flex;align-items:center;justify-content:space-between;padding:0 2px;}
-.design-ai-actions .ai-flow-details-heading button {display:grid;place-items:center;padding:3px;border:0;background:transparent;border-radius:3px;}
-.design-ai-actions .ai-flow-details-heading button[aria-pressed=true] {background:var(--sr-accent-soft);}
-.design-ai-actions .ai-flow-details {margin-top:8px;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;}
-.design-ai-actions .ai-flow-change {background:white;padding:5px 8px;border-radius:5px;min-width:0;}
-.design-ai-actions .ai-flow-change small {display:block;color:#757575;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere;}
-.design-ai-actions .ai-flow-change>div {display:flex;gap:7px;align-items:center;min-height:20px;}
-.design-ai-actions .ai-flow-change span {min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-.design-ai-actions .ai-flow-change b {color:#757575;font-weight:400;}
-.design-ai-actions .ai-flow-change i {display:block;width:14px;height:14px;flex-shrink:0;border:1px solid #00000029;border-radius:3px;}
-.design-ai-actions .ai-flow-layout {position:relative;}
-.design-ai-actions .ai-flow-layout>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:2px;background:#e8f0f780;border:1px solid #dfeaf3;border-radius:7px;padding:2px;flex-wrap:wrap;}
-.design-ai-actions .ai-flow-layout>div:first-child button {display:grid;place-items:center;width:auto;min-width:24px;flex:1;height:28px;padding:0;border:0;border-radius:5px;background:transparent;}
-.design-ai-actions .ai-flow-layout>div:first-child .ai-flow-icon {width:16px;height:16px;}
-.design-ai-actions .ai-flow-layout>div:first-child>span {height:16px;width:1px;background:#d9d9d9;}
-.design-ai-actions .ai-flow-more {position:absolute;z-index:10;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;padding:8px 0;background:#fff;border:1px solid #e5e5e5;box-shadow:0 3px 12px #0002;border-radius:6px;width:min(208px,100%);min-width:0;max-width:100%;}
-.design-ai-actions .ai-flow-more button {text-align:left;border:0;padding:5px 12px;background:transparent;}
-.design-ai-actions .ai-flow-more button:hover:not(:disabled),.design-ai-actions .ai-flow-layout button:hover:not(:disabled) {background:#e5f4ff;}
-.design-ai-actions .ai-command {display:flex;align-items:center;gap:8px;margin:0;padding:6px 6px 6px 10px;border:1px solid #cfe2f3;border-radius:8px;background:#fff;box-shadow:0 1px 3px #1677be05;}
-.design-ai-actions .ai-command input {min-width:0;width:100%;padding:3px 0;border:0;background:transparent;font:inherit;outline:none;color:#1e1e1e;}
-.design-ai-actions .ai-command input::placeholder {color:#757575;}
-.design-ai-actions .ai-command:focus-within {outline:1px solid var(--sr-accent);}
-.design-ai-actions .ai-command button {display:grid;place-items:center;opacity:1;padding:0;border:0;border-radius:5px;background:var(--sr-accent);}
-.design-ai-actions .ai-command button:disabled {background:transparent;opacity:.5;}
-.design-ai-actions .ai-flow-user {align-self:flex-start;margin:0;padding:4px 8px;background:#f5f5f5;border-radius:6px;overflow-wrap:anywhere;max-width:100%;}
-.design-ai-actions .ai-flow-source {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-.design-ai-actions .ai-flow-source label {flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:10px;color:#757575;}
-.design-ai-actions .ai-flow-source select {width:100%;min-width:0;border:1px solid #ddd;border-radius:5px;background:#fff;padding:6px;font-size:11px;color:#1e1e1e;}
-.design-ai-actions .ai-flow-source button {background:#f5f5f5;border:0;border-radius:5px;padding:5px 8px;align-self:flex-end;}
-.design-ai-actions .ai-flow-source p {width:100%;margin:0;font-size:10px;color:#757575;}
-.design-ai-actions .ai-actions-empty {margin:0;color:#757575;}
-
-.design-ai-actions button:focus-visible {outline:2px solid var(--sr-accent);outline-offset:2px;}
-
-.design-ai-actions .ai-actions-emblem {display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#d2ebff,#e5edff);box-shadow:inset 0 0 0 1px #b9daf555;flex-shrink:0;}
-.design-ai-actions .ai-flow-review {min-width:0;}
-.design-ai-actions .ai-flow-review summary {font-size:10px;color:#66859e;cursor:pointer;line-height:18px;}
-.design-ai-actions .ai-flow-review summary:hover {color:#007be5;}
-.design-ai-actions .ai-flow-details-heading {gap:8px;}
-.design-ai-actions .ai-flow-details-heading strong {font-size:10px;font-weight:500;color:#56728a;}
-.design-ai-actions .ai-flow-source {gap:8px;}
-.design-ai-actions .ai-flow-source label {flex-basis:140px;}
-.design-ai-actions .ai-flow-source button {color:#007be5;background:#e5f3ff;border-radius:6px;}
-.design-ai-actions .ai-flow-footer button {min-width:0;overflow-wrap:anywhere;}
-.design-ai-actions .ai-flow-footer .ai-flow-primary {border-radius:6px;box-shadow:0 1px 2px #007be51a;}
-.design-ai-actions .ai-flow-more button {white-space:normal;overflow-wrap:anywhere;}
-@container (max-width: 205px) {
- .design-ai-actions .ai-flow-actions {grid-template-columns:minmax(0,1fr);}
- .design-ai-actions .ai-flow-actions button {justify-content:flex-start;padding:7px 10px;}
- .design-ai-actions .ai-flow-source button {width:100%;}
- .design-ai-actions .ai-flow-change>div {flex-wrap:wrap;gap:4px;}
- .design-ai-actions .ai-flow-change span {flex-basis:calc(50% - 24px);}
- .design-ai-actions .ai-flow-layout>div:first-child button {min-width:28px;}
-}
-@container (min-width: 340px) {
- .design-ai-actions .ai-flow-details {max-height:240px;}
- .design-ai-actions .ai-flow-change {padding:6px 10px;}
-}
 
 /* Shared AI identity and a useful page-level empty state. */
 .prototype-ai-icon {flex-shrink:0;color:var(--sr-accent);}
-.figma-page-inspector .design-ai-actions.is-empty {margin:12px;padding:12px;border-bottom:1px solid #cce5fa;}
-.design-ai-actions.is-empty .ai-actions-heading {margin-bottom:6px;}
-.design-ai-actions.is-empty .ai-actions-empty {padding-left:34px;font-size:11px;line-height:17px;color:#66839a;}
 .prototype-description {margin:0 0 16px;color:#66839a;font-size:12px;line-height:1.5;}
 .canvas-toolstrip .canvas-tool-active .prototype-ai-icon,.primary-action .prototype-ai-icon {color:inherit;}
 
@@ -1917,7 +1775,6 @@ button.primary-action,
 .sender-share-popover .share-form-footer .primary-action,
 .interpretation-adjustments .confirm-reference,
 .review-focus-actions>button.accept-interpretation,
-.design-ai-actions .ai-flow-footer .ai-flow-primary,
 .header-actions .figma-share-placeholder,
 .inspector-share-actions>button.figma-share-button {
   background:var(--sr-accent);color:#fff;border:1px solid var(--sr-accent)!important;
@@ -1933,10 +1790,9 @@ button.primary-action,
 .unified-reference-workflow .reference-workflow-footer .primary-action,
 .sender-share-popover .share-form-footer .primary-action,
 .interpretation-adjustments .confirm-reference,
-.review-focus-actions>button.accept-interpretation,
-.design-ai-actions .ai-flow-footer .ai-flow-primary { padding:7px 14px; }
-:is(button.primary-action,.interpretation-adjustments .confirm-reference,.review-focus-actions>button.accept-interpretation,.design-ai-actions .ai-flow-footer .ai-flow-primary,.header-actions .figma-share-placeholder,.inspector-share-actions>button.figma-share-button):hover:not(:disabled) { background:var(--sr-accent-hover); }
-:is(button.primary-action,.design-ai-actions .ai-flow-footer .ai-flow-primary,.interpretation-adjustments .confirm-reference):disabled { opacity:.45; }
+.review-focus-actions>button.accept-interpretation { padding:7px 14px; }
+:is(button.primary-action,.interpretation-adjustments .confirm-reference,.review-focus-actions>button.accept-interpretation,.header-actions .figma-share-placeholder,.inspector-share-actions>button.figma-share-button):hover:not(:disabled) { background:var(--sr-accent-hover); }
+:is(button.primary-action,.interpretation-adjustments .confirm-reference):disabled { opacity:.45; }
 
 /* Secondary button: alternatives next to a primary (Cancel, Keep my drawn selection, Continue sharing). */
 .secondary-action,
@@ -1949,13 +1805,6 @@ button.primary-action,
 .interpretation-adjustments .secondary-action { width:100%; }
 :is(.secondary-action,.confirmation-actions button:not(.primary-action)):hover:not(:disabled) { background:var(--sr-surface-muted); }
 
-/* Text button: low-emphasis actions in a row (Dismiss, View library, Undo). */
-.design-ai-actions .ai-flow-footer button:not(.ai-flow-primary),
-.design-ai-actions .ai-flow-footer button:first-child:not(.ai-flow-primary) {
-  background:transparent;border:0;color:var(--sr-accent-strong);font-size:var(--sr-text-md);font-weight:500;
-  padding:7px 8px;border-radius:var(--sr-radius-md);
-}
-.design-ai-actions .ai-flow-footer button:not(.ai-flow-primary):hover:not(:disabled) { background:var(--sr-accent-soft); }
 
 /* Send button: the same light-accent button in every composer. */
 .interpretation-composer button,
@@ -2000,3 +1849,143 @@ button.primary-action,
 .error-screen-card details { margin-bottom:16px;font-size:var(--sr-text-sm);color:var(--sr-text-muted); }
 .error-screen-card pre { margin:6px 0 0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sr-surface-muted);border-radius:var(--sr-radius-sm);font-size:var(--sr-text-sm);color:var(--sr-text); }
 .error-screen-actions { display:flex;gap:8px; }
+
+/* ===== AI actions panel =====
+   Type scale: 14px/500 titles and the primary button; 13px/400 body and controls;
+   12px muted meta. Nothing smaller. One filled button per state. */
+.design-ai-actions {
+  --ai-text:#1f2a33; --ai-muted:#7f8f9c; --ai-line:#dbe7f1; --ai-track:#e8f0f7;
+  --ai-on-bg:#e7f1fa; --ai-on-text:#245d8c; --ai-on-line:#b9d5ec;
+}
+.native-design-editor .design-ai-actions,.figma-page-inspector .design-ai-actions {
+  margin:4px 12px 16px;padding:14px;border:1px solid #cce5fa;border-radius:14px;
+  background:linear-gradient(145deg,#f0f8ff 0%,#fafdff 46%,#f3f7ff 100%);box-shadow:0 2px 4px #1677be06,0 6px 20px #1677be09,inset 0 1px 0 #fff;
+  container-type:inline-size;min-width:0;color:var(--ai-text);font-size:13px;line-height:1.4;
+}
+.design-ai-actions button { font:inherit;cursor:pointer; }
+.design-ai-actions button:disabled { cursor:not-allowed;opacity:.45; }
+.design-ai-actions button:focus-visible { outline:2px solid var(--sr-accent);outline-offset:2px; }
+.design-ai-actions .ai-flow-icon { display:block;flex-shrink:0;width:14px;height:14px;object-fit:contain; }
+.design-ai-actions .ai-flow-icon-send { width:24px;height:24px; }
+
+/* Header */
+.design-ai-actions .ai-actions-heading { display:flex;align-items:center;gap:10px;margin:0 0 12px; }
+.design-ai-actions .ai-actions-heading strong { flex:1;font-size:14px;font-weight:500;color:#165d94; }
+.design-ai-actions .ai-actions-emblem { display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border-radius:8px;background:linear-gradient(135deg,#d2ebff,#e5edff);box-shadow:inset 0 0 0 1px #b9daf555; }
+.design-ai-actions .ai-actions-emblem .ai-flow-icon { width:16px;height:16px; }
+.design-ai-actions .ai-actions-heading small { font-size:12px;color:var(--ai-muted);white-space:nowrap; }
+.design-ai-actions .ai-actions-body { display:flex;flex-direction:column;gap:12px;min-width:0; }
+.design-ai-actions .ai-actions-empty { margin:0;font-size:12px;color:var(--ai-muted); }
+.figma-page-inspector .design-ai-actions.is-empty { margin:12px; }
+.design-ai-actions.is-empty .ai-actions-heading { margin-bottom:6px; }
+
+/* Segmented controls: mode switch and Before | After */
+.design-ai-actions .ai-flow-modes,
+.design-ai-actions .ai-flow-segmented { display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:9px;background:var(--ai-track); }
+.design-ai-actions .ai-flow-modes button,
+.design-ai-actions .ai-flow-segmented button { min-width:0;padding:6px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:#5b6772;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.design-ai-actions .ai-flow-modes button:hover:not(:disabled):not([aria-pressed=true]),
+.design-ai-actions .ai-flow-segmented button:hover:not(:disabled):not([aria-pressed=true]) { background:#dce8f2; }
+.design-ai-actions .ai-flow-modes button[aria-pressed=true],
+.design-ai-actions .ai-flow-segmented button[aria-pressed=true] { background:#fff;border-color:#d6dce1;color:var(--ai-text); }
+
+/* Match library / copied source result */
+.design-ai-actions .ai-flow-result,
+.design-ai-actions .ai-flow-source { display:flex;flex-direction:column;gap:12px;min-width:0; }
+.design-ai-actions .ai-flow-summary { display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0; }
+.design-ai-actions .ai-flow-summary strong { min-width:0;font-size:14px;font-weight:500;overflow-wrap:anywhere; }
+.design-ai-actions .ai-flow-link { flex-shrink:0;padding:0;border:0;background:none;color:#3f7fae;font-size:12px; }
+.design-ai-actions .ai-flow-link:hover { text-decoration:underline; }
+.design-ai-actions .ai-flow-categories { display:flex;flex-wrap:wrap;gap:6px; }
+.design-ai-actions .ai-flow-categories button { display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--ai-line);border-radius:999px;background:#fff;color:#5b6772;font-size:13px; }
+.design-ai-actions .ai-flow-categories button[aria-pressed=true] { background:var(--ai-on-bg);color:var(--ai-on-text);border-color:transparent;box-shadow:inset 0 0 0 1px var(--ai-on-line); }
+.design-ai-actions .ai-flow-preview { display:flex;align-items:center;gap:12px; }
+.design-ai-actions .ai-flow-preview>span { font-size:12px;color:var(--ai-muted); }
+.design-ai-actions .ai-flow-preview .ai-flow-segmented { flex:1; }
+.design-ai-actions .ai-flow-review { border-top:1px solid var(--ai-line);border-bottom:1px solid var(--ai-line); }
+.design-ai-actions .ai-flow-review summary { display:flex;align-items:center;justify-content:space-between;padding:10px 0;cursor:pointer;list-style:none;font-size:13px;color:var(--ai-text); }
+.design-ai-actions .ai-flow-review summary::-webkit-details-marker { display:none; }
+.design-ai-actions .ai-flow-review summary svg { color:var(--ai-muted);transition:transform 160ms; }
+.design-ai-actions .ai-flow-review[open] summary svg { transform:rotate(180deg); }
+.design-ai-actions .ai-flow-details { display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto;padding-bottom:10px; }
+.design-ai-actions .ai-flow-change { min-width:0; }
+.design-ai-actions .ai-flow-change small { display:block;font-size:12px;color:var(--ai-muted);overflow-wrap:anywhere; }
+.design-ai-actions .ai-flow-change>div { display:flex;align-items:center;gap:6px;min-height:20px;font-size:13px; }
+.design-ai-actions .ai-flow-change span { min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.design-ai-actions .ai-flow-change b { font-weight:400;color:var(--ai-muted); }
+.design-ai-actions .ai-flow-change i { display:block;width:14px;height:14px;flex-shrink:0;border:1px solid #00000029;border-radius:3px; }
+
+/* Footer: one filled button, one ghost */
+.design-ai-actions .ai-flow-footer { display:flex;align-items:center;gap:8px; }
+.design-ai-actions .ai-flow-primary { flex:1;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:9px;background:var(--sr-accent);color:#fff;font-size:14px;font-weight:500; }
+.design-ai-actions .ai-flow-primary:hover:not(:disabled) { background:var(--sr-accent-hover); }
+.design-ai-actions .ai-flow-ghost { flex-shrink:0;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#5b6772;font-size:13px; }
+.design-ai-actions .ai-flow-ghost:hover:not(:disabled) { background:var(--ai-track); }
+.design-ai-actions .ai-flow-secondary { width:100%;padding:8px 12px;border:1px solid #d6dce1;border-radius:9px;background:#fff;color:var(--ai-text);font-size:13px; }
+.design-ai-actions .ai-flow-footer .ai-flow-secondary { width:auto;flex:1; }
+.design-ai-actions .ai-flow-secondary:hover:not(:disabled) { background:#f7f8f9; }
+.design-ai-actions .ai-flow-hint { margin:-4px 0 0;font-size:12px;color:#b4541f; }
+
+/* Pick source: waiting for a layer */
+.design-ai-actions .ai-flow-dropzone { display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border:1.5px dashed var(--ai-on-line);border-radius:10px;background:#f5f9fd;text-align:center; }
+.design-ai-actions .ai-flow-dropzone svg { color:#3f7fae;margin-bottom:6px; }
+.design-ai-actions .ai-flow-dropzone strong { font-size:14px;font-weight:500; }
+.design-ai-actions .ai-flow-dropzone small { font-size:12px;color:var(--ai-muted); }
+.design-ai-actions .ai-flow-or { margin:0;text-align:center;font-size:12px;color:var(--ai-muted); }
+.design-ai-actions .ai-flow-source select { width:100%;min-width:0;padding:8px 10px;border:1px solid #d6dce1;border-radius:9px;background:#fff;color:var(--ai-text);font-size:13px; }
+
+/* Messages sit flat in the panel (no nested card, no extra sparkle) */
+.design-ai-actions .ai-flow-suggestion { display:flex;flex-direction:column;gap:10px;min-width:0; }
+.design-ai-actions .ai-flow-suggestion p { margin:0;font-size:13px;overflow-wrap:anywhere; }
+.design-ai-actions .ai-flow-user { align-self:flex-start;max-width:100%;margin:0;padding:6px 10px;border-radius:8px;background:var(--ai-track);font-size:13px;overflow-wrap:anywhere; }
+
+/* Align and distribute (multi-selection) */
+.design-ai-actions .ai-flow-layout { position:relative; }
+.design-ai-actions .ai-flow-layout>div:first-child { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px;padding:3px;border-radius:9px;background:var(--ai-track); }
+.design-ai-actions .ai-flow-layout>div:first-child button { display:grid;place-items:center;flex:1;min-width:24px;height:28px;padding:0;border:0;border-radius:7px;background:transparent; }
+.design-ai-actions .ai-flow-layout>div:first-child button:hover:not(:disabled) { background:#fff; }
+.design-ai-actions .ai-flow-layout>div:first-child .ai-flow-icon { width:16px;height:16px; }
+.design-ai-actions .ai-flow-layout>div:first-child>span { width:1px;height:16px;background:#d6dce1; }
+.design-ai-actions .ai-flow-more { position:absolute;z-index:10;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;width:min(208px,100%);padding:6px 0;border:1px solid var(--ai-line);border-radius:9px;background:#fff;box-shadow:var(--sr-shadow-popover); }
+.design-ai-actions .ai-flow-more button { padding:6px 12px;border:0;background:transparent;text-align:left;font-size:13px;white-space:normal; }
+.design-ai-actions .ai-flow-more button:hover:not(:disabled) { background:var(--ai-track); }
+
+/* Composer: keeps the panel's only sparkle */
+.design-ai-actions .ai-command { display:flex;align-items:center;gap:8px;margin:0;padding:8px 8px 8px 12px;border:1px solid var(--ai-line);border-radius:9px;background:#fff;box-shadow:none; }
+.design-ai-actions .ai-command input { flex:1;min-width:0;padding:2px 0;border:0;background:transparent;font:inherit;font-size:13px;color:var(--ai-text);outline:none; }
+.design-ai-actions .ai-command input::placeholder { color:var(--ai-muted); }
+
+@container (max-width: 230px) {
+  .design-ai-actions .ai-flow-preview { flex-direction:column;align-items:stretch;gap:6px; }
+  .design-ai-actions .ai-flow-change>div { flex-wrap:wrap; }
+}
+
+/* Pick source: chosen source row and its status (already match / not compatible) */
+.design-ai-actions .ai-flow-source-group { display:flex;flex-direction:column;gap:6px;min-width:0; }
+.design-ai-actions .ai-flow-source-row { display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border:1px solid #dfe6ec;border-radius:8px;background:#fff; }
+.design-ai-actions .ai-flow-source-row.is-warning { border-color:#e9b45a;background:#fffaf1; }
+.design-ai-actions .ai-flow-source-row>i { width:22px;height:22px;flex-shrink:0;border-radius:5px;box-shadow:inset 0 0 0 1px #0000000f; }
+.design-ai-actions .ai-flow-source-row>div { display:flex;flex-direction:column;flex:1;min-width:0; }
+.design-ai-actions .ai-flow-source-row strong { font-size:13px;font-weight:400;color:var(--ai-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.design-ai-actions .ai-flow-source-row small { font-size:12px;color:#83909a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.design-ai-actions .ai-flow-source-row .ai-flow-link { font-size:13px;color:#3f78a8; }
+.design-ai-actions .ai-flow-change-button { flex-shrink:0;padding:4px 10px;border:1px solid #cdd8e1;border-radius:7px;background:#fff;color:var(--ai-text);font-size:13px; }
+.design-ai-actions .ai-flow-change-button:hover { background:#f7f8f9; }
+.design-ai-actions .ai-flow-status { display:flex;align-items:flex-start;gap:6px;margin:0;padding:0 2px;font-size:13px;line-height:1.35; }
+.design-ai-actions .ai-flow-status svg { flex-shrink:0;margin-top:1px; }
+.design-ai-actions .ai-flow-status.is-success { color:#2c6b45; }
+.design-ai-actions .ai-flow-status.is-warning { color:#8a5a10; }
+.design-ai-actions .ai-flow-result>.ai-flow-secondary { padding:9px;border-color:#cdd8e1;border-radius:9px;text-align:center; }
+.source-outline.is-candidate{opacity:.75;}
+
+/* Pick source: suggestion, list link and "Copy from" level switcher */
+.design-ai-actions .ai-flow-dropzone { background:#f6fafd; }
+.design-ai-actions .ai-flow-label { margin:0 0 6px;font-size:12px;color:#83909a; }
+.design-ai-actions .ai-flow-hint-muted { margin:0;font-size:12px;color:#83909a; }
+.design-ai-actions .ai-flow-list-link { align-self:center;margin-top:-4px; }
+.design-ai-actions .ai-flow-suggested { display:flex;flex-direction:column;min-width:0; }
+.design-ai-actions .ai-flow-levels>div { display:flex;flex-wrap:wrap;gap:6px; }
+.design-ai-actions .ai-flow-levels button { padding:4px 12px;border:1px solid #dfe6ec;border-radius:999px;background:#fff;color:#5b6772;font-size:13px; }
+.design-ai-actions .ai-flow-levels button:hover:not([aria-pressed=true]) { background:#f7f8f9; }
+.design-ai-actions .ai-flow-levels button[aria-pressed=true] { background:#e7f1fa;color:#245d8c;border-color:transparent;box-shadow:inset 0 0 0 1px #b9d5ec; }
+.design-ai-actions .ai-flow-meta { margin:0;font-size:12px;color:#83909a; }

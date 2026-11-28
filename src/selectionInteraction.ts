@@ -37,3 +37,15 @@ export function canvasMarqueeTargets(hitIds:string[],nodes:UIElement[],selected:
  const ids=[...new Set(hitIds.flatMap(id=>{const n=canvasSelectionTarget(id,nodes,selected,{deep});return n?[n.id]:[];}))];
  return deep?ids.filter(id=>!ids.some(other=>other!==id&&layerPath(other,nodes).some(n=>n.id===id))):ids;
 }
+/** Which layer a click picks as a style source. Uses the same hierarchy as normal selection:
+ *  a click picks the outermost object, double-click drills one level below the current source,
+ *  Cmd/Ctrl-click picks the layer directly under the pointer. Screens and layers inside the
+ *  current selection are never picked. */
+export function pickSourceTarget(id:string,nodes:UIElement[],options:{deep?:boolean;drill?:boolean;current?:string|null;selected?:string[]}={}):UIElement|undefined{
+ const hit=nodes.find(n=>n.id===id);if(!hit||hit.type==='screen')return;
+ const target=canvasSelectionTarget(id,nodes,options.drill&&options.current?[options.current]:[],{deep:options.deep,drill:options.drill});
+ if(!target||target.type==='screen')return;
+ const selected=options.selected||[];
+ if(layerPath(target.id,nodes).some(n=>selected.includes(n.id)))return;
+ return target;
+}

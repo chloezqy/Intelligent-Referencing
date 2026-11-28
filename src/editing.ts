@@ -80,7 +80,7 @@ export function matchStyles(ids:string[],nodes:UIElement[],sourceId:string):Edit
  if(targets.some(n=>sourceSet.has(n.id))&&sourceId!==targets[0]?.id)throw new Error('Choose a style source separate from the target layers.');
  const mappings:Mapping[]=[];
  for(const target of targets){if(target.id===source.id)continue;if(target.type!==source.type)continue;
-  for(const n of descendants([target.id],nodes)){if(sourceSet.has(n.id))continue;const s=n.id===target.id?source:sourceTree.find(s=>s.id!==source.id&&s.type===n.type&&(n.role?s.role===n.role:!s.role));if(!s||n.type==='image')continue;
+  for(const n of descendants([target.id],nodes)){if(sourceSet.has(n.id))continue;const s=n.id===target.id?source:sourceTree.find(s=>s.id!==source.id&&s.type===n.type&&(n.role?s.role===n.role:!s.role));if(!s||n.type==='image'&&n.id!==target.id)continue;
    mappings.push({id:`match-${n.id}`,label:`${n.label} ← ${s.label}`,patches:[{id:n.id,changes:styleOf(s)}]});
   }
  }
