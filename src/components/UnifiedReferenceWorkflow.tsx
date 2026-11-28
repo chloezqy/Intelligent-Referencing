@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeftRight,Layers,ChevronRight} from 'lucide-react';
+import {AlertCircle,ArrowLeftRight,CircleCheck,Layers,ChevronRight} from 'lucide-react';
 import Sparkles from './AIIcon';
 import type {ComparisonContext} from '../collaboration';
 import type {UIElement} from '../types';
@@ -17,6 +17,17 @@ export interface UnifiedReferenceEditorProps {
  onUndo:()=>void;onRedo:()=>void;canUndo:boolean;canRedo:boolean;
 }
 interface Props extends UnifiedReferenceEditorProps {key?:string;context:ComparisonContext;nodes:UIElement[];sharing:(details:ReferenceShareDetails)=>React.ReactNode;onCancel:()=>void}
+// Plain names for the kinds of object the mismatch line can describe.
+const KIND_NAMES:Partial<Record<UIElement['type'],string>>={card:'card',button:'button',text:'text',image:'image',header:'header',icon:'icon',badge:'badge',group:'group',rect:'rectangle',tabbar:'tab bar',chip:'chip',input:'input',stepper:'stepper'};
+export function kindMismatchMessage(reference:UIElement|undefined,target:UIElement|undefined):string|null{
+ if(!reference||!target)return null;
+ const differs=reference.type!==target.type||(!!reference.component&&!!target.component&&reference.component!==target.component);
+ if(!differs)return null;
+ const a=KIND_NAMES[reference.type],b=KIND_NAMES[target.type];
+ if(!a||!b||a===b)return 'These are different kinds of objects. Only shared properties are shown, and none are suggested.';
+ const article=(word:string)=>/^[aeiou]/.test(word)?'an':'a';
+ return `${article(a).replace(/^a/,'A')} ${a} and ${article(b)} ${b}. Only shared properties are shown, and none are suggested.`;
+}
 const colorPattern=/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%a-z]+\)|transparent)$/i;
 function Values({values}:{values:string[]}){return <>{[...new Set(values)].map((value,index)=><span className="reference-recorded-value" key={value}>{index>0&&' / '}{colorPattern.test(value)&&<i style={{backgroundColor:value}} aria-hidden="true"/>}{value||'Empty text'}</span>)}</>;}
 export default function UnifiedReferenceWorkflow({context,nodes,onPreview,onApply,onUndo,onRedo,canUndo,canRedo,sharing,onCancel}:Props){
@@ -45,22 +56,25 @@ export default function UnifiedReferenceWorkflow({context,nodes,onPreview,onAppl
  const cancel=()=>{onPreview([]);setSelected([]);setOverrides([]);onCancel();};
  const apply=()=>{if(!proposal||!patches.length||busy.current||lastApplied.current===patchKey)return;busy.current=true;setApplying(true);try{const committed=onApply(proposal,patches);if(!committed)throw Error('No changes were applied. Review the selected properties and try again.');lastApplied.current=patchKey;onPreview([]);setSelected([]);setOverrides([]);setMessage(`Applied ${count} ${count===1?'change':'changes'}.`);}catch(error){setMessage(`Could not apply ${keys.map(key=>referencePropertyLabels[key]||key).join(', ')||'selected library properties'}: ${(error as Error).message}`);}finally{busy.current=false;setApplying(false);}};
  const card=(label:string,ids:string[],side:string)=><article className={`reference-role-card ${label==='Reference'?'is-reference':''}`} aria-label={`${label} Layer ${side}`}><header>{label.toUpperCase()} <small>Layer {side}</small></header><div className="reference-role-thumbnails">{ids.slice(0,1).map(id=>{const n=nodes.find(n=>n.id===id);return n?<span className="reference-role-thumbnail" key={id}><ElementPreview element={n} nodes={nodes}/></span>:<small key={id}>Unavailable layer</small>;})}</div><strong>{ids.map(id=>nodes.find(n=>n.id===id)?.label.replace(/^Product Card \((.*)\)$/,'$1')||'Unavailable layer').join(', ')||'No layers selected'}</strong><small className="reference-role-screen">{[...new Set(ids.map(id=>nodes.find(n=>n.id===id)?.screen).filter(Boolean))].map(screen=>nodes.find(n=>n.type==='screen'&&n.screen===screen)?.label||`${screen} screen`).join(', ')}</small>{ids.length>1&&<small>{ids.length} layers</small>}</article>;
+ const matching=!properties.transferable.length;
+ const mismatch=matching?null:kindMismatchMessage(nodes.find(n=>n.id===properties.reference[0]),nodes.find(n=>n.id===properties.target[0]));
  const indexById=new Map(properties.comparison.elements.map((node,index)=>[node.id,index]));
  const values=(ids:string[],row:typeof properties.comparison.rows[number])=>ids.map(id=>{const n=nodes.find(n=>n.id===id),recorded=row.key==='background'?n?.bg:row.key==='color'?n?.color:undefined;return recorded??row.values[indexById.get(id)!]??'Not specified';});
  const summary=`Reference: Layer ${direction} → Target: Layer ${direction==='A'?'B':'A'}. Selected properties: ${keys.map(key=>referencePropertyLabels[key]||properties.transferable.find(row=>row.key===key)?.label||key).join(', ')||'None'}${validOverrides.length?`. Library overrides: ${validOverrides.map(s=>`${s.fact.tokenLabel} (${s.fact.property})`).join(', ')}`:''}.`;
  return <div className="unified-reference-workflow">
   <div ref={content} className="unified-reference-content">
    <div className="reference-role-pair">{card('Reference',properties.reference,direction)}<button className="reference-swap" type="button" aria-label="Swap reference and target" title="Swap reference and target" onClick={swap}><ArrowLeftRight size={16}/></button>{card('Target',properties.target,direction==='A'?'B':'A')}</div>
-   <section className="reference-property-selection" aria-label="Properties to match"><header><h3>Properties to match</h3><small>{keys.length} of {properties.transferable.length} selected</small></header>
+   <section className="reference-property-selection" aria-label="Properties to match"><header><h3>Properties to match</h3>{!matching&&<small>{keys.length} of {properties.transferable.length} selected</small>}</header>
     {ai.loading&&<small className="reference-ai-status" role="status">Analyzing design relationships…</small>}
     {ai.message&&<div className="reference-ai-status" role="status"><small>AI unavailable · Rule-based suggestions shown.</small>{ai.retryable&&<button type="button" onClick={ai.request}>Retry</button>}</div>}
-    {!properties.transferable.length&&<p className="reference-empty">No compatible changes available.</p>}
     {properties.reference.length!==1&&<p className="reference-empty">Choose one reference layer to transfer properties.</p>}
-    {properties.transferable.map(row=>{const recommendation=ai.results.find(r=>r.key===row.key)||rules.find(r=>r.key===row.key),checked=keys.includes(row.key);return <label key={row.key} className={`reference-property-row ${checked?'is-selected':''}`}>
+    {properties.transferable.map(row=>{const recommendation=mismatch?undefined:ai.results.find(r=>r.key===row.key)||rules.find(r=>r.key===row.key),checked=keys.includes(row.key);return <label key={row.key} className={`reference-property-row ${checked?'is-selected':''}`}>
      <div className="reference-property-heading"><strong>{referencePropertyLabels[row.key]||row.label}</strong><input type="checkbox" aria-label={`Match ${referencePropertyLabels[row.key]||row.label}`} title="Select property to match" checked={checked} onChange={()=>toggle(row.key)}/></div>
      <div className="reference-property-values"><div><small>Current</small><Values values={values(properties.target,row)}/></div><span className="property-transfer-arrow" aria-hidden="true">→</span><div><small>Proposed</small><Values values={values(properties.reference,row)}/></div></div>
      {recommendation&&<small className={`reference-row-recommendation ${recommendation.category}`} title={`${recommendation.source==='model'?'AI suggestion':'Rule-based'} · ${RECOMMENDATION_REASONS[recommendation.reason]}`}>{recommendation.source==='model'&&<Sparkles size={11}/>}<span className="sr-only">{recommendation.source==='model'?'AI suggestion: ':'Rule-based: '}</span>{recommendation.category==='intentional'?'May be intentional':'Suggested match'}</small>}
     </label>;})}
+   {matching&&<p className="reference-status is-match" role="status"><CircleCheck size={14} aria-hidden="true"/>Styles already match. Only content differs.</p>}
+   {mismatch&&<p className="reference-status is-mismatch" role="status"><AlertCircle size={14} aria-hidden="true"/>{mismatch}</p>}
    <details className="reference-all-properties"><summary>View all properties</summary><div className="reference-all-table-scroll" role="region" aria-label="Complete property comparison" tabIndex={0}><table><caption className="sr-only">All recorded properties, current target and proposed reference values</caption><thead><tr><th scope="col">Property</th><th scope="col">Current</th><th scope="col">Proposed</th></tr></thead><tbody>{properties.comparison.rows.map(row=><tr key={row.key}><th scope="row">{referencePropertyLabels[row.key]||row.label}</th><td><Values values={values(properties.target,row)}/></td><td><Values values={values(properties.reference,row)}/></td></tr>)}</tbody></table></div></details>
    </section>
 

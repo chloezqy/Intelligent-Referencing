@@ -116,3 +116,21 @@ test('The collapsed property table preserves all rows without selection controls
  assert.doesNotMatch(table,/type="checkbox"|<input|<button/);
  assert.doesNotMatch(table,/All properties: match (Element label|Screen|Position in screen)/);
 });
+
+const renderWorkflow=(ids:string[])=>renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context:localComparison('A',ids,'status',MOCK_NODES),nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>null}));
+test('Two same-component cards that already match show the match line and no "0 of 0 selected"',()=>{
+ const html=renderWorkflow(['hc1','hc2']);
+ assert.match(html,/class="reference-status is-match" role="status">.*Styles already match\. Only content differs\./);
+ assert.doesNotMatch(html,/0 of 0 selected/);assert.doesNotMatch(html,/No compatible changes available/);assert.ok(html.indexOf('is-match')<html.indexOf('View all properties'));assert.doesNotMatch(html,/is-mismatch/);
+});
+test('A card compared with an image shows the mismatch line, no suggested tags, and selectable rows',()=>{
+ const html=renderWorkflow(['hc1','sc2-img']);
+ assert.match(html,/class="reference-status is-mismatch" role="status">.*A card and an image\. Only shared properties are shown, and none are suggested\./);
+ assert.doesNotMatch(html,/reference-row-recommendation|Suggested match/);
+ assert.match(html,/<input type="checkbox" aria-label="Match [^"]+"/);assert.doesNotMatch(html,/checked=""/);
+ assert.ok(html.lastIndexOf('reference-property-row')<html.indexOf('is-mismatch')&&html.indexOf('is-mismatch')<html.indexOf('View all properties'),'status sits below the rows, above View all properties');
+});
+test('Two cards with real differences show neither status line',()=>{
+ const html=renderWorkflow(['hc1','sc2']);
+ assert.doesNotMatch(html,/reference-status/);assert.match(html,/0 of \d+ selected/);
+});
