@@ -520,7 +520,7 @@ function buildDataset(): UIElement[] {
   const sHome = SCREEN_CONFIGS[0];
   addScreenFrame(sHome);
   addStatusBar(sHome.name, sHome.x, START_Y);
-  addNavBar(sHome.name, sHome.x, START_Y, 'Nordic Living');
+  addNavBar(sHome.name, sHome.x, START_Y, 'Rowen Home');
 
   // Hero Banner
   nodes.push({
@@ -536,14 +536,14 @@ function buildDataset(): UIElement[] {
     bg: '#18181b',
     color: '#ffffff',
     radius: 18,
-    text: 'Made for slow living.\nThe new collection',
+    text: 'A quieter kind of home.\nThe autumn edit',
     textAlign: 'left',
     fontSize: 19,
     fontWeight: '700'
   });
 
   // Filter Chips Row
-  const homeCategories = ['All Chairs', 'Desk Lamps', 'Oak Stools', 'Vases'];
+  const homeCategories = ['Seating', 'Lighting', 'Dining', 'Tableware'];
   homeCategories.forEach((cat, i) => {
     nodes.push({
       id: `home-chip-${i}`,
@@ -568,7 +568,7 @@ function buildDataset(): UIElement[] {
 
   // 4 Grid Product Cards on Home
   addGridProductCard(sHome.name, 'hc1', sHome.x + 16, START_Y + 264, 165, 220, {
-    title: 'Nordic Lounge Chair',
+    title: 'Camden Accent Chair',
     price: '$289.00',
     rating: '4.9',
     tag: 'Popular',
@@ -577,7 +577,7 @@ function buildDataset(): UIElement[] {
   });
 
   addGridProductCard(sHome.name, 'hc2', sHome.x + 194, START_Y + 264, 165, 220, {
-    title: 'Minimalist Desk Lamp',
+    title: 'Angle Task Lamp',
     price: '$85.00',
     rating: '4.7',
     tag: 'Sale',
@@ -586,15 +586,15 @@ function buildDataset(): UIElement[] {
   });
 
   addGridProductCard(sHome.name, 'hc3', sHome.x + 16, START_Y + 496, 165, 220, {
-    title: 'Oak Wood Stool',
-    price: '$140.00',
+    title: 'Marlow Dining Chair',
+    price: '$195.00',
     rating: '4.8',
     imageHue: '#e2e8f0',
     category: 'Woodwork'
   });
 
   addGridProductCard(sHome.name, 'hc4', sHome.x + 194, START_Y + 496, 165, 220, {
-    title: 'Ceramic Vase',
+    title: 'Stoneware Bowl Set',
     price: '$65.00',
     rating: '4.6',
     imageHue: '#e9f5fe',
@@ -626,7 +626,7 @@ function buildDataset(): UIElement[] {
     bg: '#f4f4f5',
     color: '#09090b',
     radius: 10,
-    text: '🔍  "Lounge and dining chairs"',
+    text: '🔍  "Furniture & home accessories"',
     fontSize: 13,
     fontWeight: '500'
   });
@@ -658,35 +658,35 @@ function buildDataset(): UIElement[] {
 
   // 4 Horizontal Product Cards in Search
   addListProductCard(sSearch.name, 'sc1', sSearch.x + 16, START_Y + 194, 343, 110, {
-    title: 'Eames Style Rocker',
-    price: '$320.00',
+    title: 'Camden Accent Chair',
+    price: '$289.00',
     rating: '4.9 (128)',
     imageHue: '#f1f5f9',
-    subtitle: 'Molded fiberglass shell'
+    subtitle: 'Linen upholstery · Solid oak legs'
   });
 
   addListProductCard(sSearch.name, 'sc2', sSearch.x + 16, START_Y + 314, 343, 110, {
-    title: 'Solid Birch Armchair',
-    price: '$275.00',
+    title: 'Marlow Dining Chair',
+    price: '$195.00',
     rating: '4.8 (94)',
     imageHue: '#fef3c7',
-    subtitle: 'Natural lacquer finish'
+    subtitle: 'Pebble upholstery · Oak legs'
   });
 
   addListProductCard(sSearch.name, 'sc3', sSearch.x + 16, START_Y + 434, 343, 110, {
-    title: 'Walnut Dining Chair',
-    price: '$195.00',
+    title: 'Angle Task Lamp',
+    price: '$85.00',
     rating: '4.7 (65)',
     imageHue: '#e2e8f0',
-    subtitle: 'Solid American walnut'
+    subtitle: 'Pebble upholstery · Oak legs'
   });
 
   addListProductCard(sSearch.name, 'sc4', sSearch.x + 16, START_Y + 554, 343, 110, {
-    title: 'Upholstered Stool',
-    price: '$130.00',
+    title: 'Stoneware Bowl Set',
+    price: '$65.00',
     rating: '4.5 (31)',
     imageHue: '#e9f5fe',
-    subtitle: 'Wool blend fabric'
+    subtitle: 'Pebble upholstery · Oak legs'
   });
 
   addTabBar(sSearch.name, sSearch.x, START_Y, 1);
@@ -713,7 +713,7 @@ function buildDataset(): UIElement[] {
     component: 'DetailHero',
     role: 'productImage',
     bg: '#f8fafc',
-    text: 'Eames Style Rocker in Natural Ash',
+    text: 'Camden Accent Chair · Natural linen',
     color: '#64748b',
     fontSize: 13,
     fontWeight: '600'
@@ -751,7 +751,7 @@ function buildDataset(): UIElement[] {
     label: 'Product Title (Detail)',
     screen: 'Detail',
     role: 'productTitle',
-    text: 'Eames Style Rocker Chair',
+    text: 'Camden Accent Chair',
     fontSize: 20,
     fontWeight: '700',
     color: '#09090b'
@@ -787,7 +787,7 @@ function buildDataset(): UIElement[] {
     label: 'Price (Detail)',
     screen: 'Detail',
     role: 'price',
-    text: '$320.00',
+    text: '$289.00',
     fontSize: 22,
     fontWeight: '800',
     color: '#09090b'
@@ -878,7 +878,7 @@ function buildDataset(): UIElement[] {
     bg: '#09090b',
     color: '#ffffff',
     radius: 16,
-    text: 'Add to Bag · $320.00',
+    text: 'Add to bag · $289.00',
     fontSize: 14,
     fontWeight: '700'
   });
@@ -892,9 +892,9 @@ function buildDataset(): UIElement[] {
   addNavBar(sFav.name, sFav.x, START_Y, 'Saved Wishlist (3)');
 
   const favItems = [
-    { id: 'fav1', title: 'Nordic Lounge Chair', price: '$289.00', rating: '4.9', hue: '#f1f5f9', stock: 'In Stock' },
-    { id: 'fav2', title: 'Walnut Dining Chair', price: '$195.00', rating: '4.7', hue: '#e2e8f0', stock: 'Only 2 Left' },
-    { id: 'fav3', title: 'Ceramic Vase', price: '$65.00', rating: '4.6', hue: '#e9f5fe', stock: 'In Stock' }
+    { id: 'fav1', title: 'Camden Accent Chair', price: '$289.00', rating: '4.9', hue: '#f1f5f9', stock: 'In Stock' },
+    { id: 'fav2', title: 'Marlow Dining Chair', price: '$195.00', rating: '4.7', hue: '#e2e8f0', stock: 'Only 2 Left' },
+    { id: 'fav3', title: 'Stoneware Bowl Set', price: '$65.00', rating: '4.6', hue: '#e9f5fe', stock: 'In Stock' }
   ];
 
   favItems.forEach((item, i) => {
@@ -1030,7 +1030,7 @@ function buildDataset(): UIElement[] {
     bg: '#0d99ff',
     color: '#ffffff',
     radius: 12,
-    text: 'Move All 3 Items to Bag ($549.00)',
+    text: 'Move all to bag · $549.00',
     fontSize: 13,
     fontWeight: '700'
   });
@@ -1046,9 +1046,9 @@ function buildDataset(): UIElement[] {
   addNavBar(sCart.name, sCart.x, START_Y, 'Shopping Cart (3)');
 
   const cartItems = [
-    { id: 'cart1', title: 'Nordic Lounge Chair', price: '$289.00', qty: '1', hue: '#f1f5f9' },
-    { id: 'cart2', title: 'Minimalist Desk Lamp', price: '$85.00', qty: '2', hue: '#fef3c7' },
-    { id: 'cart3', title: 'Ceramic Vase', price: '$65.00', qty: '1', hue: '#e9f5fe' }
+    { id: 'cart1', title: 'Camden Accent Chair', price: '$289.00', qty: '1', hue: '#f1f5f9' },
+    { id: 'cart2', title: 'Angle Task Lamp', price: '$85.00', qty: '2', hue: '#fef3c7' },
+    { id: 'cart3', title: 'Stoneware Bowl Set', price: '$65.00', qty: '1', hue: '#e9f5fe' }
   ];
 
   cartItems.forEach((item, i) => {
@@ -1164,7 +1164,7 @@ function buildDataset(): UIElement[] {
     bg: '#f4f4f5',
     color: '#71717a',
     radius: 10,
-    text: 'Promo Code: ARCHI30 [Applied -30%]',
+    text: 'WELCOME10 · 10% off your first order',
     fontSize: 11
   });
 
@@ -1180,7 +1180,7 @@ function buildDataset(): UIElement[] {
     label: 'Total Cart Price ($504.00)',
     screen: 'Cart',
     role: 'price',
-    text: 'Total: $504.00 (Includes Free Shipping)',
+    text: 'Total $471.60 · Free delivery',
     fontSize: 15,
     fontWeight: '800',
     color: '#09090b'
@@ -1201,7 +1201,7 @@ function buildDataset(): UIElement[] {
     bg: '#09090b',
     color: '#ffffff',
     radius: 16,
-    text: 'Proceed to Checkout · $504.00',
+    text: 'Checkout · $471.60',
     fontSize: 14,
     fontWeight: '700'
   });
@@ -1214,7 +1214,7 @@ function buildDataset(): UIElement[] {
   const sCheckout = SCREEN_CONFIGS[5];
   addScreenFrame(sCheckout);
   addStatusBar(sCheckout.name, sCheckout.x, START_Y);
-  addNavBar(sCheckout.name, sCheckout.x, START_Y, 'Order Confirmation', true);
+  addNavBar(sCheckout.name, sCheckout.x, START_Y, 'Checkout', true);
 
   // Address card
   nodes.push({
@@ -1232,7 +1232,7 @@ function buildDataset(): UIElement[] {
     bg: '#f8fafc',
     radius: 12,
     border: '1px solid #e2e8f0',
-    text: '📍  Shipping to: 742 Evergreen Terr, Springfield, OR',
+    text: 'Deliver to Alex Morgan\n214 Oak Street, Portland, OR 97205',
     fontSize: 12,
     fontWeight: '500'
   });
@@ -1253,7 +1253,7 @@ function buildDataset(): UIElement[] {
     bg: '#f8fafc',
     radius: 12,
     border: '1px solid #e2e8f0',
-    text: '💳  Visa ending in •••• 4242 (Express Checkout)',
+    text: 'Visa •••• 4242\nExpires 08/28 · Billing address as delivery',
     fontSize: 12,
     fontWeight: '500'
   });
@@ -1287,7 +1287,7 @@ function buildDataset(): UIElement[] {
     label: 'Subtotal ($504.00)',
     screen: 'Checkout',
     role: 'price',
-    text: 'Items Subtotal: $504.00',
+    text: 'Subtotal $524.00 · Welcome −$52.40',
     fontSize: 12,
     color: '#52525b'
   });
@@ -1303,7 +1303,7 @@ function buildDataset(): UIElement[] {
     label: 'Final Grand Total ($504.00)',
     screen: 'Checkout',
     role: 'price',
-    text: 'Grand Total: $504.00',
+    text: 'Total $471.60',
     fontSize: 16,
     fontWeight: '800',
     color: '#09090b'
@@ -1324,7 +1324,7 @@ function buildDataset(): UIElement[] {
     bg: '#fef2f2',
     border: '1px solid #fecaca',
     radius: 10,
-    text: '⚠️  Notice: Oversized freight may require 2 extra days',
+    text: 'Delivery in 5–7 business days. Furniture ships separately.',
     fontSize: 11,
     color: '#b91c1c',
     fontWeight: '600'
@@ -1345,7 +1345,7 @@ function buildDataset(): UIElement[] {
     bg: '#16a34a',
     color: '#ffffff',
     radius: 16,
-    text: 'Place Order · $504.00',
+    text: 'Place order · $471.60',
     fontSize: 15,
     fontWeight: '700'
   });
@@ -1372,6 +1372,22 @@ function buildDataset(): UIElement[] {
     if(node.role==='tabIcon')node.color=node.fontWeight==='700'?'#8c5b43':'#9b9186';
     if(node.id==='home-hero'){node.bg='#e8dfd0';node.color='#4c3b2c';node.fontFamily='Georgia, serif';node.lineHeight=1.3;}
     if(['detail-desc-box','chk-address-card','chk-payment-card','chk-warning-banner'].includes(node.id))node.textAlign='left';
+  }
+  // Rowen's existing retail language intentionally differs from Studio Blue.
+  for(const node of nodes){
+    if(node.type==='screen')node.bg='#f8f5ef';
+    if(node.text){node.fontFamily='Arial, sans-serif';node.letterSpacing=0;}
+    if(node.type==='card'){node.shadow=undefined;node.border='1px solid #ded6c9';}
+    if(node.type==='image'){node.radius=node.screen==='Search'?3:2;}
+    if(node.role==='productTitle'){node.fontFamily='Georgia, serif';node.fontWeight='400';node.color='#342d25';node.fontSize=Math.min(node.fontSize||14,15);}
+    if(node.role==='price'){node.fontWeight='500';node.color='#5e4936';}
+    if(node.type==='header'){node.bg='#f8f5ef';node.color='#343a2c';node.fontFamily='Georgia, serif';}
+    if(node.type==='button'&&node.role==='primaryCTA'){node.bg='#46533c';node.radius=node.screen==='Search'?2:3;node.fontWeight='500';}
+    if(node.type==='input'){node.bg='#f1ece3';node.border='1px solid #cfc5b6';node.radius=3;}
+    if(node.type==='chip'){node.radius=3;}
+    if(node.id==='home-hero'){node.bg='#ddd5c3';node.radius=2;node.fontFamily='Georgia, serif';node.fontWeight='400';node.fontSize=18;}
+    if(node.id==='detail-hero-img')node.label='Image · Camden Accent Chair';
+    if(node.id==='detail-desc-box')node.text='Camden brings an easy elegance to the everyday. Button-tufted linen, a supportive seat and turned oak legs. Made for your favourite reading corner.';
   }
   return nodes;
 }

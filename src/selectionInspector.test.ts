@@ -8,11 +8,11 @@ import EditingToolbar from './components/EditingToolbar';
 import {MOCK_NODES} from './data';
 test('Selection inspector has its own identity, details and no implicit comparison UI',()=>{
  const html=renderToStaticMarkup(React.createElement(ComparisonInspector,{mode:'selection',count:1,contentRef:()=>{}},React.createElement(SelectionDetails,{ids:['hc1'],nodes:MOCK_NODES})));
- assert.match(html,/Selection inspector/);assert.match(html,/>Design</);assert.match(html,/Nordic Lounge Chair/);assert.match(html,/Home/);assert.doesNotMatch(html,/Object B|Comparison purpose|Compare differences/);
+ assert.match(html,/Selection inspector/);assert.match(html,/>Design</);assert.match(html,/Camden Accent Chair/);assert.match(html,/Home/);assert.doesNotMatch(html,/Object B|Comparison purpose|Compare differences/);
  const compare=renderToStaticMarkup(React.createElement(ComparisonInspector,{mode:'compare',count:2,contentRef:()=>{}}));assert.match(compare,/Comparison inspector/);assert.match(compare,/Design/);assert.doesNotMatch(compare,/Close/);
 });
 test('Selection group details preserve every target, aggregate recorded values and omit absent properties',()=>{
- const html=renderToStaticMarkup(React.createElement(SelectionDetails,{ids:['hc1','hc2'],nodes:MOCK_NODES}));assert.match(html,/2 layers/);assert.match(html,/Nordic Lounge Chair/);assert.match(html,/Minimalist Desk Lamp/);assert.doesNotMatch(html,/Font family|Unavailable|Object B/);
+ const html=renderToStaticMarkup(React.createElement(SelectionDetails,{ids:['hc1','hc2'],nodes:MOCK_NODES}));assert.match(html,/2 layers/);assert.match(html,/Camden Accent Chair/);assert.match(html,/Angle Task Lamp/);assert.doesNotMatch(html,/Font family|Unavailable|Object B/);
 });
 test('Selection actions share the existing editor and present Design system once in its own section',()=>{
  const noop=()=>{};const html=renderToStaticMarkup(React.createElement(EditingToolbar,{selectionInspector:true,inline:true,selection:{selectedIds:['hc1','hc2'],exemplarIds:['hc1','hc2'],label:'Cards',scope:'exemplars'},nodes:MOCK_NODES,onPreview:noop,onApply:noop,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,sourceId:null,onSource:noop,picking:false,onPicking:noop,onState:noop}));

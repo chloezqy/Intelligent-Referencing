@@ -2099,3 +2099,5 @@ button.primary-action,
 .design-ai-actions .ai-flow-pick-icon {width:24px;height:28px;border-radius:0;background:transparent;box-shadow:none;color:#258bcc;}
 .design-ai-actions .ai-flow-dropzone strong {font-size:12px;font-weight:500;line-height:1.5;color:#344e62;}
 .design-ai-actions .ai-flow-dropzone small {margin-top:4px;font-size:11px;line-height:1.5;color:#84929d;}
+
+@font-face {font-family:Inter;src:url(/fonts/InterVariable.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}

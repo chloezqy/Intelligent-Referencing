@@ -40,7 +40,7 @@ test('Every pair of rendered cluster markers has at least 8px separation',()=>{
 test('CTA comparison exposes real wording, size and radius differences, and authored matching properties',()=>{
  const result=compareReferenceElements(['hc1-cta','sc1-cta'],MOCK_NODES),row=(key:string)=>result.rows.find(r=>r.key===key)!;
  assert.deepEqual(row('text').values,['Add to Bag','Add']);assert.equal(row('text').state,'different');
- assert.deepEqual(row('dimensions').values,['145 × 30 px','80 × 24 px']);assert.deepEqual(row('radius').values,['6 px','4 px']);
+ assert.deepEqual(row('dimensions').values,['145 × 30 px','80 × 24 px']);assert.deepEqual(row('radius').values,['3 px','2 px']);
  for(const key of ['type','role','component','background','color','fontSize','fontWeight'])assert.equal(row(key).state,'matching');
  assert.deepEqual(row('location').values,['x 26, y 446 px','x 269, y 270 px']);
 });
@@ -105,10 +105,10 @@ test('Reviewing retains active object pins until explicit resolution',()=>{
 });
 
 test('Compact chooser titles show intent and object name without changing saved metadata',()=>{
- const ref={...reference('internal-A5',['lamp']),intent:'Review' as const,label:'Image · Minimalist Desk Lamp'};
- assert.equal(referenceChooserTitle(ref),'Review · Minimalist Desk Lamp');
- assert.equal(ref.label,'Image · Minimalist Desk Lamp');
- assert.equal(referenceChooserTitle({...ref,intent:'Help',label:'Text · Title · Minimalist Desk Lamp'}),'Help · Minimalist Desk Lamp');
+ const ref={...reference('internal-A5',['lamp']),intent:'Review' as const,label:'Image · Angle Task Lamp'};
+ assert.equal(referenceChooserTitle(ref),'Review · Angle Task Lamp');
+ assert.equal(ref.label,'Image · Angle Task Lamp');
+ assert.equal(referenceChooserTitle({...ref,intent:'Help',label:'Text · Title · Angle Task Lamp'}),'Help · Angle Task Lamp');
  assert.equal(referenceChooserTitle({...ref,label:'  '}),'Review · Selected layers');
  assert.equal(referenceChooserTitle({...ref,label:'Lamp · Floor model'}),'Review · Lamp · Floor model');
 });

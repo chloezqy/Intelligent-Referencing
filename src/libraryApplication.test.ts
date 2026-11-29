@@ -4,7 +4,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {MOCK_NODES} from './data';
 import {buildLibrary,COMPONENT_STYLES,TYPOGRAPHY,COLORS} from './designSystem';
-import {libraryProposal,proposalPatches,applyPatches,changedPatches,descendants} from './editing';
+import {matchStyles,libraryProposal,proposalPatches,applyPatches,changedPatches,descendants} from './editing';
 import EditingToolbar from './components/EditingToolbar';
 const ids=['hc1','hc2','hc3','hc4'];
 test('complete card application changes every card and nested styles with real library values',()=>{
@@ -37,4 +37,29 @@ test('organized library samples match exported palettes, typography and componen
 test('normal Design inspector exposes full library application and source navigation without AI',()=>{
  const html=renderToStaticMarkup(React.createElement(EditingToolbar,{selectionInspector:true,inline:true,selection:{selectedIds:ids,exemplarIds:ids,scope:'screen',selectionMethod:'conventional',label:'Home cards'},nodes:MOCK_NODES,onPreview:()=>{},onApply:()=>{},onUndo:()=>{},onRedo:()=>{},canUndo:false,canRedo:false,sourceId:null,onSource:()=>{},picking:false,onPicking:()=>{},onState:()=>{},onLocateLibrary:()=>{}}));
  assert.match(html,/AI Actions/);assert.match(html,/>Match library</);assert.doesNotMatch(html,/View design system/);assert.doesNotMatch(html,/selection-library-action|Apply complete design system/);
+});
+
+test('refined library has compatible grid and list sources with complete semantic children',()=>{
+ const library=buildLibrary();
+ const grid=library.find(n=>n.id==='ds-product-card')!,home=MOCK_NODES.find(n=>n.id==='hc1')!;
+ const list=library.find(n=>n.id==='ds-product-card-list')!,search=MOCK_NODES.find(n=>n.id==='sc1')!;
+ assert.equal(grid.w/grid.h,home.w/home.h);assert.ok(grid.w>=home.w);
+ assert.equal(list.w,search.w);assert.equal(list.h,search.h);
+ for(const card of [grid,list]){
+  const children=library.filter(n=>n.parent===card.id);
+  for(const role of ['productImage','productTitle','rating','price','primaryCTA'])assert.ok(children.some(n=>n.role===role),`${card.id}: ${role}`);
+ }
+ for(const group of library.filter(n=>n.type==='group')){
+  assert.equal(group.bg,'transparent');assert.equal(group.border,undefined);assert.equal(group.shadow,undefined);
+ }
+});
+
+test('list specimen transfers styles without changing target dimensions or unrelated cards',()=>{
+ const proposal=matchStyles(['sc1'],MOCK_NODES,'ds-product-card-list');
+ const after=applyPatches(MOCK_NODES,proposalPatches(proposal,proposal.mappings.map(m=>m.id),MOCK_NODES));
+ const before=MOCK_NODES.find(n=>n.id==='sc1')!,updated=after.find(n=>n.id==='sc1')!;
+ assert.notEqual(updated.bg,before.bg);assert.equal(updated.radius,COMPONENT_STYLES['Product Card'].radius);
+ for(const key of ['x','y','w','h','text','label'] as const)assert.equal(updated[key],before[key]);
+ const eligible=new Set(descendants(['sc1'],MOCK_NODES).map(n=>n.id));
+ for(const node of MOCK_NODES.filter(n=>!eligible.has(n.id)))assert.deepEqual(after.find(n=>n.id===node.id),node);
 });

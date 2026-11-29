@@ -6,7 +6,7 @@ import {validateReviewFocus,reviewValue} from '../src/reviewFocus';
 import {renderToStaticMarkup} from 'react-dom/server';
 import React from 'react';
 import {ReviewFocusContent} from '../src/components/ReviewFocus';
-const image=MOCK_NODES.find(n=>n.role==='productImage'&&!n.library&&n.label.includes('Minimalist'))!;
+const image=MOCK_NODES.find(n=>n.id==='hc2-img')!;
 const related=MOCK_NODES.find(n=>n.role==='productImage'&&!n.library&&n.id!==image.id)!;
 const body={contextId:'review-test',elementIds:[image.id],note:'review the shape'};
 const result=(suggestion:any)=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({suggestion})}]}]});

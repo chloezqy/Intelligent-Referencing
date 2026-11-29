@@ -11,7 +11,7 @@ const context=localComparison('A',['hc1','sc2'],'preview',MOCK_NODES);
 const props={nodes:MOCK_NODES,onToggle:()=>{},onApply:()=>{},onCancel:()=>{}};
 test('Single-change confirmation shows only concise description, visual comparison, values and Apply/Cancel',()=>{
  const proposal=resolveComparison(context,MOCK_NODES,['radius'],'A'),enabled=proposal.mappings.map(m=>m.id),html=renderToStaticMarkup(React.createElement(ComparisonPreview,{...props,proposal,enabled}));
- assert.match(html,/Preview changes/);assert.match(html,/1 change/);assert.match(html,/Corner radius · Solid Birch Armchair/);assert.match(html,/Before/);assert.match(html,/After/);assert.match(html,/14 px/);assert.match(html,/16 px/);assert.match(html,/No changes applied yet/);assert.match(html,/Apply changes/);assert.match(html,/>Cancel</);
+ assert.match(html,/Preview changes/);assert.match(html,/1 change/);assert.match(html,/Corner radius · Marlow Dining Chair/);assert.match(html,/Before/);assert.match(html,/After/);assert.match(html,/14 px/);assert.match(html,/16 px/);assert.match(html,/No changes applied yet/);assert.match(html,/Apply changes/);assert.match(html,/>Cancel</);
  assert.doesNotMatch(html,/type="checkbox"|Rule-based proposal|Source:|Targets:|confirmed objects|affected layers|<details|Customize|Show Current/);
  assert.ok(html.indexOf('comparison-before-after')<html.indexOf('confirmation-changes'));
  assert.equal((html.match(/type="button"/g)||[]).length,2);
