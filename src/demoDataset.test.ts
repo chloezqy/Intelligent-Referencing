@@ -53,3 +53,30 @@ test('compact icons retain drawable space and tab labels render separately from 
  }
  for(const node of MOCK_NODES.filter(n=>n.type==='badge'||n.type==='chip'))assert.ok(node.w-mockContentPadding(node)*2>=40,node.id);
 });
+
+test('library application leaves unrelated objects unchanged and every product photo is local',async()=>{
+ const {descendants}=await import('./editing');
+ const changedIds=new Set(descendants(['hc1'],MOCK_NODES).map(n=>n.id));
+ const changes=selectionStyleChanges(['hc1'],MOCK_NODES);
+ const p=categoryProposal(['hc1'],MOCK_NODES,changes,[...ACTION_CATEGORIES]);
+ const after=applyPatches(MOCK_NODES,proposalPatches(p,p.mappings.map(m=>m.id),MOCK_NODES));
+ for(const node of MOCK_NODES.filter(n=>!changedIds.has(n.id)))assert.deepEqual(after.find(n=>n.id===node.id),node);
+ const {existsSync}=await import('node:fs');
+ for(const node of MOCK_NODES.filter(n=>n.role==='productImage')){
+  const html=renderToStaticMarkup(React.createElement(ElementPreview,{element:node,nodes:MOCK_NODES}));
+  const asset=html.match(/href="(\/products\/[^\"]+)"/)?.[1];assert.ok(asset,node.id);assert.ok(existsSync(`public${asset}`));
+ }
+});
+
+test('library typography fits narrow prices and chips without losing content',async()=>{
+ const {mockFontSize}=await import('./mockPresentation');
+ const {libraryProposal}=await import('./editing');
+ const ids=['sc1','sc2','sc3','sc4','search-filter-0','search-filter-1','search-filter-2','search-filter-3'];
+ const proposal=libraryProposal(ids.filter(id=>MOCK_NODES.some(n=>n.id===id)),MOCK_NODES);
+ const after=applyPatches(MOCK_NODES,proposalPatches(proposal,proposal.mappings.map(m=>m.id),MOCK_NODES));
+ for(const id of ['sc1-price','sc2-price']){
+  const node=after.find(n=>n.id===id)!;
+  assert.ok(mockFontSize(node)<node.fontSize!,id);assert.ok(mockFontSize(node)>=11,id);
+  assert.equal(node.text,MOCK_NODES.find(n=>n.id===id)!.text);
+ }
+});

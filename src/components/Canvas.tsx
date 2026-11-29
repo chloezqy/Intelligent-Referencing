@@ -2,7 +2,7 @@ import {useDraggablePanel} from '../useDraggablePanel';
 import CanvasFrameLabels from './CanvasFrameLabels';
 import ProductIllustration from './ProductIllustration';
 import MockSymbol,{isMockSymbol} from './MockSymbol';
-import {wrapsMockText,mockContentPadding} from '../mockPresentation';
+import {wrapsMockText,mockContentPadding,mockFontSize} from '../mockPresentation';
 import {previewSpotlightNodes} from '../previewSpotlight';
 import ReferenceActions from './ReferenceActions';
 import {appendGestureSamples} from '../gestureSamples';
@@ -450,7 +450,7 @@ export default function Canvas({
                   color: node.color || '#18181b',
                   borderRadius: node.radius || 0,
                   border: isScreen ? 'none' : node.border || 'none',
-                  fontSize: node.fontSize,
+                  fontSize: mockFontSize(node),
                   fontWeight: node.fontWeight as any,
                   textAlign:node.textAlign,fontFamily:node.fontFamily,paddingInline:mockContentPadding(node),lineHeight:node.lineHeight||1.2,letterSpacing:node.letterSpacing,boxShadow:isScreen?'0 1px 4px #00000008':node.shadow,
                   opacity: 1

@@ -50,10 +50,10 @@ export default function EditingToolbar({comparisonKeys=[],onDesignReference,sele
   if(h.top<v.top+8||h.bottom>v.bottom-8)scroll.scrollTop+=h.top-v.top-8;
   else {const controls=header.nextElementSibling as HTMLElement|null,needed=h.bottom+Math.min(controls?.offsetHeight||0,140)+8-v.bottom;scroll.scrollTop+=Math.max(0,Math.min(needed,h.top-v.top-8));}
  },[panel,inline]);
- useEffect(()=>{request.current?.abort();setBusy(false);setPanel(null);setPropertySection(null);setActionSection(null);setProposal(null);setPreviewing(false);setMessage('');onPreview([]);onPicking(false);onSource(null);return()=>request.current?.abort();},[targetKey,contextKey]);
+ useLayoutEffect(()=>{request.current?.abort();setBusy(false);setPanel(null);setPropertySection(null);setActionSection(null);setProposal(null);setPreviewing(false);setMessage('');onPreview([]);onPicking(false);onSource(null);return()=>request.current?.abort();},[targetKey,contextKey]);
  useEffect(()=>()=>onPreview([]),[]);
  useEffect(()=>{if(reviewTokens)setPanel('Design System');},[reviewTokens,targetKey,contextKey]);
- useEffect(()=>{if(selectionInspector&&(panel==='Match Styles'||panel==='Design System'&&(tokenCategory?.includes('typography')||tokenCategory?.includes('colors')))&&!comparisonWorkflow&&!design)return;request.current?.abort();setBusy(false);setProposal(null);setPreviewing(false);onPreview([]);},[nodes,sourceId]);
+ useLayoutEffect(()=>{if(selectionInspector&&(panel==='Match Styles'||panel==='Design System'&&(tokenCategory?.includes('typography')||tokenCategory?.includes('colors')))&&!comparisonWorkflow&&!design)return;request.current?.abort();setBusy(false);setProposal(null);setPreviewing(false);onPreview([]);},[nodes,sourceId]);
  const selected=roots(selection.selectedIds,nodes),editable=selected.some(n=>!n.library),label=selected.every(n=>n.type==='card')?'Product Cards':selected.every(n=>n.type==='button')?'Buttons':selected.every(n=>n.type==='text')?'Text Layers':'Objects';
  const sources=nodes.filter(n=>n.type!=='screen'&&(panel==='Colors'?!!(n.bg||n.color||n.border):selected.some(t=>t.type===n.type))&&!selection.selectedIds.includes(n.id)&&`${n.screen} ${n.label} ${n.component}`.toLowerCase().includes(sourceQuery.toLowerCase()));
  const source=nodes.find(n=>n.id===sourceId),sourcePath=source?`${source.screen} / ${source.parent?nodes.find(n=>n.id===source.parent)?.label+' / ':''}${source.label}`:'';

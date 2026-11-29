@@ -18,3 +18,26 @@ export function mockContentPadding(node:UIElement){
  if(node.type==='button')return 8;
  return node.text?12:0;
 }
+
+let measuringContext:CanvasRenderingContext2D|null|undefined;
+/** Fit displayed text to fixed demo layers without changing document typography tokens. */
+export function mockFontSize(node:UIElement){
+ const authored=node.fontSize||12;
+ if(!node.text||node.role==='productImage'||node.role==='tabIcon')return authored;
+ if(measuringContext===undefined&&typeof document!=='undefined')measuringContext=document.createElement('canvas').getContext('2d');
+ const available=Math.max(1,node.w-2*mockContentPadding(node)-(node.border?2:0))*.9;
+ const width=(text:string,size:number)=>{
+  if(measuringContext){measuringContext.font=`${node.fontWeight||400} ${size}px ${node.fontFamily||'Arial'}`;const measured=node.role==='price'||node.role==='originalPrice'?text.replace(/\d/g,'0'):text;return measuringContext.measureText(measured).width+Math.max(0,text.length-1)*(node.letterSpacing||0);}
+  return [...text].reduce((sum,c)=>sum+(/[il.,! :'|]/.test(c)?.28:/[MW@]/.test(c)?.85:.56)*size,0)+Math.max(0,text.length-1)*(node.letterSpacing||0);
+ };
+ let size=authored;
+ for(let i=0;i<80;i++){
+  const candidate={...node,fontSize:size};
+  const lines=mockTextLines(candidate);
+  const widest=Math.max(...lines.map(line=>width(line,size)));
+  const height=lines.length*size*(node.lineHeight||1.2);
+  if(widest<=available&&height<=node.h-1)return size;
+  size=Math.max(1,size-.25);
+ }
+ return size;
+}
