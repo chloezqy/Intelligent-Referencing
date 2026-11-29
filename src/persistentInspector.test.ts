@@ -29,7 +29,7 @@ test('application keeps shell independent from sharing, Apply, selection and con
  assert.doesNotMatch(app,/selectionInspectorOpen|setSelectionInspectorOpen|open=\{inspectorOpen\}/);
  assert.match(app,/selectionMode&&!selectionPending&&!inferredRef&&<PageInspector\//);
  assert.match(app,/Confirm the interpretation to inspect its properties/);
- assert.match(app,/inspectorOpen=\{compareInspectorOpen\|\|pickingSource\|\|comparisonPreviewActive\|\|document.preview.length>0\}/);
+ assert.match(app,/inspectorOpen=\{compareInspectorOpen\|\|pickingSource\|\|comparisonPreviewActive\}/);
  assert.match(app,/onCancel=\{\(\)=>\{setDraft\(null\);setDraftPopoverOpen\(false\);setInspectorMode\('edit'\)/);
  assert.match(app,/onAcceptReference=\{intent=>shareSelection\('',intent\)\}/);
 });
