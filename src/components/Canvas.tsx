@@ -20,7 +20,7 @@ import ReferencePins from './ReferencePins';
 import { ReferenceIntent, SharedReference } from '../collaboration';
 import { zoomAtPoint } from '../workspace';
 import { getBoundingBox, rectIntersect,inferSelection } from '../utils';
-import {Check,X,Share2,GitCompareArrows} from 'lucide-react';
+import {ArrowUp,Check,X,Share2,GitCompareArrows} from 'lucide-react';
 
 type PanelScope=typeof PANEL_SCOPES[number];
 // Scope names match the wording used in the research tasks.
@@ -38,6 +38,7 @@ interface CanvasProps {
   onMoveEnd:()=>void;
   pickingSource:boolean;
   sourceId:string|null;
+  hoveredSourceId?:string|null;
   onPickSource:(id:string)=>void;
   shareLabel:string;
   sharing:boolean;
@@ -66,7 +67,7 @@ interface CanvasProps {
 }
 
 export default function Canvas({
-  shareMode=false,onSelectionCommitted,previewSpotlightIds=[],onMoveEnd,pickingSource,sourceId,onPickSource,shareLabel, sharing,inspectorOpen=false,onSelectionStart,onMove,onCompare,onInterpretationConfirmed,compareOwn=false,compareReady,compareHint,
+  shareMode=false,onSelectionCommitted,previewSpotlightIds=[],onMoveEnd,pickingSource,sourceId,hoveredSourceId,onPickSource,shareLabel, sharing,inspectorOpen=false,onSelectionStart,onMove,onCompare,onInterpretationConfirmed,compareOwn=false,compareReady,compareHint,
   toolMode,
   setToolMode,
   selectionState,
@@ -90,7 +91,7 @@ export default function Canvas({
   const [interpretationEngaged,setInterpretationEngaged]=useState(false);
   const [chatMessage,setChatMessage]=useState('');
   const ai=useSemanticSuggestions(draftRef?{...draftRef,selectedIds:draftRef.exemplarIds}:inferredRef,nodes);
-  // Initial candidate suggestions are requested when interpretation opens; later scope changes stay passive.
+  // Gesture completion and scope changes request suggestions after the draft updates.
   useEffect(()=>{if(selectionState==='idle'){additiveBase.current=[];setHoveredInterpretation(null);setDraftRef(null);setActiveInterpretation(null);setAdjustOpen(false);setCurrentPath([]);setGesturePaths([]);setChatMessage('');}},[selectionState]);
   useEffect(()=>{if(inferredRef){setHoveredInterpretation(null);}},[inferredRef]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -351,7 +352,7 @@ export default function Canvas({
       setSelectionState(draftRef?'disambiguating':'preview');return;
     }
     additiveBase.current=[...base];
-    if(first.selectedIds.length){const evidence=touched.length?touched:first.selectedIds;setDraftRef({selectedIds:mergeGestureIds(evidence),exemplarIds:evidence,label:'Gesture reference',scope:'exemplars',selectionMethod:'smart-ref'});setActiveInterpretation(null);setSelectionState('disambiguating');setAdjustOpen(true);onResearchEvent('gesture_interpreted');}else{setGestureNotice('No layers near this gesture. Try drawing a little closer.');setInferredRef(null);setSelectionState('idle');}
+    if(first.selectedIds.length){scopeChangePending.current=true;setChatMessage('');setChatInput('');const evidence=touched.length?touched:first.selectedIds;setDraftRef({selectedIds:mergeGestureIds(evidence),exemplarIds:evidence,label:'Gesture reference',scope:'exemplars',selectionMethod:'smart-ref'});setActiveInterpretation(null);setSelectionState('disambiguating');setAdjustOpen(true);onResearchEvent('gesture_interpreted');}else{setGestureNotice('No layers near this gesture. Try drawing a little closer.');setInferredRef(null);setSelectionState('idle');}
     setCurrentPath([]);
   };
 
@@ -360,7 +361,7 @@ export default function Canvas({
     additiveBase.current=[];setDraftRef(null);setActiveInterpretation(null);setInferredRef(selection);
     if(record){onResearchEvent('interpretation_choice',{ids:[...selection.selectedIds],method:selection.selectionMethod});setAdjustOpen(false);onInterpretationConfirmed();}setHoveredInterpretation(null);setSelectionState('preview');
   };
-  const handleScopeChange=(scope:ScopeLevel)=>{if(!inferredRef||inferredRef.scope===scope)return;scopeChangePending.current=true;const updated={...inferredRef,scope};setDraftRef(updated);setInferredRef(updated);setSelectionState('disambiguating');setActiveInterpretation(null);setHoveredInterpretation(null);setInterpretationEngaged(true);onResearchEvent('scope_changed');};
+  const handleScopeChange=(scope:ScopeLevel)=>{if(!inferredRef||inferredRef.scope===scope)return;scopeChangePending.current=true;const updated={...inferredRef,scope};setDraftRef(updated);setAdjustOpen(true);setSelectionState('disambiguating');setActiveInterpretation(null);setHoveredInterpretation(null);setInterpretationEngaged(true);onResearchEvent('scope_changed');};
   const candidateInterpretation=(candidate:typeof ai.candidates[number]):Interpretation=>{
     const summary=semanticSuggestionPresentation(candidate,nodes),exemplars=candidate.elementIds.filter(id=>inferredRef?.exemplarIds.includes(id));
     return {id:candidate.id,label:`${summary.count} ${summary.title.replace(/^Matching /,'')}`,description:candidate.reason,reasoning:candidate.reason,selectedIds:mergeGestureIds(candidate.elementIds),exemplarIds:exemplars,inferredIds:candidate.elementIds.filter(id=>!exemplars.includes(id)),scope:inferredRef?.scope||'exemplars',confidence:'medium',source:'model',level:'semantic'};
@@ -379,7 +380,7 @@ export default function Canvas({
     return scopeScreens(scopeIds,nodes,hoveredScope).map(frame=>({id:frame.id,x:frame.x,y:frame.y,w:frame.w,h:frame.h}));
   },[hoveredScope,scopeIdsKey,nodes]);
   // Switching scope refreshes suggestions for the new area while the panel is open.
-  useEffect(()=>{if(!scopeChangePending.current)return;scopeChangePending.current=false;if(adjustOpen&&!ai.loading){onResearchEvent('ai_interpretation_requested');void ai.request(chatMessage);}},[inferredRef?.scope]);
+  useEffect(()=>{if(!scopeChangePending.current||!adjustOpen||!draftRef)return;scopeChangePending.current=false;onResearchEvent('ai_interpretation_requested');void ai.request(chatMessage,true);},[draftRef,adjustOpen]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
 
   // Generate SVG path for the ink trail
@@ -516,7 +517,7 @@ export default function Canvas({
           <form className="interpretation-composer" onSubmit={submitMeaning}>
             <label className="sr-only" htmlFor="selection-meaning">Describe what you want to select</label>
             <textarea id="selection-meaning" value={chatInput} maxLength={300} rows={2} placeholder="Describe what to select, e.g. all images like this" onChange={e=>{setChatInput(e.target.value);setInterpretationEngaged(true);setHoveredInterpretation(null);setActiveInterpretation(null);}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
-            <div><button type="submit" disabled={!chatInput.trim()||ai.loading}>Send</button></div>
+            <div><button type="submit" aria-label="Send" disabled={!chatInput.trim()||ai.loading}><ArrowUp size={16}/></button></div>
           </form>
           <p className="scope-label composer-scope-note">{SCOPE_NOTE[currentScope]}</p>
           {activeInterpretation&&<button type="button" className="primary-action confirm-reference" onClick={()=>{onResearchEvent('ai_interpretation_chosen');commitInterpretation(activeInterpretation);}}><Check size={14}/>Select {activeInterpretation.selectedIds.length} layers</button>}
@@ -558,6 +559,7 @@ export default function Canvas({
           {sharedReferences.filter(ref=>ref.id===activeSharedId&&!ref.archivedAt).flatMap(ref=>nodes.filter(n=>ref.elementIds.includes(n.id)).map(node=><div key={`shared-${ref.id}-${node.id}`} className={`shared-target absolute pointer-events-none z-20 ${ref.sourceUser==='A'?'shared-a':'shared-b'}`} style={{left:node.x-2,top:node.y-2,width:node.w+4,height:node.h+4,borderRadius:(node.radius||0)+2,borderWidth:2/transform.scale}}/>))}
 
           {pickingSource&&pickHoverId&&pickHoverId!==sourceId&&nodes.filter(n=>n.id===pickHoverId).map(n=><div key={`pick-${n.id}`} className="source-outline is-candidate absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}/>)}
+          {hoveredSourceId&&hoveredSourceId!==sourceId&&nodes.filter(n=>n.id===hoveredSourceId).map(n=><div key={`hover-source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
           {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
           {(previewing||spotlightNodes.length>0)&&<svg data-canvas-spotlight={previewing?'gesture':'comparison'} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
             <defs><mask id="selection-preview-focus" maskUnits="userSpaceOnUse" x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale}>

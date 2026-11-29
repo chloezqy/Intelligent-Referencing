@@ -1923,6 +1923,47 @@ button.primary-action,
 .design-ai-actions .ai-flow-secondary:hover:not(:disabled) { background:#f7f8f9; }
 .design-ai-actions .ai-flow-hint { margin:-4px 0 0;font-size:12px;color:#b4541f; }
 
+/* Keep AI Actions compact and visually consistent with the inspector. */
+.design-ai-actions { padding:12px;border:1px solid #dce5ec;border-radius:12px;background:#f8fafc;box-shadow:none; }
+.design-ai-actions .ai-actions-heading {gap:8px;margin-bottom:12px;}
+.design-ai-actions .ai-actions-emblem {width:26px;height:26px;border-radius:7px;}
+.design-ai-actions .ai-actions-heading strong {font-size:13px;}
+.design-ai-actions .ai-actions-heading small {font-size:11px;}
+.design-ai-actions .ai-actions-body {gap:12px;line-height:1.5;}
+.design-ai-actions .ai-flow-result,.design-ai-actions .ai-flow-source {gap:12px;}
+.design-ai-actions .ai-flow-result {gap:8px;}
+.design-ai-actions .ai-flow-summary {align-items:center;}
+.design-ai-actions .ai-flow-summary strong {font-size:12px;line-height:1.35;overflow-wrap:normal;}
+.design-ai-actions .ai-flow-link {white-space:nowrap;}
+.design-ai-actions .ai-flow-categories {gap:5px;}
+.design-ai-actions .ai-flow-categories button {padding:4px 8px;font-size:12px;white-space:nowrap;}
+.design-ai-actions .ai-flow-preview-toggle {display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:4px 2px;border:0;border-radius:0;background:transparent;color:#5b6772;text-align:left;font-size:12px;line-height:18px;}
+.design-ai-actions .ai-flow-preview-toggle>span:nth-of-type(1) {flex:1;}
+.design-ai-actions .ai-flow-preview-toggle:disabled {opacity:.45;}
+.design-ai-actions .ai-flow-switch-track {width:30px;height:17px;flex:none;padding:2px;border-radius:999px;background:#d9e0e6;transition:background .15s;}
+.design-ai-actions .ai-flow-switch-track i {display:block;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002;transition:transform .15s;}
+.design-ai-actions .ai-flow-preview-toggle.is-on {color:#5b6772;}
+.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track {background:#3159e8;}
+.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track i {transform:translateX(13px);}
+.design-ai-actions .ai-flow-review {margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.design-ai-actions .ai-flow-review summary {display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12px;line-height:18px;color:#5b6772;white-space:nowrap;list-style:none;cursor:pointer;}
+.design-ai-actions .ai-flow-review summary::-webkit-details-marker {display:none;}
+.design-ai-actions .ai-flow-review summary span {flex:1;min-width:0;}
+.design-ai-actions .ai-flow-review summary svg:first-child {flex:none;color:#5b6772;}
+.design-ai-actions .ai-flow-review summary svg:last-child {flex:none;color:#83909a;transition:transform 160ms;}
+.design-ai-actions .ai-flow-review[open] {margin-top:2px;padding:0 9px 8px;border:1px solid #e1e8ee;border-radius:9px;background:#f8fafc;}
+.design-ai-actions .ai-flow-review[open] summary {border-bottom:1px solid #e5ebf0;}
+.design-ai-actions .ai-flow-review[open] summary svg:last-child {transform:rotate(180deg);}
+.design-ai-actions .ai-flow-review .ai-flow-details {gap:0;max-height:200px;padding:2px 0 0;}
+.design-ai-actions .ai-flow-review .ai-flow-change {padding:7px 0;border-bottom:1px solid #e8edf1;}
+.design-ai-actions .ai-flow-review .ai-flow-change:last-child {border-bottom:0;}
+.design-ai-actions .ai-flow-primary {min-height:38px;padding:8px 12px;font-size:13px;white-space:nowrap;}
+.design-ai-actions .ai-flow-ghost {padding:7px 8px;font-size:12px;white-space:nowrap;}
+.design-ai-actions .ai-command {padding:7px 8px 7px 10px;border-radius:8px;}
+.design-ai-actions .ai-flow-user {max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+.design-ai-actions .ai-flow-change>div {min-width:0;}
+.design-ai-actions .ai-flow-summary {line-height:1.5;}
+
 /* Pick source: waiting for a layer */
 .design-ai-actions .ai-flow-dropzone { display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border:1.5px dashed var(--ai-on-line);border-radius:10px;background:#f5f9fd;text-align:center; }
 .design-ai-actions .ai-flow-dropzone svg { color:#3f7fae;margin-bottom:6px; }
@@ -1987,8 +2028,74 @@ button.primary-action,
 .design-ai-actions .ai-flow-levels button[aria-pressed=true] { background:#e7f1fa;color:#245d8c;border-color:transparent;box-shadow:inset 0 0 0 1px #b9d5ec; }
 .design-ai-actions .ai-flow-meta { margin:0;font-size:12px;color:#83909a; }
 
+/* Shared compact send control for AI, interpretation, and replies. */
+.interpretation-composer button,
+.design-ai-actions .ai-command button,
+.comment-thread .conversation-reply-field>button {
+  display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;
+  border:0;border-radius:9px;background:#e7f2fb;color:#2478b5;opacity:1;
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.interpretation-composer button svg,
+.design-ai-actions .ai-command button svg,
+.comment-thread .conversation-reply-field>button svg {width:16px;height:16px;color:currentColor!important;stroke:currentColor;}
+.interpretation-composer button:hover:not(:disabled),
+.design-ai-actions .ai-command button:hover:not(:disabled),
+.comment-thread .conversation-reply-field>button:hover:not(:disabled) {background:#d8ebf9;transform:translateY(-1px);}
+.interpretation-composer button:disabled,
+.design-ai-actions .ai-command button:disabled,
+.comment-thread .conversation-reply-field>button:disabled {background:#f0f4f7;color:#91a3b1;opacity:1;}
+.design-ai-actions .ai-command {padding:5px 6px 5px 10px;gap:7px;border-radius:10px;}
+.design-ai-actions .ai-command>button {width:30px;height:30px;border-radius:8px;}
+.design-ai-actions .ai-flow-source-row.is-suggested {padding:10px;border-color:#b9d7ec;background:linear-gradient(135deg,#f3f9fe,#fff);box-shadow:inset 3px 0 #4c9bd2;}
+.design-ai-actions .ai-flow-source-row.is-suggested strong {font-weight:500;}
+.design-ai-actions .ai-flow-source-row.is-suggested .ai-flow-primary {flex:none;width:auto;min-height:30px;padding:6px 10px;font-size:12px;}
+.design-ai-actions .ai-flow-suggested {gap:4px;padding:9px;border:1px solid #dceaf4;border-radius:10px;background:#f8fbfe;}
+.design-ai-actions .ai-flow-suggested .ai-flow-label {color:#3c7197;font-weight:500;}
+.design-ai-actions .ai-flow-hint-muted[role=status] {display:flex;align-items:center;gap:9px;padding:10px 2px;color:#59778c;}
+.design-ai-actions .ai-flow-hint-muted[role=status]::before {content:"";width:14px;height:14px;flex:none;border:2px solid #d6e9f7;border-top-color:#278fce;border-radius:50%;animation:ai-orbit .8s cubic-bezier(.5,.1,.5,.9) infinite;}
+.design-ai-actions .ai-flow-suggestion[role=status] p:first-child {animation:ai-reveal .35s ease both;}
+@keyframes ai-orbit {to {transform:rotate(360deg)}}
+@keyframes ai-reveal {from {opacity:0;transform:translateY(4px)}to {opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce) {
+ .design-ai-actions .ai-flow-hint-muted[role=status]::before {animation:none;}
+ .design-ai-actions .ai-flow-suggestion[role=status] p:first-child {animation:none;}
+ .interpretation-composer button,.design-ai-actions .ai-command button,.comment-thread .conversation-reply-field>button {transition:none;}
+}
+
 /* Compare and match: status lines (same colors as the Pick source status) */
 .reference-status { display:flex;gap:6px;align-items:flex-start;margin:12px 0;font-size:12px;line-height:1.45; }
 .reference-status svg { flex:none;margin-top:1px; }
 .reference-status.is-match { color:#2c6b45; }
 .reference-status.is-mismatch { color:#8a5a10; }
+
+/* One send affordance across composers: blue when ready, neutral when empty. */
+.interpretation-composer button:not(:disabled),
+.design-ai-actions .ai-command button:not(:disabled),
+.comment-thread .conversation-reply-field>button:not(:disabled) {background:#0d99ff;color:white;box-shadow:none;}
+.interpretation-composer button:hover:not(:disabled),
+.design-ai-actions .ai-command button:hover:not(:disabled),
+.comment-thread .conversation-reply-field>button:hover:not(:disabled) {background:#0787e5;}
+.interpretation-composer>div {background:transparent;padding:0;}
+.design-ai-actions .ai-command>button {width:32px;height:32px;padding:0;outline:0;box-shadow:none;}
+.design-ai-actions .ai-command button svg {background:transparent;}
+.design-ai-actions .ai-flow-suggested {padding:0;border:0;border-radius:0;background:transparent;gap:5px;}
+.design-ai-actions .ai-flow-source-row.is-suggested {background:white;border-color:#d8e3ec;box-shadow:none;cursor:default;transition:border-color .18s,background .18s;}
+.design-ai-actions .ai-flow-source-row.is-suggested:hover {border-color:#89bfe6;background:#f3f9fe;}
+.design-ai-actions .ai-flow-suggested .ai-flow-label {color:#536b7d;}
+.design-ai-actions .ai-library-label {display:inline;padding:0;border:0;background:transparent;color:#237cb9;font:inherit;font-weight:500;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer;}
+.design-ai-actions .ai-library-label:hover,.design-ai-actions .ai-library-label:focus-visible {color:#087fda;text-decoration-style:solid;}
+
+/* Canvas source picking: a compact instruction with a clear interaction cue. */
+.design-ai-actions .ai-flow-dropzone {display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:5px 10px;padding:12px;border:1px solid #d9e7f1;border-radius:10px;background:linear-gradient(120deg,#edf6ff,#f8fbfe);text-align:left;}
+.design-ai-actions .ai-flow-pick-icon {display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#fff;color:#168bdc;box-shadow:0 1px 4px #285a8610;}
+.design-ai-actions .ai-flow-dropzone svg {margin:0;color:inherit;}
+.design-ai-actions .ai-flow-dropzone strong {display:block;font-size:12px;font-weight:500;line-height:1.5;color:#294d68;}
+.design-ai-actions .ai-flow-dropzone small {display:block;margin-top:3px;font-size:11px;line-height:1.5;color:#647d90;}
+.design-ai-actions .ai-flow-dropzone p {grid-column:2;margin:2px 0 0;font-size:10px;line-height:1.5;color:#7d8e9c;}
+
+/* A quiet picking cue, leaving the canvas as the primary interaction. */
+.design-ai-actions .ai-flow-dropzone {grid-template-columns:24px minmax(0,1fr);align-items:center;gap:10px;padding:10px 2px;border:0;border-radius:0;background:transparent;}
+.design-ai-actions .ai-flow-pick-icon {width:24px;height:28px;border-radius:0;background:transparent;box-shadow:none;color:#258bcc;}
+.design-ai-actions .ai-flow-dropzone strong {font-size:12px;font-weight:500;line-height:1.5;color:#344e62;}
+.design-ai-actions .ai-flow-dropzone small {margin-top:4px;font-size:11px;line-height:1.5;color:#84929d;}

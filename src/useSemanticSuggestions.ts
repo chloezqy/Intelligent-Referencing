@@ -3,18 +3,19 @@ import {SemanticCandidate} from './semanticInterpretation';
 import {modelSemanticProvider} from './modelSemanticProvider';
 import {InferredReference,UIElement} from './types';
 import {scopeElements,distinctCandidates,resolveScopeIds} from './gestureContext';
-/** Selection remains deterministic; only an explicit AI action loads model suggestions. */
+/** Requests use the current draft scope and replace any older in-flight interpretation. */
 export function useSemanticSuggestions(selection:InferredReference|null,nodes:UIElement[]){
  const key=selection?JSON.stringify([selection.exemplarIds,selection.scope,nodes]):'';
  const current=useRef(key);current.current=key;
  const controller=useRef<AbortController|null>(null),cache=useRef(new Map<string,SemanticCandidate[]>());
  const [state,setState]=useState<{key:string;loading:boolean;candidates:SemanticCandidate[];message:string;done:boolean}>({key,loading:false,candidates:[],message:'',done:false});
  useEffect(()=>{controller.current?.abort();setState({key,loading:false,candidates:[],message:'',done:false});return()=>controller.current?.abort();},[key]);
- const request=async(intent='')=>{
+ const request=async(intent='',refresh=false)=>{
   const requestKey=JSON.stringify([key,intent]);
-  if(!selection||state.key===key&&state.loading)return;
+  if(!selection)return;
   if(!selection.selectedIds.length){setState({key,loading:false,candidates:[],message:'Select or draw across the layers you mean.',done:true});return;}
-  const saved=cache.current.get(requestKey);if(saved){setState({key,loading:false,candidates:saved,message:'',done:true});return;}
+  controller.current?.abort();
+  const saved=refresh?undefined:cache.current.get(requestKey);if(saved){setState({key,loading:false,candidates:saved,message:'',done:true});return;}
   const abort=new AbortController();controller.current?.abort();controller.current=abort;setState({key,loading:true,candidates:[],message:'',done:false});
   const elements=scopeElements(selection.exemplarIds,nodes,selection.scope),eligible=new Set(elements.map(n=>n.id));
   try{const output=await modelSemanticProvider.interpret({contextId:String(++requestSequence),selectedIds:selection.selectedIds.filter(id=>eligible.has(id)),exemplarIds:selection.exemplarIds.filter(id=>eligible.has(id)),scope:selection.scope,intent,elements,document:nodes},abort.signal);
