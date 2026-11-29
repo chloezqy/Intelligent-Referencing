@@ -1,8 +1,8 @@
 # Commerce canvas demo
 
-Rowen Home is a fictional homewares retailer. Its existing product uses warm paper surfaces, olive controls, Georgia product titles, compact insets, restrained borders, and small image corners. Studio Blue is the separate destination system: cobalt, Inter, stronger type hierarchy, pill controls, elevated white cards, and generous insets.
+Rowen Home is a fictional homewares retailer. Its existing product uses white and gray surfaces, charcoal controls, Arial text, compact insets, restrained borders, and rectangular components. Outline SVG icons replace emoji in the rendered UI. Studio Blue is the separate destination system: cobalt, Inter, stronger type hierarchy, pill controls, elevated white cards, and generous insets.
 
-All six screen IDs, product IDs, roles, parent relationships, and component metadata remain intact. Existing Home/Search radius differences remain available for comparison exercises. Photography is resolved consistently from product labels and stored in `public/products`; image credits are recorded there. It remains content when styles change.
+All six screen IDs, product IDs, roles, parent relationships, and component metadata remain intact. Commerce components intentionally share zero corner radius; dimensions, typography, content, and spacing remain available for comparison exercises. Photography is resolved consistently from product labels and stored in `public/products`; image credits are recorded there. It remains content when styles change.
 
 Studio Blue's existing specimens remain authoritative sources for matching. Its page contains color and type tokens, product card, controls, shape and spacing tokens, and compact usage examples. Added spacing specimens carry actual spacing values, and added controls carry editable styles.
 

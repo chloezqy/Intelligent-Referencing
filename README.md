@@ -8,15 +8,15 @@ Smart Reference explores how designers can point to objects, clarify what they m
 
 ## Current prototype
 
-The canvas contains six editable mobile shopping mockups and a separate **Studio Blue** design-system board. The screens use a warm editorial style; the library uses blue accents and different typography, surfaces, corners, and spacing. This makes style changes easy to inspect during a demo.
+The canvas contains six editable mobile shopping mockups and a separate **Studio Blue** design-system board. The screens use a minimal grayscale style with rectangular components and local product photography. Studio Blue uses a coordinated blue palette, Inter typography, rounded components, and more generous spacing. This makes style changes easy to inspect during a demo.
 
-- **Select or gesture:** click layers, select groups, or draw with Smart Gesture. In Adjust interpretation, choose where to find matches (Drawn area, This screen or All screens) and review AI suggestions before confirming.
-- **Take action:** the right sidebar puts AI Actions below the selection preview. Match library styles, pick a source layer, choose property categories, inspect changes, and Apply or Copy.
+- **Select or gesture:** click layers, select groups, or draw with Smart Gesture. Drawing automatically requests AI interpretations in Drawn area. Switching to This screen or All screens refreshes suggestions while the panel stays open. Review a suggestion before confirming.
+- **Take action:** the right sidebar puts AI Actions below the selection preview. Match library opens with all categories and canvas preview enabled. Review updates, choose categories, and apply. Pick source offers a compatible screen card or lets you choose one on the canvas; hover a suggestion to locate it.
 - **Ask for a change:** submit a command such as “Make the buttons pill-shaped.” Validated edits apply to the selected targets and support Undo.
 - **Compare:** select two layers, compare recorded properties, and resolve specific differences while keeping intentional layout differences.
 - **Reference and discuss:** References → Active includes the current selection and saved open requests. Share through the canvas context menu, switch A/B perspectives, reply, or mark a request reviewed.
 
-This is a working interaction prototype. The shopping screens are design objects, not a checkout application. Applied edits stay in the current browser; collaboration shares references and conversations rather than co-editing the document. Library matching copies style values rather than creating live component bindings.
+This is a working interaction prototype. The shopping screens are editable demo content. Applied edits stay in the current browser; collaboration shares references and conversations rather than co-editing the document. Library matching copies style values rather than creating live component bindings.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). This runs both the frontend and backend. The default demo uses manually controlled User A and User B in one browser.
 
-AI requires server-side configuration in `.env`. Both settings are required; `AI_ENABLED=true` without a key still returns 503:
+To enable AI, configure `.env`:
 
 ```dotenv
 AI_ENABLED=true
@@ -38,19 +38,19 @@ OPENAI_API_KEY=your-private-key
 OPENAI_MODEL=gpt-4.1-mini
 ```
 
-Restart the server after changing configuration. Keep the key server-side; never prefix it with `VITE_`. Enabled AI requests use the configured OpenAI project and may incur charges. Manual selection, library/source matching, property editing, and local reference sharing work without AI. Smart Gesture can fall back to manually confirming touched objects when AI is unavailable.
+Restart after changing `.env`. Keep the API key server-side. Manual selection, style matching, property editing, and local sharing also work without AI.
 
-`npm run dev:standalone` serves the frontend only. It has no AI or real-time room backend; AI requests there return 404. If the app shows a missing AI endpoint, stop the standalone server and run `npm run dev`, then open `http://localhost:3000`.
+Use `npm run dev` for the complete app. `npm run dev:standalone` runs only the frontend.
 
 ## A short demo
 
 1. Use **Smart Gesture (G)** across two Home examples. Change scope, inspect the proposed groups, and confirm the intended selection.
-2. Select the four Home card roots. Choose **Match library**, select the categories, review before/after values, toggle the eye for a canvas preview, and Apply. Undo to show the original warm styling.
-3. Choose **Pick source** and a compatible card from Search. Copy only Corners to show selective matching across different layouts.
+2. Select the four Home card roots. Choose **Match library**, select the categories, review before/after values, toggle Preview changes, and Apply. Undo to show the original rectangular, grayscale styling. Hover Studio Blue to visit the library temporarily.
+3. Choose **Pick source** and a compatible card from Search. Review its styles using the same categories, preview, and change list, then copy the properties you want.
 4. Select a card and ask **“Make the buttons pill-shaped.”** Inspect the result and Undo.
 5. Share a reference from the canvas menu. Switch to User B using the right-sidebar profile control, open the saved request in References, and reply or mark it reviewed.
 
-For a clean run, use **References → Reset demo**. This restores the authored screens and clears local demo references and edits while retaining research records. Existing local edits can otherwise mask changes to the sample dataset after an update.
+Use **References → Reset demo** to restore the authored screens and clear local demo references and edits. Research records are retained.
 
 See the [demo guide](docs/DEMO.md) for suggested examples and the expected visual changes.
 
@@ -89,6 +89,7 @@ The app uses React, TypeScript, Vite, Tailwind/CSS, Lucide icons, Express, and s
 ## Documentation
 
 - [Documentation index](docs/README.md) — current guides, retained research material, and cleanup decisions.
+- [Canvas design](docs/demo-visual-design.md) — visual direction, assets, and the library-matching demo.
 - [Technical guide](docs/TECHNICAL.md) — architecture, AI triggers, editing contracts, and persistence.
 - [AI reliability](docs/AI_RELIABILITY.md) — limits, caching, errors, and deployment checks.
 - [Research protocol](docs/research/USER_STUDY_PROTOCOL.md) — retained facilitator material; its guided-study launcher is not exposed in the current simplified UI.
