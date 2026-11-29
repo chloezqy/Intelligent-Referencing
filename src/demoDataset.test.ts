@@ -84,7 +84,7 @@ test('library typography fits narrow prices and chips without losing content',as
 test('commerce screens use rectangular components, neutral styling and no emoji copy',()=>{
  const commerce=MOCK_NODES.filter(n=>!n.library);
  for(const node of commerce){
-  assert.equal(node.radius,0,node.id);
+  if(node.type!=='group')assert.equal(node.radius,0,node.id);
   if(!isMockSymbol(node))assert.doesNotMatch(node.text||'',/[🔍📍💳⚠️🛍]/u,node.id);
   if(node.text)assert.equal(node.fontFamily,'Arial, sans-serif',node.id);
  }

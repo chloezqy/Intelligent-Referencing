@@ -11,6 +11,7 @@ export function tokenFacts(ids:string[],nodes:UIElement[]):TokenFact[]{
  const library=nodes.filter(n=>n.library&&n.type!=='screen'),facts:TokenFact[]=[];
  for(const target of descendants(ids,nodes).filter(n=>!n.library&&n.type!=='screen')){
   for(const token of library){
+   if(target.type==='chip'&&token.type==='chip'&&!!target.selected!==!!token.selected)continue;
    let fields:readonly TokenField[]=[];
    if(token.token?.startsWith('Color / '))fields=['bg','color'];
    else if(token.token?.startsWith('Typography / ')&&target.type==='text')fields=['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','color'];

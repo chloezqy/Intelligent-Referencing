@@ -63,3 +63,21 @@ test('list specimen transfers styles without changing target dimensions or unrel
  const eligible=new Set(descendants(['sc1'],MOCK_NODES).map(n=>n.id));
  for(const node of MOCK_NODES.filter(n=>!eligible.has(n.id)))assert.deepEqual(after.find(n=>n.id===node.id),node);
 });
+
+test('library filter chips render every commerce label at one compact text size',async()=>{
+ const {mockFontSize}=await import('./mockPresentation');
+ const ids=MOCK_NODES.filter(n=>!n.library&&n.type==='chip').map(n=>n.id);
+ const proposal=libraryProposal(ids,MOCK_NODES);
+ const after=applyPatches(MOCK_NODES,proposalPatches(proposal,proposal.mappings.map(m=>m.id),MOCK_NODES));
+ const source=MOCK_NODES.find(n=>n.id==='ds-component-2')!;
+ assert.equal(source.fontSize,COMPONENT_STYLES['Filter Chip'].fontSize);
+ for(const id of ids){const node=after.find(n=>n.id===id)!;assert.equal(node.fontSize,source.fontSize,id);assert.equal(mockFontSize(node),source.fontSize,id);}
+});
+
+test('library matching preserves selected filter state and consistent chip typography',()=>{
+ const ids=['search-filter-0','search-filter-1','search-filter-2','search-filter-3'];
+ const p=libraryProposal(ids,MOCK_NODES),after=applyPatches(MOCK_NODES,proposalPatches(p,p.mappings.map(m=>m.id),MOCK_NODES));
+ const selected=after.find(n=>n.id==='search-filter-1')!,source=MOCK_NODES.find(n=>n.id==='ds-component-chip-selected')!;
+ assert.equal(selected.selected,true);assert.equal(selected.bg,source.bg);assert.equal(selected.color,source.color);assert.equal(selected.text,'Price < $300');
+ for(const id of ids){const chip=after.find(n=>n.id===id)!;assert.equal(chip.fontSize,source.fontSize);if(id!==selected.id)assert.notEqual(chip.bg,selected.bg);}
+});

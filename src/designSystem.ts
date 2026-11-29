@@ -11,9 +11,10 @@ export const COMPONENT_STYLES = {
  'Primary Button':{bg:COLORS.Primary,color:COLORS['On Primary'],radius:10,border:'1px solid transparent',...TYPOGRAPHY['Button Label']},
  'Secondary Button':{bg:'#edf1f8',radius:10,border:'1px solid #dce4f1',...TYPOGRAPHY['Button Label'],color:COLORS.Primary},
  'Product Card':{bg:COLORS.Surface,radius:20,border:`1px solid ${COLORS.Border}`,shadow:'0 4px 16px #193a6d12',spacing:16},
- 'Filter Chip':{bg:'#edf1f8',color:COLORS.Primary,radius:8,border:'1px solid #dce4f1',fontWeight:'600'},
+ 'Filter Chip':{bg:'#edf1f8',color:COLORS.Primary,radius:8,border:'1px solid #dce4f1',fontSize:9,fontWeight:'600',lineHeight:1.3,letterSpacing:0},
  'Input Field':{bg:COLORS.Background,color:COLORS['Text Primary'],radius:12,border:`1px solid ${COLORS.Border}`},
 };
+export const SELECTED_FILTER_CHIP_STYLE={...COMPONENT_STYLES['Filter Chip'],bg:COLORS.Primary,color:COLORS['On Primary'],border:`1px solid ${COLORS.Primary}`};
 /** These samples are also the authoritative style sources consumed by the editor. */
 export const PRODUCT_IMAGE_STYLE={bg:'#edf1f8',radius:14};
 export function buildLibrary():UIElement[]{
@@ -70,11 +71,13 @@ export function buildLibrary():UIElement[]{
  group('ds-panel-controls',774,504,598,400);
  text('ds-components-heading','Controls & navigation',774,550,598,13);
  Object.entries(COMPONENT_STYLES).filter(([name])=>name!=='Product Card').forEach(([name,style],i)=>{
-  const coords=[[774,590,180,40],[978,590,180,40],[1206,596,130,28],[774,676,562,44]][i];
+  const coords=[[774,590,180,40],[978,590,180,40],[1206,590,130,28],[774,676,562,44]][i];
   const [dx,dy,w,h]=coords;
-  add({id:`ds-component-${i}`,type:name==='Input Field'?'input':name==='Filter Chip'?'chip':'button',x:x+dx,y:y+dy,w,h,label:`Component / ${name}`,text:name==='Primary Button'?'Add to bag':name==='Secondary Button'?'Save for later':name==='Filter Chip'?'In stock':'Search furniture & lighting',...style,fontFamily:'Inter, sans-serif',fontSize:13});
-  text(`ds-component-meta-${i}`,name,dx,dy+h+10,w,12);
+  add({id:`ds-component-${i}`,type:name==='Input Field'?'input':name==='Filter Chip'?'chip':'button',x:x+dx,y:y+dy,w,h,label:`Component / ${name}`,text:name==='Primary Button'?'Add to bag':name==='Secondary Button'?'Save for later':name==='Filter Chip'?'In stock':'Search furniture & lighting',fontFamily:'Inter, sans-serif',fontSize:13,...style});
+  if(name!=='Filter Chip')text(`ds-component-meta-${i}`,name,dx,dy+h+10,w,12);
  });
+ add({id:'ds-component-chip-selected',type:'chip',x:x+1206,y:y+628,w:130,h:28,label:'Filter Chip / Selected',text:'Price < $300',role:'filterChip',selected:true,...SELECTED_FILTER_CHIP_STYLE});
+ text('ds-chip-states','Filter states',1206,550,130,13);
  add({id:'ds-example-nav',type:'tabbar',x:x+774,y:y+792,w:562,h:56,label:'Navigation / Bottom bar',bg:COLORS.Background,radius:10,border:`1px solid ${COLORS.Border}`});
  ['Discover','Search','Saved','Bag'].forEach((name,i)=>add({id:`ds-nav-${i}`,parent:'ds-example-nav',type:'text',x:x+786+i*136,y:y+808,w:130,h:24,label:`Navigation / ${name}`,text:name,...TYPOGRAPHY.Body,color:i===0?COLORS.Primary:COLORS['Text Secondary'],textAlign:'center'}));
  text('ds-nav-label','Navigation / Default',774,872,562,13);

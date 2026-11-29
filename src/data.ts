@@ -1352,7 +1352,7 @@ function buildDataset(): UIElement[] {
 
   // A neutral, rectangular retail baseline keeps Studio Blue's transformation visible.
   for(const node of nodes){
-    node.radius=0;node.shadow=undefined;
+    if(node.type!=='group')node.radius=0;node.shadow=undefined;
     if(node.text){node.fontFamily='Arial, sans-serif';node.letterSpacing=0;node.fontWeight='400';node.color='#242424';}
     if(node.bg&&node.bg!=='transparent')node.bg='#f3f3f3';
     if(node.border)node.border='1px solid #dddddd';
@@ -1367,6 +1367,7 @@ function buildDataset(): UIElement[] {
     if(node.type==='input'){node.bg='#f5f5f5';node.color='#666666';node.border='1px solid #dddddd';}
     if(node.role==='filterChip'){
       const active=node.id==='home-chip-0'||node.id==='search-filter-1';
+      node.selected=active;
       node.bg=active?'#242424':'#f5f5f5';node.color=active?'#ffffff':'#606060';node.border=active?'1px solid #242424':'1px solid #e0e0e0';node.fontWeight='500';
     }
     if(node.role==='tabIcon')node.color=node.fontWeight==='700'?'#171717':'#858585';

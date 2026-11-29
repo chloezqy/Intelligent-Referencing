@@ -49,6 +49,7 @@ export interface UIElement {
   shadow?: string;
   spacing?: number;
   library?: boolean;
+  selected?: boolean;
   token?: string;
   originalBg?: string;
   originalText?: string;

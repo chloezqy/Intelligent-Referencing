@@ -98,7 +98,8 @@ export function libraryProposal(ids:string[],nodes:UIElement[]):EditProposal{
  map('prices','Price → Typography / Price',n=>n.role==='price',libraryStyle('ds-product-card-price'));
  map('cta','CTA → Primary Button / Brand Primary',n=>n.role==='primaryCTA',libraryStyle('ds-product-card-cta'));
  map('secondary','Secondary CTA → Secondary Button',n=>n.type==='button'&&n.role==='secondaryCTA',libraryStyle('ds-component-1'));
- map('chips','Filter → Filter Chip',n=>n.type==='chip',libraryStyle('ds-component-2'));
+ map('chips','Filter → Filter Chip',n=>n.type==='chip'&&!n.selected,libraryStyle('ds-component-2'));
+ map('chips-selected','Filter → Filter Chip / Selected',n=>n.type==='chip'&&!!n.selected,libraryStyle('ds-component-chip-selected'));
  map('inputs','Input → Input Field',n=>n.type==='input',libraryStyle('ds-component-3'));
  map('text','Other text → Typography / Caption',n=>n.type==='text'&&!['productTitle','price'].includes(n.role||''),libraryStyle('ds-type-2'));
  // Layout spacing is applied using existing geometry, preserving image and text content.
