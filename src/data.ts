@@ -1350,44 +1350,34 @@ function buildDataset(): UIElement[] {
     fontWeight: '700'
   });
 
+  // A neutral, rectangular retail baseline keeps Studio Blue's transformation visible.
   for(const node of nodes){
-    if(node.text)node.fontFamily='Arial, sans-serif';
-    if(node.type==='text'){
-      node.textAlign='left';node.lineHeight=1.25;
-      if(node.role==='productTitle')node.fontFamily='Georgia, serif';
-    }
-    if(node.type==='card'&&node.role==='card'){
-      node.bg='#fffdf9';node.border='1px solid #e8dfd3';node.spacing=10;
-    }
-    if(node.type==='button'&&node.role==='primaryCTA'){
-      node.bg='#8c5b43';node.radius=node.screen==='Search'?4:6;node.fontWeight='500';node.letterSpacing=0;
-    }
-    if(node.role==='productImage')node.bg=/lamp/i.test(node.label)?'#fef3c7':/vase/i.test(node.label)?'#efe1d8':/stool/i.test(node.label)?'#e9e0d2':'#eee7dc';
-    if(node.role==='price')node.color='#42352b';
-    if(node.role==='rating')node.color='#9a702d';
+    node.radius=0;node.shadow=undefined;
+    if(node.text){node.fontFamily='Arial, sans-serif';node.letterSpacing=0;node.fontWeight='400';node.color='#242424';}
+    if(node.bg&&node.bg!=='transparent')node.bg='#f3f3f3';
+    if(node.border)node.border='1px solid #dddddd';
+    if(node.type==='screen'||node.type==='header')node.bg='#ffffff';
+    if(node.type==='text'){node.textAlign='left';node.lineHeight=1.3;}
+    if(node.type==='card'){node.bg='#fafafa';node.border='1px solid #e1e1e1';if(node.role==='card')node.spacing=10;}
+    if(node.role==='productTitle'){node.fontSize=Math.min(node.fontSize||14,15);node.fontWeight='500';}
+    if(node.role==='price'){node.color='#242424';node.fontWeight='500';}
+    if(node.role==='rating'){node.color='#737373';node.text=node.text?.replace(/^★\s*/, '');}
+    if(node.type==='header'){node.fontWeight='600';node.color='#171717';}
+    if(node.type==='button'&&node.role==='primaryCTA'){node.bg='#222222';node.color='#ffffff';node.fontWeight='500';}
+    if(node.type==='input'){node.bg='#f5f5f5';node.color='#666666';node.border='1px solid #dddddd';}
     if(node.role==='filterChip'){
       const active=node.id==='home-chip-0'||node.id==='search-filter-1';
-      node.bg=active?'#ede1d2':'#f5f0e9';node.color=active?'#704b34':'#756958';node.border='1px solid #e6dacc';
+      node.bg=active?'#242424':'#f5f5f5';node.color=active?'#ffffff':'#606060';node.border=active?'1px solid #242424':'1px solid #e0e0e0';node.fontWeight='500';
     }
-    if(node.role==='tabIcon')node.color=node.fontWeight==='700'?'#8c5b43':'#9b9186';
-    if(node.id==='home-hero'){node.bg='#e8dfd0';node.color='#4c3b2c';node.fontFamily='Georgia, serif';node.lineHeight=1.3;}
-    if(['detail-desc-box','chk-address-card','chk-payment-card','chk-warning-banner'].includes(node.id))node.textAlign='left';
-  }
-  // Rowen's existing retail language intentionally differs from Studio Blue.
-  for(const node of nodes){
-    if(node.type==='screen')node.bg='#f8f5ef';
-    if(node.text){node.fontFamily='Arial, sans-serif';node.letterSpacing=0;}
-    if(node.type==='card'){node.shadow=undefined;node.border='1px solid #ded6c9';}
-    if(node.type==='image'){node.radius=node.screen==='Search'?3:2;}
-    if(node.role==='productTitle'){node.fontFamily='Georgia, serif';node.fontWeight='400';node.color='#342d25';node.fontSize=Math.min(node.fontSize||14,15);}
-    if(node.role==='price'){node.fontWeight='500';node.color='#5e4936';}
-    if(node.type==='header'){node.bg='#f8f5ef';node.color='#343a2c';node.fontFamily='Georgia, serif';}
-    if(node.type==='button'&&node.role==='primaryCTA'){node.bg='#46533c';node.radius=node.screen==='Search'?2:3;node.fontWeight='500';}
-    if(node.type==='input'){node.bg='#f1ece3';node.border='1px solid #cfc5b6';node.radius=3;}
-    if(node.type==='chip'){node.radius=3;}
-    if(node.id==='home-hero'){node.bg='#ddd5c3';node.radius=2;node.fontFamily='Georgia, serif';node.fontWeight='400';node.fontSize=18;}
+    if(node.role==='tabIcon')node.color=node.fontWeight==='700'?'#171717':'#858585';
+    if(node.role==='favorite'){node.color='#505050';node.bg='#ffffff';}
+    if(node.type==='badge'){node.bg='#ededed';node.color='#454545';node.fontWeight='500';}
+    if(node.id==='home-hero'){node.bg='#eeeeec';node.color='#202020';node.fontWeight='500';node.fontSize=18;node.text='New for your home.\nShop the collection';node.lineHeight=1.3;}
+    if(node.id==='search-input')node.text='Search furniture & home';
+    if(node.text?.includes('🔍'))node.text='Search furniture & home';
     if(node.id==='detail-hero-img')node.label='Image · Camden Accent Chair';
-    if(node.id==='detail-desc-box')node.text='Camden brings an easy elegance to the everyday. Button-tufted linen, a supportive seat and turned oak legs. Made for your favourite reading corner.';
+    if(node.id==='detail-desc-box')node.text='Button-tufted linen upholstery with a supportive seat and solid oak legs. Available in three colours.';
+    if(['detail-desc-box','chk-address-card','chk-payment-card','chk-warning-banner'].includes(node.id))node.textAlign='left';
   }
   return nodes;
 }

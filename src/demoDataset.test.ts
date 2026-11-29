@@ -24,7 +24,7 @@ test('demo cards align and every authored layer fits within its parent',()=>{
  assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='primaryCTA').length,15);
  assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='filterChip').length,8);
 });
-test('warm baseline offers all library categories and matching preserves product content and layouts',()=>{
+test('neutral baseline offers all library categories and matching preserves product content and layouts',()=>{
  const changes=selectionStyleChanges(homeIds,MOCK_NODES);
  for(const category of ACTION_CATEGORIES)assert.ok(changes.some(c=>c.category===category),category);
  const p=categoryProposal(homeIds,MOCK_NODES,changes,[...ACTION_CATEGORIES]),after=applyPatches(MOCK_NODES,proposalPatches(p,p.mappings.map(m=>m.id),MOCK_NODES));
@@ -79,4 +79,15 @@ test('library typography fits narrow prices and chips without losing content',as
   assert.ok(mockFontSize(node)<node.fontSize!,id);assert.ok(mockFontSize(node)>=11,id);
   assert.equal(node.text,MOCK_NODES.find(n=>n.id===id)!.text);
  }
+});
+
+test('commerce screens use rectangular components, neutral styling and no emoji copy',()=>{
+ const commerce=MOCK_NODES.filter(n=>!n.library);
+ for(const node of commerce){
+  assert.equal(node.radius,0,node.id);
+  if(!isMockSymbol(node))assert.doesNotMatch(node.text||'',/[🔍📍💳⚠️🛍]/u,node.id);
+  if(node.text)assert.equal(node.fontFamily,'Arial, sans-serif',node.id);
+ }
+ for(const id of ['home-chip-0','search-filter-1'])assert.equal(commerce.find(n=>n.id===id)!.bg,'#242424');
+ assert.equal(commerce.find(n=>n.id==='hc1-cta')!.bg,'#222222');
 });
