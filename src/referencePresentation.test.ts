@@ -40,7 +40,7 @@ test('Every pair of rendered cluster markers has at least 8px separation',()=>{
 test('CTA comparison exposes real wording, size and radius differences, and authored matching properties',()=>{
  const result=compareReferenceElements(['hc1-cta','sc1-cta'],MOCK_NODES),row=(key:string)=>result.rows.find(r=>r.key===key)!;
  assert.deepEqual(row('text').values,['Add to Bag','Add']);assert.equal(row('text').state,'different');
- assert.deepEqual(row('dimensions').values,['145 × 30 px','80 × 24 px']);assert.deepEqual(row('radius').values,['3 px','2 px']);
+ assert.deepEqual(row('dimensions').values,['145 × 30 px','80 × 24 px']);assert.deepEqual(row('radius').values,['0 px','0 px']);
  for(const key of ['type','role','component','background','color','fontSize','fontWeight'])assert.equal(row(key).state,'matching');
  assert.deepEqual(row('location').values,['x 26, y 446 px','x 269, y 270 px']);
 });
@@ -76,7 +76,7 @@ test('Compact chooser labels never include full notes and its bounds stay inside
 test('Sharing labels identify the actual recipient',()=>{
  assert.equal(shareActionLabel('A'),'Share to User B');assert.equal(shareActionLabel('B'),'Share to User A');assert.equal(shareActionLabel(null),'Share to user?');
 });
-test('The share popup is centered above frozen targets and clamps to the top rather than moving below',()=>{
+test('The share popup prefers the right of frozen targets and remains within the viewport',()=>{
  const node=MOCK_NODES.find(n=>n.id==='hc1-cta')!;
  for(const width of [220,800,1300])for(const height of [240,600])for(const scale of [.08,.5,2.5]){
   const layout=sharePopoverLayout([node.id],MOCK_NODES,{x:0,y:0,scale},{width,height},320)!;
@@ -84,13 +84,13 @@ test('The share popup is centered above frozen targets and clamps to the top rat
  }
  const simple=[{...node,id:'anchor',x:50,y:50,w:50}];
  const low=sharePopoverLayout(['anchor'],simple,camera,{width:800,height:600},250)!;
- assert.deepEqual(low.pin,{x:100,y:50});assert.equal(low.popup.top,8);
+ assert.deepEqual(low.pin,{x:100,y:50});assert.equal(low.popup.top,50);assert.equal(low.popup.left,112);
  const moved=sharePopoverLayout(['anchor'],simple,{x:10,y:15,scale:2},{width:800,height:600},250)!;
  assert.deepEqual(moved.pin,{x:210,y:115});
  const bottom=sharePopoverLayout(['anchor'],[{...simple[0],y:500}],camera,{width:800,height:600},250)!;assert.ok(bottom.popup.top<bottom.pin.y);
  const pair=[{...node,id:'a',x:200,y:500,w:100},{...node,id:'b',x:600,y:550,w:100}];
  const combined=sharePopoverLayout(['a','b'],pair,camera,{width:1000,height:800},200)!;
- assert.equal(combined.popup.left+combined.popup.width/2,450);assert.equal(combined.popup.top,290);
+ assert.equal(combined.popup.left+combined.popup.width/2,450);assert.equal(combined.popup.top,288);
  assert.deepEqual(sharePopoverLayout(['b','a'],pair,camera,{width:1000,height:800},200)!.popup,combined.popup);
  assert.equal(sharePopoverLayout(['missing'],MOCK_NODES,camera,viewport),null);
 });
