@@ -4,7 +4,7 @@ const messages:Record<string,string>={
  invalid_request:'AI could not use this selection or document. Refresh the prototype, select the layers again, and retry.',
  insufficient_quota:'AI project quota is unavailable. Please contact the study organizer; rule-based tools still work.',
  invalid_api_key:'AI authentication is unavailable. Please contact the study organizer; rule-based tools still work.',
- configuration_error:'AI is disabled or not configured. Please contact the study organizer; rule-based tools still work.',
+ configuration_error:'Local AI needs AI_ENABLED=true and OPENAI_API_KEY in .env. Add your server-side key, then restart `npm run dev`.',
  backend_missing:'The AI backend is missing. Start the app with `npm run dev` (not `npm run dev:standalone`) and open http://localhost:3000.',
  rate_limit:'AI is temporarily rate-limited. Please wait and retry.',
  session_limit:'Session AI limit reached. Please wait or contact the study organizer; rule-based tools still work.',

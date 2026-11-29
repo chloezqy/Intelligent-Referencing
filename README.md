@@ -30,7 +30,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). This runs both the frontend and backend. The default demo uses manually controlled User A and User B in one browser.
 
-AI requires server-side configuration in `.env`:
+AI requires server-side configuration in `.env`. Both settings are required; `AI_ENABLED=true` without a key still returns 503:
 
 ```dotenv
 AI_ENABLED=true

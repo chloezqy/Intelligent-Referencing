@@ -9,13 +9,14 @@ import { RoomStore } from './store';
 const dataDir=resolve(process.env.ROOM_DATA_DIR||'.data');
 mkdirSync(dataDir,{recursive:true,mode:0o700});accessSync(dataDir,constants.R_OK|constants.W_OK);
 const app = collaborationServer(new RoomStore(resolve(dataDir,'rooms.json')),deploymentOptions());
+let vite:Awaited<ReturnType<typeof import('vite').createServer>>|undefined;
 if (process.env.NODE_ENV === 'production') {
   if(!existsSync(resolve('dist/index.html')))throw new Error('Production frontend missing. Run npm run build before npm start.');
   app.use(express.static(resolve('dist')));
   app.get('*', (_req, res) => res.sendFile(resolve('dist/index.html')));
 } else {
   const { createServer: createViteServer } = await import('vite');
-  const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+  vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
   app.use(vite.middlewares);
 }
 const port = Number(process.env.PORT || 3000);
@@ -28,8 +29,7 @@ let stopping=false;
 function shutdown(){
  if(stopping)return;stopping=true;app.locals.shuttingDown=true;
  console.log('Shutting down; realtime clients will reconnect.');
- server.close(()=>process.exit(0));
- setTimeout(()=>{server.closeAllConnections();},5000).unref();
- setTimeout(()=>process.exit(1),10000).unref();
+ const force=setTimeout(()=>{server.closeAllConnections();process.exit(1);},5000).unref();
+ void (async()=>{try{await vite?.close();}catch(error){console.error('Vite shutdown failed:',error);}server.close(()=>{clearTimeout(force);process.exit(0);});})();
 }
 process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
