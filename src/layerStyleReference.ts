@@ -11,3 +11,16 @@ export function suggestedLayerId(plan:unknown,ids:string[],nodes:UIElement[]){
  if(valid.steps.length!==1||valid.steps[0].action!=='matchStyles'||!valid.steps[0].sourceId)throw Error('No suggested reference');
  const id=valid.steps[0].sourceId;layerStyleProposal(ids,nodes,id);return id;
 }
+
+/** Rank valid canvas cards before asking AI, so suggestions survive provider failures. */
+export function canvasSourceCandidates(ids:string[],nodes:UIElement[]):UIElement[]{
+ const excluded=new Set(descendants(ids,nodes).map(n=>n.id));
+ const targets=nodes.filter(n=>ids.includes(n.id));
+ return nodes.filter(n=>n.type==='card'&&!n.library&&n.screen!=='Design System'&&!excluded.has(n.id))
+  .flatMap(node=>{try{
+   const proposal=layerStyleProposal(ids,nodes,node.id);
+   const score=targets.reduce((sum,target)=>sum+(target.component&&target.component===node.component?8:0)+(target.role&&target.role===node.role?4:0)+(target.screen!==node.screen?2:0),0)+(proposal.mappings.length?1:0);
+   return [{node,score}];
+  }catch{return [];}})
+  .sort((a,b)=>b.score-a.score||a.node.id.localeCompare(b.node.id)).map(item=>item.node);
+}

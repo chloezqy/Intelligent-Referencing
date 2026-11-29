@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MOCK_NODES} from './data';
-import {layerStyleProposal,suggestedLayerId} from './layerStyleReference';
+import {canvasSourceCandidates,layerStyleProposal,suggestedLayerId} from './layerStyleReference';
 import {applyPatches,proposalPatches} from './editing';
 test('style references copy only changed styles and preserve target content, geometry and identity',()=>{
  const nodes=MOCK_NODES.map(n=>n.id==='hc1-title'?{...n,fontSize:24}:n),before=JSON.stringify(nodes),p=layerStyleProposal(['hc2-title'],nodes,'hc1-title');
@@ -24,4 +24,14 @@ test('Typography-scoped matching never transfers color or appearance',()=>{
  const patches=proposalPatches(proposal,proposal.mappings.map(m=>m.id),nodes),after=applyPatches(nodes,patches),before=nodes.find(n=>n.id==='hc2-title')!,target=after.find(n=>n.id===before.id)!;
  assert.equal(target.fontSize,24);assert.equal(target.color,before.color);assert.equal(target.radius,before.radius);
  assert.ok(patches.every(p=>!('color' in p.changes)&&!('radius' in p.changes)));
+});
+
+test('source fallback returns usable screen cards and excludes library and selected cards',()=>{
+ const candidates=canvasSourceCandidates(['hc1'],MOCK_NODES);
+ assert.ok(candidates.length>0);
+ for(const card of candidates){
+  assert.equal(card.type,'card');assert.ok(!card.library);assert.notEqual(card.screen,'Design System');assert.notEqual(card.id,'hc1');
+  assert.doesNotThrow(()=>layerStyleProposal(['hc1'],MOCK_NODES,card.id));
+ }
+ assert.deepEqual(canvasSourceCandidates(['hc1'],MOCK_NODES).map(n=>n.id),candidates.map(n=>n.id));
 });
