@@ -9,7 +9,7 @@ import {appendGestureSamples} from '../gestureSamples';
 import {canvasSelectionTarget,nestedSelection,mergeLayerSelection,canvasMarqueeTargets,isSelectionDrag,pickSourceTarget} from '../selectionInteraction';
 import {toolDragIntent,moveTargets,movePositions,Positions} from '../toolInteraction';
 import {useSemanticSuggestions} from '../useSemanticSuggestions';
-import {PANEL_SCOPES,scopeMatchCounts,scopeScreens} from '../gestureContext';
+import {PANEL_SCOPES,scopeScreens} from '../gestureContext';
 import {closeSmartGesture,smartGestureEvidence} from '../smartGesture';
 import {semanticSuggestionPresentation} from '../semanticSuggestionPresentation';
 import { selectionActionLayout } from '../selectionActionLayout';
@@ -18,7 +18,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Point, UIElement, ToolMode, SelectionState, InferredReference, Interpretation, ScopeLevel } from '../types';
 import ReferencePins from './ReferencePins';
 import { ReferenceIntent, SharedReference } from '../collaboration';
-import { zoomAtPoint } from '../workspace';
+import { fitBounds,zoomAtPoint } from '../workspace';
 import { getBoundingBox, rectIntersect,inferSelection } from '../utils';
 import {ArrowUp,Check,X,Share2,GitCompareArrows} from 'lucide-react';
 
@@ -29,7 +29,6 @@ const SCOPE_COPY:Record<PanelScope,{name:string;short:string;place:string}>={
   screen:{name:'This screen',short:'Screen',place:'on this screen'},
   document:{name:'All screens',short:'All',place:'across all screens'},
 };
-const SCOPE_NOTE:Record<PanelScope,string>={exemplars:'Searches the drawn area',screen:'Searches this screen',document:'Searches all screens'};
 import Sparkles from './AIIcon';
 
 interface CanvasProps {
@@ -371,14 +370,49 @@ export default function Canvas({
   const scopeSource=draftRef||inferredRef;
   const scopeIds=scopeSource?(scopeSource.exemplarIds.length?scopeSource.exemplarIds:scopeSource.selectedIds):[];
   const scopeIdsKey=scopeIds.join('|');
-  const scopeCounts=React.useMemo(()=>scopeMatchCounts(scopeIds,nodes),[scopeIdsKey,nodes]);
   const currentScope:PanelScope=(PANEL_SCOPES as readonly ScopeLevel[]).includes(inferredRef?.scope as ScopeLevel)?inferredRef!.scope as PanelScope:inferredRef?.scope==='flow'?'document':'exemplars';
-  const compactPanel=viewport.width<380;
   const scopeOutline=React.useMemo(()=>{
     if(!hoveredScope||!scopeIds.length)return [];
     if(hoveredScope==='exemplars'){const box=getBoundingBox(scopeIds,nodes);return box?[{id:'drawn',x:box.x-8,y:box.y-8,w:box.w+16,h:box.h+16}]:[];}
     return scopeScreens(scopeIds,nodes,hoveredScope).map(frame=>({id:frame.id,x:frame.x,y:frame.y,w:frame.w,h:frame.h}));
   },[hoveredScope,scopeIdsKey,nodes]);
+  // Hold the panel still while its hover preview moves the canvas beneath it.
+  const hoverCameraOrigin=useRef<typeof transform|null>(null),hoverAnimation=useRef(0);
+  const latestCamera=useRef(transform);latestCamera.current=transform;
+  const focusBox=hoveredScope&&scopeOutline.length?{
+    x:Math.min(...scopeOutline.map(n=>n.x)),y:Math.min(...scopeOutline.map(n=>n.y)),
+    w:Math.max(...scopeOutline.map(n=>n.x+n.w))-Math.min(...scopeOutline.map(n=>n.x)),
+    h:Math.max(...scopeOutline.map(n=>n.y+n.h))-Math.min(...scopeOutline.map(n=>n.y)),
+  }:hoveredInterpretation?getBoundingBox(hoveredInterpretation.selectedIds,nodes):null;
+  const focusBoxKey=JSON.stringify(adjustOpen?focusBox:null);
+  useEffect(()=>{
+    cancelAnimationFrame(hoverAnimation.current);
+    const box=adjustOpen?focusBox:null;
+    if(!box&&!hoverCameraOrigin.current)return;
+    const from=latestCamera.current;
+    let target=hoverCameraOrigin.current;
+    if(box){
+      if(!hoverCameraOrigin.current)hoverCameraOrigin.current=from;
+      // Fit into the space beside the stationary panel, keeping the target unobscured.
+      const left=actionSurface?.offsetLeft||0,right=left+(actionSurface?.offsetWidth||0);
+      const leftSpace=Math.max(0,left-16),rightSpace=Math.max(0,viewport.width-right-16);
+      const useLeft=leftSpace>=rightSpace,available=Math.max(leftSpace,rightSpace);
+      const width=available>=160?available:viewport.width;
+      target=fitBounds(box,width,viewport.height);
+      if(available>=160&&!useLeft)target.x+=right+16;
+    }
+    if(!target)return;
+    const to=target,start=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animate=(now:number)=>{
+      const t=reduced?1:Math.min(1,(now-start)/360),ease=1-Math.pow(1-t,3);
+      if(t===1&&!box)hoverCameraOrigin.current=null;
+      setTransform({x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease,scale:from.scale+(to.scale-from.scale)*ease});
+      if(t<1)hoverAnimation.current=requestAnimationFrame(animate);
+    };
+    hoverAnimation.current=requestAnimationFrame(animate);
+    return()=>cancelAnimationFrame(hoverAnimation.current);
+  },[focusBoxKey,adjustOpen]);
+  useEffect(()=>()=>cancelAnimationFrame(hoverAnimation.current),[]);
   // Switching scope refreshes suggestions for the new area while the panel is open.
   useEffect(()=>{if(!scopeChangePending.current||!adjustOpen||!draftRef)return;scopeChangePending.current=false;onResearchEvent('ai_interpretation_requested');void ai.request(chatMessage,true);},[draftRef,adjustOpen]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
@@ -406,6 +440,7 @@ export default function Canvas({
   useLayoutEffect(()=>{
     if(!actionSurface)return;
     const place=()=>{
+      if(hoverCameraOrigin.current)return;
       const placed=selectionActionLayout(actionBounds,transform,viewport,{width:actionSurface.offsetWidth,height:actionSurface.offsetHeight});
       setActionPosition(previous=>previous.left===placed.left&&previous.top===placed.top?previous:placed);
     };
@@ -504,7 +539,7 @@ export default function Canvas({
           <div className="scope-picker">
             <p className="scope-label" id="scope-picker-label">Find matches in</p>
             <div className="scope-switch" role="radiogroup" aria-labelledby="scope-picker-label" onMouseLeave={()=>setHoveredScope(null)}>
-              {PANEL_SCOPES.map(scope=>{const count=scopeCounts[scope];return <button type="button" key={scope} role="radio" aria-checked={currentScope===scope} aria-label={`${SCOPE_COPY[scope].name}, ${count} ${count===1?'layer':'layers'}`} className={count===0?'is-empty':undefined} onMouseEnter={()=>setHoveredScope(scope)} onFocus={()=>setHoveredScope(scope)} onBlur={()=>setHoveredScope(null)} onClick={()=>handleScopeChange(scope)}><span>{compactPanel?SCOPE_COPY[scope].short:SCOPE_COPY[scope].name}</span><small>{count} {count===1?'layer':'layers'}</small></button>;})}
+              {PANEL_SCOPES.map(scope=><button type="button" key={scope} role="radio" aria-checked={currentScope===scope} aria-label={SCOPE_COPY[scope].name} onMouseEnter={()=>setHoveredScope(scope)} onFocus={()=>setHoveredScope(scope)} onBlur={()=>setHoveredScope(null)} onClick={()=>handleScopeChange(scope)}><span>{SCOPE_COPY[scope].name}</span></button>)}
             </div>
           </div>
           <div className="interpretation-chat" role="log" aria-label="Selection conversation" aria-live="polite">
@@ -516,10 +551,9 @@ export default function Canvas({
           </div>
           <form className="interpretation-composer" onSubmit={submitMeaning}>
             <label className="sr-only" htmlFor="selection-meaning">Describe what you want to select</label>
-            <textarea id="selection-meaning" value={chatInput} maxLength={300} rows={2} placeholder="Describe what to select, e.g. all images like this" onChange={e=>{setChatInput(e.target.value);setInterpretationEngaged(true);setHoveredInterpretation(null);setActiveInterpretation(null);}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
+            <textarea id="selection-meaning" value={chatInput} maxLength={300} rows={1} placeholder="Describe what to select…" onChange={e=>{setChatInput(e.target.value);setInterpretationEngaged(true);setHoveredInterpretation(null);setActiveInterpretation(null);}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
             <div><button type="submit" aria-label="Send" disabled={!chatInput.trim()||ai.loading}><ArrowUp size={16}/></button></div>
           </form>
-          <p className="scope-label composer-scope-note">{SCOPE_NOTE[currentScope]}</p>
           {activeInterpretation&&<button type="button" className="primary-action confirm-reference" onClick={()=>{onResearchEvent('ai_interpretation_chosen');commitInterpretation(activeInterpretation);}}><Check size={14}/>Select {activeInterpretation.selectedIds.length} layers</button>}
           {!ai.loading&&!!draftRef&&<button type="button" className="secondary-action" onClick={()=>commitInterpretation({id:'manual-touched',label:`${inferredRef.selectedIds.length} selected layers`,description:'Manual selection',reasoning:'Directly indicated layers',selectedIds:mergeGestureIds(inferredRef.exemplarIds),exemplarIds:inferredRef.exemplarIds,inferredIds:[],scope:'exemplars',confidence:'high'})}>Keep my drawn selection</button>}
 

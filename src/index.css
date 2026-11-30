@@ -2101,3 +2101,9 @@ button.primary-action,
 .design-ai-actions .ai-flow-dropzone small {margin-top:4px;font-size:11px;line-height:1.5;color:#84929d;}
 
 @font-face {font-family:Inter;src:url(/fonts/InterVariable.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}
+
+/* Compact interpretation composer and label-only scope tabs. */
+.interpretation-adjustments .scope-switch button {min-height:32px;padding:6px 4px;}
+.interpretation-adjustments .interpretation-composer {display:flex;align-items:flex-end;gap:8px;padding:8px;border-radius:10px;}
+.interpretation-adjustments .interpretation-composer textarea {flex:1;min-width:0;min-height:32px;height:40px;max-height:80px;padding:5px 2px;font-size:12px;line-height:18px;}
+.interpretation-adjustments .interpretation-composer>div {flex:none;margin:0;}
