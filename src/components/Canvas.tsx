@@ -105,6 +105,10 @@ export default function Canvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 800, height: 600 });
   const [actionSurface,setActionSurface]=useState<HTMLDivElement|null>(null);
+  // Each new selection remounts the toolbar so it bounces in again while the old one pops out.
+  // Refs are stable per toolbar key, and an exiting toolbar never clears the newer one's surface.
+  const activeSurfaceKey=useRef(''),surfaceRefs=useRef(new Map<string,(el:HTMLDivElement|null)=>void>());
+  const surfaceRef=(key:string)=>{let ref=surfaceRefs.current.get(key);if(!ref){ref=el=>{if(el){activeSurfaceKey.current=key;setActionSurface(el);}else{surfaceRefs.current.delete(key);if(activeSurfaceKey.current===key)setActionSurface(null);}};surfaceRefs.current.set(key,ref);}return ref;};
   const [actionPosition,setActionPosition]=useState({left:8,top:8});
   const [pinChooserOpen, setPinChooserOpen] = useState(false);
   useEffect(() => {
@@ -473,6 +477,8 @@ export default function Canvas({
   // Candidate hover affects canvas highlighting, never the popup's selection anchor.
   const actionBounds=getBoundingBox(draftRef?draftRef.exemplarIds:confirmedRef?.selectedIds||[],nodes);
   const actionBoundsKey=JSON.stringify(actionBounds);
+  // A gesture draft keeps one toolbar while its interpretation is adjusted; confirmed selections get one each.
+  const toolbarKey=draftRef?'draft':`selection:${(confirmedRef?.selectedIds||[]).join('|')}`;
   useDraggablePanel(actionSurface,JSON.stringify(confirmedRef?.selectedIds||draftRef?.exemplarIds||[]),adjustOpen);
   useLayoutEffect(()=>{
     if(!actionSurface)return;
@@ -571,7 +577,8 @@ export default function Canvas({
       {gestureNotice&&<div className="gesture-notice" role="status">{gestureNotice}<button type="button" aria-label="Dismiss gesture message" onClick={()=>setGestureNotice('')}><X size={14}/></button></div>}
       <ReferencePins references={sharedReferences} nodes={nodes} camera={transform} viewport={viewport} activeId={activeSharedId} dismissChooser={sharing} onChooserChange={setPinChooserOpen} onOpen={onOpenShared}/>
       {/* One AI review surface; editing is available only after reference confirmation. */}
-      {!shareMode&&!sharing&&!inspectorOpen&&inferredRef?.selectedIds.every(id=>nodes.find(node=>node.id===id)?.type!=='screen')&&(selectionState==='preview'||!!draftRef)&&inferredRef&&<div ref={setActionSurface} className={`selection-context action-context horizontal-reference-context absolute z-40 flex flex-col items-stretch pointer-events-none ${adjustOpen?'is-expanded':''} ${viewport.width<380?'is-compact':''} ${inferredRef.selectionMethod==='conventional'?'conventional':''}`} role="region" aria-label="Selection actions" onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} style={{left:actionPosition.left,top:actionPosition.top,width:adjustOpen?Math.min(336,viewport.width-16):'max-content',maxWidth:Math.max(0,viewport.width-16),maxHeight:Math.max(0,viewport.height-16),'--adjustment-space':`${Math.max(0,viewport.height-16-44)}px`} as React.CSSProperties}>
+      {/* The selection toolbar springs in with a small overshoot and pops out (scale up, then shrink). */}
+      <AnimatePresence>{!shareMode&&!sharing&&!inspectorOpen&&inferredRef?.selectedIds.every(id=>nodes.find(node=>node.id===id)?.type!=='screen')&&(selectionState==='preview'||!!draftRef)&&inferredRef&&<motion.div key={toolbarKey} ref={surfaceRef(toolbarKey)} initial={reducedMotion?false:{opacity:0,scale:.86,y:6}} animate={{opacity:1,scale:1,y:0,transition:{type:'spring',stiffness:520,damping:17,mass:.8,opacity:{duration:.12,ease:'easeOut'}}}} exit={reducedMotion?{opacity:0,transition:{duration:0}}:{opacity:[1,1,0],scale:[1,1.05,.82],y:[0,-2,6],transition:{duration:.22,times:[0,.35,1],ease:'easeIn'}}} className={`selection-context action-context horizontal-reference-context absolute z-40 flex flex-col items-stretch pointer-events-none ${adjustOpen?'is-expanded':''} ${viewport.width<380?'is-compact':''} ${inferredRef.selectionMethod==='conventional'?'conventional':''}`} role="region" aria-label="Selection actions" onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} style={{left:actionPosition.left,top:actionPosition.top,width:adjustOpen?Math.min(336,viewport.width-16):'max-content',maxWidth:Math.max(0,viewport.width-16),maxHeight:Math.max(0,viewport.height-16),'--adjustment-space':`${Math.max(0,viewport.height-16-44)}px`} as React.CSSProperties}>
         <ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={adjustOpen} onMore={()=>{const opening=!adjustOpen;setAdjustOpen(opening);setHoveredInterpretation(null);if(opening&&!ai.done&&!ai.loading){onResearchEvent('ai_interpretation_requested');void ai.request();}}} interpretationContent={<div id="interpretation-adjustments" className="interpretation-adjustments">
           <div className="scope-picker">
             <p className="scope-label" id="scope-picker-label">Find matches in</p>
@@ -595,7 +602,7 @@ export default function Canvas({
           {!ai.loading&&!!draftRef&&<button type="button" className="keep-drawn-link" onClick={()=>commitInterpretation({id:'manual-touched',label:`${inferredRef.selectedIds.length} selected layers`,description:'Manual selection',reasoning:'Directly indicated layers',selectedIds:mergeGestureIds(inferredRef.exemplarIds),exemplarIds:inferredRef.exemplarIds,inferredIds:[],scope:'exemplars',confidence:'high'})}>Keep my drawn selection</button>}
 
         </div>}/>
-      </div>}
+      </motion.div>}</AnimatePresence>
 
       <div
         ref={containerRef}
