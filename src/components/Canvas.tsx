@@ -444,7 +444,16 @@ export default function Canvas({
   },[focusBoxKey,adjustOpen]);
   useEffect(()=>()=>cancelAnimationFrame(hoverAnimation.current),[]);
   // Switching scope refreshes suggestions for the new area while the panel is open.
-  useEffect(()=>{if(!scopeChangePending.current||!adjustOpen||!draftRef)return;scopeChangePending.current=false;onResearchEvent('ai_interpretation_requested');void ai.request(chatMessage,true);},[draftRef,adjustOpen]);
+  // Suggestions are keyed to the document, so a canvas change (e.g. a style preview clearing) resets them to empty;
+  // whenever the panel is open on a draft with nothing loading, listed or explained, ask again so it is never blank.
+  useEffect(()=>{
+    if(!adjustOpen||!draftRef)return;
+    const pending=scopeChangePending.current,idle=!ai.loading&&!ai.done&&!ai.candidates.length&&!ai.message;
+    if(!pending&&!idle)return;
+    scopeChangePending.current=false;
+    if(pending)onResearchEvent('ai_interpretation_requested'); // automatic retries are not participant actions
+    void ai.request(chatMessage,pending);
+  },[draftRef,adjustOpen,ai.loading,ai.done,ai.candidates.length,ai.message]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
 
   // Generate SVG path for the ink trail
