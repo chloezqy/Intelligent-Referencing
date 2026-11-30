@@ -9,12 +9,17 @@ import {appendGestureSamples} from '../gestureSamples';
 import {canvasSelectionTarget,nestedSelection,mergeLayerSelection,canvasMarqueeTargets,isSelectionDrag,pickSourceTarget} from '../selectionInteraction';
 import {toolDragIntent,moveTargets,movePositions,Positions} from '../toolInteraction';
 import {useSemanticSuggestions} from '../useSemanticSuggestions';
-import {PANEL_SCOPES,scopeScreens} from '../gestureContext';
+import {PANEL_SCOPES,scopeScreens,gestureTouched} from '../gestureContext';
 import {closeSmartGesture,smartGestureEvidence} from '../smartGesture';
 import {semanticSuggestionPresentation} from '../semanticSuggestionPresentation';
 import { selectionActionLayout } from '../selectionActionLayout';
 import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import GestureInk from './GestureInk';
+import TouchedOutlines,{TouchedPhase} from './TouchedOutlines';
+import {readingOrder,readingStatus,spreadDelays,rectOutlinePoints,jitterCopies,idSeed,inkPathD} from '../gestureInk';
+import {useBoil} from '../useBoil';
+import {roots as referenceRoots} from '../editing';
 import { Point, UIElement, ToolMode, SelectionState, InferredReference, Interpretation, ScopeLevel } from '../types';
 import ReferencePins from './ReferencePins';
 import { ReferenceIntent, SharedReference } from '../collaboration';
@@ -90,6 +95,10 @@ export default function Canvas({
   const [interpretationEngaged,setInterpretationEngaged]=useState(false);
   const [chatMessage,setChatMessage]=useState('');
   const ai=useSemanticSuggestions(draftRef?{...draftRef,selectedIds:draftRef.exemplarIds}:inferredRef,nodes);
+  const reducedMotion=!!useReducedMotion();
+  // Beat 2: the status steps from counting layers to looking for similar ones.
+  const [readingStep,setReadingStep]=useState(0);
+  useEffect(()=>{setReadingStep(0);if(!ai.loading)return;const timer=window.setTimeout(()=>setReadingStep(1),900);return()=>window.clearTimeout(timer);},[ai.loading]);
   // Gesture completion and scope changes request suggestions after the draft updates.
   useEffect(()=>{if(selectionState==='idle'){additiveBase.current=[];setHoveredInterpretation(null);setDraftRef(null);setActiveInterpretation(null);setAdjustOpen(false);setCurrentPath([]);setGesturePaths([]);setChatMessage('');}},[selectionState]);
   useEffect(()=>{if(inferredRef){setHoveredInterpretation(null);}},[inferredRef]);
@@ -120,6 +129,20 @@ export default function Canvas({
   // Gesture & Marquee Path
   const [currentPath, setCurrentPath] = useState<Point[]>([]);
   const [rectStart, setRectStart] = useState<Point | null>(null);
+  // Beat 1: layers the stroke has crossed so far, checked at most once per animation frame.
+  const [caughtIds,setCaughtIds]=useState<string[]>([]);
+  const caughtPath=useRef<Point[]>([]),caughtFrame=useRef(0);
+  useEffect(()=>{
+    if(selectionState!=='drawing'){caughtPath.current=[];cancelAnimationFrame(caughtFrame.current);caughtFrame.current=0;setCaughtIds(ids=>ids.length?[]:ids);return;}
+    caughtPath.current=currentPath;
+    if(caughtFrame.current)return;
+    caughtFrame.current=requestAnimationFrame(()=>{
+      caughtFrame.current=0;const path=caughtPath.current;if(path.length<2)return;
+      const touched=referenceRoots(gestureTouched(path,nodes),nodes).map(n=>n.id);
+      setCaughtIds(prev=>{const added=touched.filter(id=>!prev.includes(id));return added.length?[...prev,...added]:prev;});
+    });
+  },[currentPath,selectionState,nodes]);
+  useEffect(()=>()=>cancelAnimationFrame(caughtFrame.current),[]);
 
   // Candidate previews are separate from the confirmed reference.
   const [hoveredInterpretation, setHoveredInterpretation] = useState<Interpretation | null>(null);
@@ -341,7 +364,8 @@ export default function Canvas({
     onResearchEvent('gesture_attempt');
     setInterpretationEngaged(false);
     const closedPath=closeSmartGesture(pending.path);
-    setGesturePaths(paths=>pending.shift?[...paths,closedPath]:[closedPath]);
+    const inkPath=pending.path.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+    setGesturePaths(paths=>pending.shift?[...paths,inkPath]:[inkPath]);
     const touched=smartGestureEvidence(closedPath,nodes,transform.scale);
     const results=touched.length?inferSelection(closedPath,nodes):[];
     const first=results[0]||{id:'touched',label:`${touched.length} touched layers`,description:'Directly touched layers',reasoning:'Direct gesture coverage',selectedIds:touched,exemplarIds:touched,inferredIds:[],scope:'exemplars' as const,confidence:'medium' as const};
@@ -428,9 +452,22 @@ export default function Canvas({
   const drawingStack = selectionState==='drawing' && !!pendingPointer.current?.shift;
   const showGestureAnimation = drawingStack || (!!draftRef && !interpretationEngaged && !activeCandidate);
   const previewing = !!activeCandidate && !drawingStack;
+  const reading=!!draftRef&&(ai.loading||selectionState==='interpreting');
+  // Beat 3: once suggestions arrive the ink settles into solid outlines on the touched layers.
+  const settled=!!draftRef&&!ai.loading&&ai.candidates.length>0&&!drawingStack;
+  const showInk=showGestureAnimation&&!settled&&gesturePaths.length>0;
+  const touchedPhase:TouchedPhase=selectionState==='drawing'?'caught':reading?'reading':settled?'settled':'caught';
+  // Outline only the top-level touched layers, so a card reads as one object rather than every child.
+  const touchedRoots=draftRef?readingOrder(referenceRoots(draftRef.exemplarIds,nodes).map(n=>n.id),nodes):[];
+  const touchedIds=selectionState==='drawing'?caughtIds:draftRef&&!previewing?touchedRoots:[];
   const spotlightNodes=previewing?nodes.filter(n=>activeIds.includes(n.id)):previewSpotlightNodes(previewSpotlightIds,nodes);
   const submitMeaning=(event:React.FormEvent)=>{event.preventDefault();const intent=chatInput.trim();if(!intent||ai.loading)return;setChatMessage(intent);setChatInput('');setActiveInterpretation(null);setHoveredInterpretation(null);onResearchEvent('ai_interpretation_requested');void ai.request(intent);};
   const exemplarIds = activeCandidate ? activeCandidate.exemplarIds : (inferredRef?.exemplarIds || []);
+  // Beat 4: a hovered suggestion's outlines spread outward from the drawn layers.
+  const popping=previewing&&!reducedMotion;
+  const spread=popping&&activeCandidate?spreadDelays(activeIds,activeCandidate.exemplarIds,nodes):{};
+  // Suggestion previews draw their outlines as hand-drawn lines that boil like the gesture ink.
+  const previewFrame=useBoil(previewing&&!movingIds.length,isPanning,reducedMotion);
 
   const boundingBox = activeIds.length > 0 ? getBoundingBox(activeIds, nodes) : null;
   // Candidate hover affects canvas highlighting, never the popup's selection anchor.
@@ -545,9 +582,9 @@ export default function Canvas({
           <div className="interpretation-chat" role="log" aria-label="Selection conversation" aria-live="polite">
             {chatMessage&&<p className="user-message">{chatMessage}</p>}
             {(ai.loading||ai.done||ai.candidates.length>0)&&<p className="scope-label">Suggestions {SCOPE_COPY[currentScope].place}</p>}
-            {ai.loading&&<div className="interpretation-loading" role="status"><span aria-hidden="true"/>Understanding your selection…</div>}
+            {ai.loading&&<div className="interpretation-loading" role="status"><span aria-hidden="true"/>{readingStatus(draftRef?touchedRoots.length:inferredRef?.selectedIds.length??0,readingStep)}</div>}
             {!ai.loading&&ai.done&&!ai.candidates.length?<p role="status" className="subtle scope-empty">Nothing else like this {SCOPE_COPY[currentScope].place.replace(/^in /,'in the ')}</p>:ai.message&&<p role="status" className="subtle">{ai.message}</p>}
-            {!ai.loading&&ai.candidates.length>0&&<><div className="selection-suggestion-list">{ai.candidates.map(candidate=><button type="button" key={candidate.id} aria-pressed={activeInterpretation?.id===candidate.id} onMouseEnter={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onMouseLeave={()=>setHoveredInterpretation(null)} onFocus={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onBlur={()=>setHoveredInterpretation(null)} onClick={()=>{onResearchEvent('candidate_activated');setActiveInterpretation(candidateInterpretation(candidate));setHoveredInterpretation(null);}}><span>{candidate.label.replace(/^Matching /,'Select similar ')}</span><small>{mergeGestureIds(candidate.elementIds).length} {mergeGestureIds(candidate.elementIds).length===1?"layer":"layers"}</small></button>)}</div></>}
+            {!ai.loading&&ai.candidates.length>0&&<><div className="selection-suggestion-list">{ai.candidates.map((candidate,index)=><motion.button type="button" key={candidate.id} initial={reducedMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:.18,delay:index*.04}} aria-pressed={activeInterpretation?.id===candidate.id} onMouseEnter={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onMouseLeave={()=>setHoveredInterpretation(null)} onFocus={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onBlur={()=>setHoveredInterpretation(null)} onClick={()=>{onResearchEvent('candidate_activated');setActiveInterpretation(candidateInterpretation(candidate));setHoveredInterpretation(null);}}><span>{candidate.label.replace(/^Matching /,'Select similar ')}</span><small>{mergeGestureIds(candidate.elementIds).length} {mergeGestureIds(candidate.elementIds).length===1?"layer":"layers"}</small></motion.button>)}</div></>}
           </div>
           <form className="interpretation-composer" onSubmit={submitMeaning}>
             <label className="sr-only" htmlFor="selection-meaning">Describe what you want to select</label>
@@ -555,7 +592,7 @@ export default function Canvas({
             <div><button type="submit" aria-label="Send" disabled={!chatInput.trim()||ai.loading}><ArrowUp size={16}/></button></div>
           </form>
           {activeInterpretation&&<button type="button" className="primary-action confirm-reference" onClick={()=>{onResearchEvent('ai_interpretation_chosen');commitInterpretation(activeInterpretation);}}><Check size={14}/>Select {activeInterpretation.selectedIds.length} layers</button>}
-          {!ai.loading&&!!draftRef&&<button type="button" className="secondary-action" onClick={()=>commitInterpretation({id:'manual-touched',label:`${inferredRef.selectedIds.length} selected layers`,description:'Manual selection',reasoning:'Directly indicated layers',selectedIds:mergeGestureIds(inferredRef.exemplarIds),exemplarIds:inferredRef.exemplarIds,inferredIds:[],scope:'exemplars',confidence:'high'})}>Keep my drawn selection</button>}
+          {!ai.loading&&!!draftRef&&<button type="button" className="keep-drawn-link" onClick={()=>commitInterpretation({id:'manual-touched',label:`${inferredRef.selectedIds.length} selected layers`,description:'Manual selection',reasoning:'Directly indicated layers',selectedIds:mergeGestureIds(inferredRef.exemplarIds),exemplarIds:inferredRef.exemplarIds,inferredIds:[],scope:'exemplars',confidence:'high'})}>Keep my drawn selection</button>}
 
         </div>}/>
       </div>}
@@ -609,16 +646,20 @@ export default function Canvas({
             {!showGestureAnimation && (selectionState === 'drawing' || (selectionState === 'rect-selecting' && pendingPointer.current?.shift) || selectionState === 'moving' || selectionState === 'preview' || selectionState === 'disambiguating') && (movingIds.length||activeIds.length) > 0 && nodes.filter(n => (movingIds.length?movingIds:activeIds).includes(n.id) && n.type !== 'screen').map(node => {
               const isExemplar = exemplarIds.includes(node.id);
               const isConventional = inferredRef?.selectionMethod === 'conventional';
+              const sketched = previewing && !movingIds.length;
+              const outline = sketched ? rectOutlinePoints(1, 1, node.w + 2, node.h + 2) : [];
 
               return (
                 <motion.div
-                  key={`highlight-${node.id}`}
-                  initial={{ opacity: 0, scale: 0.98 }}
+                  key={`highlight-${node.id}-${previewing?activeCandidate?.id:''}`}
+                  initial={popping ? { opacity: 0, scale: 0.92 } : { opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.1 }}
+                  exit={popping ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.98 }}
+                  transition={popping ? { duration: 0.22, ease: [0.2, 0.8, 0.2, 1.2], delay: (spread[node.id] || 0) / 1000 } : { duration: 0.1 }}
                   className={`absolute pointer-events-none z-20 ${
-                    isConventional
+                    sketched
+                      ? 'overflow-visible'
+                      : isConventional
                       ? 'border-2 border-[#0d99ff] bg-[#0d99ff]/15 shadow-sm'
                       : isExemplar
                       ? 'border-2 border-[#0d99ff] bg-transparent shadow-sm'
@@ -632,7 +673,9 @@ export default function Canvas({
                     borderRadius: (node.radius || 0) + 3
                   }}
                 >
-
+                  {sketched && <svg className="absolute inset-0 overflow-visible" width={node.w + 4} height={node.h + 4} aria-hidden="true">
+                    <path data-preview-outline={node.id} d={inkPathD(previewFrame >= 0 ? jitterCopies(outline, idSeed(node.id), 1.5 / transform.scale)[previewFrame] : outline, true)} fill="none" stroke="#0d99ff" strokeWidth={2} strokeLinejoin="round"/>
+                  </svg>}
                 </motion.div>
               );
             })}
@@ -668,20 +711,12 @@ export default function Canvas({
             className="absolute inset-0 pointer-events-none overflow-visible z-40"
             style={{ width: 5000, height: 3000 }}
           >
-            <defs>
-              <filter id="inkGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-              </filter>
-            </defs>
-
-            {showGestureAnimation&&<>
-              <defs><mask id="gesture-area" maskUnits="userSpaceOnUse" x="0" y="0" width="5000" height="3000">
-                {gesturePaths.map((path,index)=><path key={index} d={`M ${path.map(p=>`${p.x},${p.y}`).join(' L ')}${path.length>2?' Z':''}`} fill={path.length>2?'white':'none'} stroke="white" strokeWidth={24/transform.scale} strokeLinejoin="round" strokeLinecap="round"/>)}
-              </mask></defs>
-              <foreignObject x="0" y="0" width="5000" height="3000" mask="url(#gesture-area)"><div className="gesture-gradient"/></foreignObject>
-            </>}
-            {!previewing&&gesturePaths.map((path,index)=><path key={`gesture-${index}`} d={`M ${path.map(p=>`${p.x},${p.y}`).join(' L ')}`} fill="none" stroke="#0d99ff" strokeWidth={2/transform.scale} strokeLinecap="round" strokeLinejoin="round" opacity={0.65}/>)}
+            <AnimatePresence>
+              {showInk&&<motion.g key="gesture-ink" initial={{opacity:1,scale:1}} exit={reducedMotion?{opacity:0,transition:{duration:0}}:{opacity:0,scale:.96,transition:{duration:.35,ease:'easeIn'}}} style={{transformBox:'fill-box',transformOrigin:'center'}}>
+                <GestureInk paths={gesturePaths} scale={transform.scale} reading={reading} paused={isPanning} reducedMotion={reducedMotion}/>
+              </motion.g>}
+            </AnimatePresence>
+            {touchedIds.length>0&&<TouchedOutlines ids={touchedIds} nodes={nodes} scale={transform.scale} phase={touchedPhase} paused={isPanning} reducedMotion={reducedMotion}/>}
             <AnimatePresence>
               {pathD && (
                 <motion.path
@@ -689,12 +724,10 @@ export default function Canvas({
                   exit={{ opacity: 0, transition: { duration: 0.3 } }}
                   d={pathD}
                   fill="none"
-                  stroke="#81c6f8"
-                  strokeWidth="3.5"
+                  stroke="#0d99ff"
+                  strokeWidth={2 / transform.scale}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  filter="url(#inkGlow)"
-                  className={selectionState === 'interpreting' ? '' : ''}
                 />
               )}
 
