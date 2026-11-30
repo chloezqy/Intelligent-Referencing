@@ -38,3 +38,16 @@ test('panel header has the AI icon, title and a muted selection count and a segm
  assert.match(html,/<div class="ai-flow-modes" role="group" aria-label="AI action mode"><button[^>]*aria-pressed="true"[^>]*>Match library<\/button><button[^>]*aria-pressed="false"[^>]*>Pick source<\/button><\/div>/);
  assert.equal((html.match(/prototype-ai-icon/g)||[]).length,2,'sparkles only in the header and the composer');
 });
+test('review and preview share one box: updates list first, then "Preview on canvas" directly above Apply',()=>{
+ const html=render(['hc1','hc2']);
+ const n=Number(html.match(/See all (\d+) updates/)?.[1]);
+ assert.ok(n>4,'library mode offers several updates');
+ const box=html.indexOf('class="ai-flow-check"'),review=html.indexOf('See all'),toggle=html.indexOf('Preview on canvas'),apply=html.indexOf('Apply styles');
+ assert.ok(box>=0&&box<review&&review<toggle&&toggle<apply);
+ assert.match(html,new RegExp(`>Show ${n-4} more<`));
+ assert.equal((html.match(/class="ai-flow-change"/g)||[]).length,4,'only the first 4 changes before Show more');
+ assert.match(html,/role="switch" aria-checked="true"/);
+ // Only the AI panel: the Fill row below has its own eye icon.
+ const panel=html.slice(html.indexOf('aria-label="AI Actions"'),html.indexOf('<summary>Position'));
+ assert.doesNotMatch(panel,/Preview changes|style updates|lucide-eye|lucide-file-search/);
+});

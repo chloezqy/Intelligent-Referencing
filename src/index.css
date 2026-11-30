@@ -1907,21 +1907,35 @@ button.primary-action,
 .design-ai-actions .ai-flow-preview { display:flex;align-items:center;gap:12px; }
 .design-ai-actions .ai-flow-preview>span { font-size:12px;color:var(--ai-muted); }
 .design-ai-actions .ai-flow-preview .ai-flow-segmented { flex:1; }
-.design-ai-actions .ai-flow-review { border-top:1px solid var(--ai-line);border-bottom:1px solid var(--ai-line); }
-.design-ai-actions .ai-flow-review summary { display:flex;align-items:center;justify-content:space-between;padding:10px 0;cursor:pointer;list-style:none;font-size:13px;color:var(--ai-text); }
-.design-ai-actions .ai-flow-review summary::-webkit-details-marker { display:none; }
-.design-ai-actions .ai-flow-review summary svg { color:var(--ai-muted);transition:transform 160ms; }
-.design-ai-actions .ai-flow-review[open] summary svg { transform:rotate(180deg); }
-.design-ai-actions .ai-flow-details { display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto;padding-bottom:10px; }
-.design-ai-actions .ai-flow-change { min-width:0; }
-.design-ai-actions .ai-flow-change small { display:block;font-size:12px;color:var(--ai-muted);overflow-wrap:anywhere; }
-.design-ai-actions .ai-flow-change>div { display:flex;align-items:center;gap:6px;min-height:20px;font-size:13px; }
-.design-ai-actions .ai-flow-change span { min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
-.design-ai-actions .ai-flow-change b { font-weight:400;color:var(--ai-muted); }
-.design-ai-actions .ai-flow-change i { display:block;width:14px;height:14px;flex-shrink:0;border:1px solid #00000029;border-radius:3px; }
 
 /* Footer: one filled button, one ghost */
 .design-ai-actions .ai-flow-footer { display:flex;align-items:center;gap:8px; }
+/* Review + preview: one grouped box directly above Apply. */
+.design-ai-actions .ai-flow-check {display:flex;flex-direction:column;border-radius:10px;background:#f6f8fa;overflow:hidden;}
+.design-ai-actions .ai-flow-review {margin:0;border:0;border-bottom:1px solid #e8edf1;}
+.design-ai-actions .ai-flow-review summary {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;font-size:13px;color:#2b3740;list-style:none;cursor:pointer;}
+.design-ai-actions .ai-flow-review summary::-webkit-details-marker {display:none;}
+.design-ai-actions .ai-flow-review summary svg {flex:none;color:#83909a;transition:transform 160ms;}
+.design-ai-actions .ai-flow-review[open] summary svg {transform:rotate(180deg);}
+.design-ai-actions .ai-flow-review summary:focus-visible {outline:2px solid var(--sr-accent);outline-offset:-2px;border-radius:10px;}
+.design-ai-actions .ai-flow-details {display:flex;flex-direction:column;gap:6px;padding:0 11px 8px;}
+.design-ai-actions .ai-flow-change {display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;font-size:13px;line-height:18px;}
+.design-ai-actions .ai-flow-change-label {min-width:0;flex:1 1 45%;color:#55636d;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.design-ai-actions .ai-flow-change-values {display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;flex:0 1 auto;max-width:55%;color:#83909a;white-space:nowrap;}
+.design-ai-actions .ai-flow-change-values span {min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.design-ai-actions .ai-flow-change-values b {flex:none;font-weight:400;}
+.design-ai-actions .ai-flow-change-values i {display:block;flex:none;width:10px;height:10px;border:1px solid #0000001a;border-radius:2px;}
+.design-ai-actions .ai-flow-show-more {align-self:flex-start;padding:0;border:0;background:none;color:#3f78a8;font-size:13px;line-height:18px;cursor:pointer;}
+.design-ai-actions .ai-flow-show-more:hover {text-decoration:underline;}
+.design-ai-actions .ai-flow-show-more:focus-visible {outline:2px solid var(--sr-accent);outline-offset:2px;border-radius:3px;}
+.design-ai-actions .ai-flow-preview-toggle {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border:0;border-radius:0;background:transparent;color:#2b3740;text-align:left;font-size:13px;line-height:18px;cursor:pointer;}
+.design-ai-actions .ai-flow-preview-toggle:disabled {opacity:.45;cursor:default;}
+.design-ai-actions .ai-flow-preview-toggle:focus {outline:none;}
+.design-ai-actions .ai-flow-preview-toggle:focus-visible {outline:2px solid var(--sr-accent);outline-offset:-2px;border-radius:10px;}
+.design-ai-actions .ai-flow-switch-track {width:30px;height:17px;flex:none;padding:2px;box-sizing:border-box;border-radius:999px;background:#cfd8df;transition:background .15s;}
+.design-ai-actions .ai-flow-switch-track i {display:block;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:transform .15s;}
+.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track {background:var(--sr-accent);}
+.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track i {transform:translateX(13px);}
 .design-ai-actions .ai-flow-primary { flex:1;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:9px;background:var(--sr-accent);color:#fff;font-size:14px;font-weight:500; }
 .design-ai-actions .ai-flow-primary:hover:not(:disabled) { background:var(--sr-accent-hover); }
 .design-ai-actions .ai-flow-ghost { flex-shrink:0;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#5b6772;font-size:13px; }
@@ -1945,31 +1959,10 @@ button.primary-action,
 .design-ai-actions .ai-flow-link {white-space:nowrap;}
 .design-ai-actions .ai-flow-categories {gap:5px;}
 .design-ai-actions .ai-flow-categories button {padding:4px 8px;font-size:12px;white-space:nowrap;}
-.design-ai-actions .ai-flow-preview-toggle {display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:4px 2px;border:0;border-radius:0;background:transparent;color:#5b6772;text-align:left;font-size:12px;line-height:18px;}
-.design-ai-actions .ai-flow-preview-toggle>span:nth-of-type(1) {flex:1;}
-.design-ai-actions .ai-flow-preview-toggle:disabled {opacity:.45;}
-.design-ai-actions .ai-flow-switch-track {width:30px;height:17px;flex:none;padding:2px;border-radius:999px;background:#d9e0e6;transition:background .15s;}
-.design-ai-actions .ai-flow-switch-track i {display:block;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002;transition:transform .15s;}
-.design-ai-actions .ai-flow-preview-toggle.is-on {color:#5b6772;}
-.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track {background:#3159e8;}
-.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track i {transform:translateX(13px);}
-.design-ai-actions .ai-flow-review {margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-.design-ai-actions .ai-flow-review summary {display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12px;line-height:18px;color:#5b6772;white-space:nowrap;list-style:none;cursor:pointer;}
-.design-ai-actions .ai-flow-review summary::-webkit-details-marker {display:none;}
-.design-ai-actions .ai-flow-review summary span {flex:1;min-width:0;}
-.design-ai-actions .ai-flow-review summary svg:first-child {flex:none;color:#5b6772;}
-.design-ai-actions .ai-flow-review summary svg:last-child {flex:none;color:#83909a;transition:transform 160ms;}
-.design-ai-actions .ai-flow-review[open] {margin-top:2px;padding:0 9px 8px;border:1px solid #e1e8ee;border-radius:9px;background:#f8fafc;}
-.design-ai-actions .ai-flow-review[open] summary {border-bottom:1px solid #e5ebf0;}
-.design-ai-actions .ai-flow-review[open] summary svg:last-child {transform:rotate(180deg);}
-.design-ai-actions .ai-flow-review .ai-flow-details {gap:0;max-height:200px;padding:2px 0 0;}
-.design-ai-actions .ai-flow-review .ai-flow-change {padding:7px 0;border-bottom:1px solid #e8edf1;}
-.design-ai-actions .ai-flow-review .ai-flow-change:last-child {border-bottom:0;}
 .design-ai-actions .ai-flow-primary {min-height:38px;padding:8px 12px;font-size:13px;white-space:nowrap;}
 .design-ai-actions .ai-flow-ghost {padding:7px 8px;font-size:12px;white-space:nowrap;}
 .design-ai-actions .ai-command {padding:7px 8px 7px 10px;border-radius:8px;}
 .design-ai-actions .ai-flow-user {max-width:100%;white-space:normal;overflow-wrap:anywhere;}
-.design-ai-actions .ai-flow-change>div {min-width:0;}
 .design-ai-actions .ai-flow-summary {line-height:1.5;}
 
 /* Pick source: waiting for a layer */
@@ -2003,7 +1996,6 @@ button.primary-action,
 
 @container (max-width: 230px) {
   .design-ai-actions .ai-flow-preview { flex-direction:column;align-items:stretch;gap:6px; }
-  .design-ai-actions .ai-flow-change>div { flex-wrap:wrap; }
 }
 
 /* Pick source: chosen source row and its status (already match / not compatible) */
