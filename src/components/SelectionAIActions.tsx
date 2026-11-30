@@ -15,7 +15,7 @@ export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:strin
  return <div className="ai-flow-source-row is-suggested"><i style={{background:node.bg||node.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={node.label}>{node.label}</strong><small>{node.library?"Library":node.screen} · {reason}</small></div><button type="button" className="ai-flow-primary" onClick={()=>onUse(node.id)}>Use source</button></div>;
 }
 export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,onPicking,onPreview,onApply,onUndo,canUndo,onState,onEvent,onLocateLibrary,onHoverSource}:Props){
- const [mode,setMode]=useState<'library'|'source'>('library'),[categories,setCategories]=useState<ActionCategory[]>([...ACTION_CATEGORIES]),[preview,setPreview]=useState(true),[needCategory,setNeedCategory]=useState(false);
+ const [mode,setMode]=useState<'library'|'source'|null>(null),[categories,setCategories]=useState<ActionCategory[]>([]),[preview,setPreview]=useState(false),[needCategory,setNeedCategory]=useState(false);
  const [suggestion,setSuggestion]=useState<string|null>(null),[suggesting,setSuggesting]=useState(false);
  const suggestionFor=useRef<string|null>(null);
  const [instruction,setInstruction]=useState(''),[submitted,setSubmitted]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState('');
@@ -34,13 +34,13 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  try{if(chosen.length)proposal=categoryProposal(targetIds,nodes,changes,categories,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const patches=proposal?proposalPatches(proposal,proposal.mappings.map(m=>m.id),nodes):[];
  const patchKey=JSON.stringify(patches);
- useEffect(()=>{pending.current?.abort();setMode('library');setCategories([...ACTION_CATEGORIES]);setPreview(true);setInstruction('');setSubmitted('');setBusy(false);setMessage('');setResult('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
+ useEffect(()=>{pending.current?.abort();setMode(null);setCategories([]);setPreview(false);setReviewOpen(false);setInstruction('');setSubmitted('');setBusy(false);setMessage('');setResult('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
  useEffect(()=>{
   if(busy){pending.current?.abort();setMessage('The document changed. Submit the command again.');}
   if(committedIdentity.current&&committedIdentity.current!==identity){setResult('');setSubmitted('');committedIdentity.current=null;}
   setBusy(false);setPreview(mode==='library');setCategories(mode==='library'?[...ACTION_CATEGORIES]:[]);onPreview([]);
  },[nodes]);
- useEffect(()=>{const picked=mode==='library'||!!sourceId;setCategories(picked?[...ACTION_CATEGORIES]:[]);setPreview(picked);onPreview([]);},[sourceId]);
+ useEffect(()=>{const picked=mode==='library'||mode==='source'&&!!sourceId;setCategories(picked?[...ACTION_CATEGORIES]:[]);setPreview(picked);onPreview([]);},[sourceId]);
  useEffect(()=>{
   if(mode!=='source'||sourceId||!editable||suggestionFor.current===identity)return;
   const candidates=canvasSourceCandidates(ids,nodes);
@@ -54,12 +54,12 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
 
  function reset(){pending.current?.abort();setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');setResult('');setSubmitted('');onPicking(false);}
  function start(next:'library'|'source'){suggestionFor.current=null;reset();setMode(next);onEvent?.('action_menu_opened');if(next==='library'){setCategories([...ACTION_CATEGORIES]);setPreview(true);}else{onSource(null);onPicking(true);}onState(next==='library'?'Previewing Changes':'Choosing Action');}
- function commit(p:EditProposal,summary=''){try{const edits=changedPatches(nodes,proposalPatches(p,p.mappings.map(m=>m.id),nodes));if(!edits.length){setMessage('These properties already match.');return;}onPreview([]);setPreview(false);committedIdentity.current=JSON.stringify([ids,applyPatches(nodes,edits)]);onApply(p,edits);onEvent?.('ai_action_applied',{patches:edits,ids:[...ids]});onPicking(false);setResult(summary);if(summary)setMode('library');setMessage('');onState('Changes Applied');}catch(error){setMessage((error as Error).message);}}
- async function ask(event:React.FormEvent){event.preventDefault();if(!editable||busy||!instruction.trim())return;reset();setMode('library');const text=instruction.trim();setSubmitted(text);setBusy(true);const controller=new AbortController();pending.current=controller;const snapshot=identity,contextId=crypto.randomUUID();onEvent?.('ai_edit_requested');
+ function commit(p:EditProposal,summary=''){try{const edits=changedPatches(nodes,proposalPatches(p,p.mappings.map(m=>m.id),nodes));if(!edits.length){setMessage('These properties already match.');return;}onPreview([]);setPreview(false);committedIdentity.current=JSON.stringify([ids,applyPatches(nodes,edits)]);onApply(p,edits);onEvent?.('ai_action_applied',{patches:edits,ids:[...ids]});onPicking(false);setResult(summary);if(summary)setMode(null);setMessage('');onState('Changes Applied');}catch(error){setMessage((error as Error).message);}}
+ async function ask(event:React.FormEvent){event.preventDefault();if(!editable||busy||!instruction.trim())return;reset();setMode(null);const text=instruction.trim();setSubmitted(text);setBusy(true);const controller=new AbortController();pending.current=controller;const snapshot=identity,contextId=crypto.randomUUID();onEvent?.('ai_edit_requested');
   try{const response=await requestAI({task:'editing',contextId,targetIds:[...ids],instruction:text,document:nodes},{signal:controller.signal});if(controller.signal.aborted||currentIdentity.current!==snapshot)return;if(response.contextId!==contextId)throw Error('The selection changed. Try again.');const plan=validateActionPlan(response.plan,nodes),p=compileActionPlan(plan,ids,nodes);commit(p,plan.title);setInstruction('');}
   catch(error){if(!controller.signal.aborted&&currentIdentity.current===snapshot)setMessage((error as Error).message);}finally{if(!controller.signal.aborted)setBusy(false);}
  }
- function dismiss(){reset();setMode('library');}
+ function dismiss(){reset();setMode(null);setReviewOpen(false);}
  function undo(){onPreview([]);onUndo();setResult('');setSubmitted('');setMessage('Changes undone.');onState('Reference Confirmed');}
  const verb=mode==='library'?'Apply':'Copy',updates=(n:number)=>`${n} ${n===1?'update':'updates'}`;
  const multipleTargets=new Set(chosen.map(c=>c.targetId)).size>1;
@@ -87,7 +87,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    <div className="ai-flow-dropzone" role="status"><span className="ai-flow-pick-icon"><MousePointer2 size={19} aria-hidden="true"/></span><div><strong>Click a source on the canvas</strong><small>Copy its styles · Keep your content</small></div></div>
    {(suggesting||suggested)&&<div className="ai-flow-suggested" onMouseEnter={()=>suggested&&onHoverSource?.(suggested.id)} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>suggested&&onHoverSource?.(suggested.id)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))onHoverSource?.(null);}}><p className="ai-flow-label">Suggested source</p>{!suggested&&suggesting?<p className="ai-flow-hint-muted" role="status">Looking for a similar layer…</p>:suggested&&<SuggestedSource node={suggested} reason={suggestionReason} onUse={applySuggestion}/>}</div>}
   </div>}
-  {(mode==='library'||!!sourceId)&&<div className="ai-flow-result">
+  {(mode==='library'||mode==='source'&&!!sourceId)&&<div className="ai-flow-result">
    {mode==='source'?<>
     <div className="ai-flow-source-group">{sourceRow}{sourceNotice&&(issue?<p className="ai-flow-status is-warning" role="status"><CircleAlert size={15} aria-hidden="true"/>{incompatible?`Can't style a ${targetType}. Pick another ${targetType}.`:issue}</p>:<p className="ai-flow-status is-success" role="status"><CircleCheck size={15} aria-hidden="true"/>Styles already match. Nothing to copy.</p>)}</div>
    </>:<div className="ai-flow-summary"><strong>{issue||(changes.length?<>Style options from <button type="button" className="ai-library-label" onMouseEnter={()=>onHoverSource?.('screen-design-system')} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>onHoverSource?.('screen-design-system')} onBlur={()=>onHoverSource?.(null)}>{sourceName}</button></>:'These styles already match.')}</strong></div>}
