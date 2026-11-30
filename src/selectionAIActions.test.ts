@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {categoryProposal,selectionStyleChanges,unevenSpacing} from './selectionAIActions';
 import {applyPatches,proposalPatches,descendants} from './editing';
 import {compileActionPlan,validateActionPlan,type ActionStep} from './actionIntent';

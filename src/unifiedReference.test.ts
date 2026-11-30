@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {validateDesignReference,DESIGN_REFERENCE_PURPOSE} from './collaboration';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {localComparison} from './comparisonSides';
 import {referenceProperties,unifiedReferenceProposal,unifiedPatches,referenceSharingContext} from './unifiedReference';
 import {applyPatches,validatePatches} from './editing';

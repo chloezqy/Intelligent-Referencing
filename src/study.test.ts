@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {STUDY_TASKS,evaluateStudy,studyMetrics,resetPrototypeStorage,StudyAttempt,StudyEvent,STUDY_KEY,nextStudyTask,newStudySession,STUDY_TASK_COUNT,completeStudyAttempt,studySelectionProgress} from './study';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {applyPatches,libraryProposal,proposalPatches} from './editing';
 import {compileActionPlan} from './actionIntent';
 import {freshDemo,demoShare,DEMO_KEY} from './demoCollaboration';

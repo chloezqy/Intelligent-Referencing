@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createPreviewComparison} from './previewComparison';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {libraryProposal,proposalPatches,applyPatches,type Patch} from './editing';
 import ComparisonPreview from './components/ComparisonPreview';
 

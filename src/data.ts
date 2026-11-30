@@ -19,7 +19,10 @@ export const SCREEN_CONFIGS = [
   { name: 'Checkout' as const, label: '06 · Checkout Flow', desc: 'Address, payment & confirmation', x: START_X + 5 * (SCREEN_W + SCREEN_GAP) }
 ];
 
-function buildDataset(): UIElement[] {
+/** 'neutral' is the canvas demo; 'contrast' restores the earlier screen-specific styles so tests can compare real differences. */
+export type DemoStyle = 'neutral' | 'contrast';
+
+function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
   const nodes: UIElement[] = [];
 
   // Helper to add screen container
@@ -1350,6 +1353,7 @@ function buildDataset(): UIElement[] {
     fontWeight: '700'
   });
 
+  if(style==='contrast'){applyContrastStyles(nodes);return nodes;}
   // A neutral, rectangular retail baseline keeps Studio Blue's transformation visible.
   for(const node of nodes){
     if(node.type!=='group')node.radius=0;node.shadow=undefined;
@@ -1383,5 +1387,37 @@ function buildDataset(): UIElement[] {
   return nodes;
 }
 
+/** The earlier warm, screen-specific styling, where Home and Search cards differ in radius, colour and type. */
+function applyContrastStyles(nodes: UIElement[]) {
+  for(const node of nodes){
+    if(node.text)node.fontFamily='Arial, sans-serif';
+    if(node.type==='text'){
+      node.textAlign='left';node.lineHeight=1.25;
+      if(node.role==='productTitle')node.fontFamily='Georgia, serif';
+    }
+    if(node.type==='card'&&node.role==='card'){
+      node.bg='#fffdf9';node.border='1px solid #e8dfd3';node.spacing=10;
+    }
+    if(node.type==='button'&&node.role==='primaryCTA'){
+      node.bg='#8c5b43';node.radius=node.screen==='Search'?4:6;node.fontWeight='500';node.letterSpacing=0;
+    }
+    if(node.role==='productImage')node.bg=/lamp/i.test(node.label)?'#fef3c7':/vase|bowl/i.test(node.label)?'#efe1d8':/stool/i.test(node.label)?'#e9e0d2':'#eee7dc';
+    if(node.role==='price')node.color='#42352b';
+    if(node.role==='rating')node.color='#9a702d';
+    if(node.role==='filterChip'){
+      const active=node.id==='home-chip-0'||node.id==='search-filter-1';
+      node.bg=active?'#ede1d2':'#f5f0e9';node.color=active?'#704b34':'#756958';node.border='1px solid #e6dacc';
+    }
+    if(node.role==='tabIcon')node.color=node.fontWeight==='700'?'#8c5b43':'#9b9186';
+    if(node.id==='home-hero'){node.bg='#e8dfd0';node.color='#4c3b2c';node.fontFamily='Georgia, serif';node.lineHeight=1.3;}
+    if(['detail-desc-box','chk-address-card','chk-payment-card','chk-warning-banner'].includes(node.id))node.textAlign='left';
+  }
+}
+
 export const MOCK_NODES = [...buildDataset(), ...buildLibrary()];
+
+/** Test-only demo with distinct per-screen styles; the canvas always uses MOCK_NODES. */
+export function buildContrastNodes(): UIElement[] {
+  return [...buildDataset('contrast'), ...buildLibrary()];
+}
 

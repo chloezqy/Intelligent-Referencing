@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {MOCK_NODES} from './data';
+import {MOCK_NODES,buildContrastNodes} from './data';
 import {pickSourceTarget} from './selectionInteraction';
 import {levelTargets,selectionStyleChanges,sourceLevels} from './selectionAIActions';
 import {SuggestedSource} from './components/SelectionAIActions';
@@ -23,7 +23,9 @@ test('picking ignores screens and layers inside the current selection',()=>{
  assert.equal(pickSourceTarget('hc1-img',MOCK_NODES,{selected:['hc1']}),undefined);
 });
 
-test('the level switcher lists the whole card then its styled children, and switching recomputes the count',()=>{
+// The panel no longer shows a level switcher, but the level helpers remain; check them on cards whose styles differ.
+test('source levels list the whole card then its styled children, and each level gives its own change count',()=>{
+ const MOCK_NODES=buildContrastNodes();
  const levels=sourceLevels('sc1',MOCK_NODES);
  assert.deepEqual(levels.slice(0,2).map(l=>l.label),['Whole card','Image']);
  assert.ok(levels.some(l=>l.label==='Title')&&levels.some(l=>l.label==='Button'));
@@ -38,7 +40,7 @@ test('the suggestion row shows the reason and its Use button sets that layer as 
  const node=MOCK_NODES.find(n=>n.id==='sc1')!;let used:string|null=null;
  const element=SuggestedSource({node,reason:'same component',onUse:id=>{used=id;}});
  const html=renderToStaticMarkup(element);
- assert.match(html,/Search · same component/);assert.match(html,/>Use</);
+ assert.match(html,/Search · same component/);assert.match(html,/>Use source</);
  const button=(element.props.children as React.ReactElement[]).find(child=>child.type==='button')!;
  (button.props as {onClick:()=>void}).onClick();
  assert.equal(used,'sc1');

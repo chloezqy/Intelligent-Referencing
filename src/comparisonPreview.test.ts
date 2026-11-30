@@ -5,7 +5,9 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import ComparisonPreview from './components/ComparisonPreview';
 import {resolveComparison} from './comparisonResolution';
 import {localComparison} from './comparisonSides';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {applyPatches,proposalPatches} from './editing';
 const context=localComparison('A',['hc1','sc2'],'preview',MOCK_NODES);
 const props={nodes:MOCK_NODES,onToggle:()=>{},onApply:()=>{},onCancel:()=>{}};

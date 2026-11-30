@@ -14,7 +14,9 @@ test('selection actions appear above properties with library, source, layout and
   assert.equal((html.match(/aria-label="AI Actions"/g)||[]).length,1);
   assert.ok(start>html.indexOf('design-selection-preview'));
   assert.ok(start<html.indexOf('<summary>Position'));
-  assert.match(html,/Match library/);assert.match(html,/Pick source/);if(ids.length>1)assert.match(html,/More layout options/);
+  assert.match(html,/Match library/);assert.match(html,/Pick source/);if(ids.length>1)assert.match(html,/aria-label="Alignment"/);
+  // Layout controls live in Position now, not inside the AI panel.
+  assert.doesNotMatch(html,/More layout options/);
   assert.doesNotMatch(html,/coming soon|Find existing color styles|Match text styles|design-smart-row/);
   assert.match(html,/<input aria-label="Ask AI to change selection"[^>]*value=""/);
   assert.doesNotMatch(html,/<input aria-label="Ask AI to change selection"[^>]*disabled/);
@@ -29,10 +31,10 @@ test('empty inspector places a compact AI prompt below Page',()=>{
  const shell=renderToStaticMarkup(React.createElement(AIActionsPanel,{count:3},'Actions'));
  assert.match(shell,/3 layers/);
 });
-test('panel header has the AI icon, title and a muted selection count and a segmented mode switch',()=>{
+test('panel header has the AI icon, title and a muted selection count and a segmented mode switch that opens on Match library',()=>{
  const html=render(['hc2']);
  assert.match(html,/<strong>AI actions<\/strong><small>1 layer selected<\/small>/);
  assert.match(html,/ai-actions-emblem/);
- assert.match(html,/<div class="ai-flow-modes" role="group" aria-label="AI action mode"><button[^>]*aria-pressed="false"[^>]*>Match library<\/button><button[^>]*aria-pressed="false"[^>]*>Pick source<\/button><\/div>/);
+ assert.match(html,/<div class="ai-flow-modes" role="group" aria-label="AI action mode"><button[^>]*aria-pressed="true"[^>]*>Match library<\/button><button[^>]*aria-pressed="false"[^>]*>Pick source<\/button><\/div>/);
  assert.equal((html.match(/prototype-ai-icon/g)||[]).length,2,'sparkles only in the header and the composer');
 });

@@ -2,7 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {localComparison,sideDirection} from './comparisonSides';
 import {resolveComparison,editableDifferences,reviewComparisonNote,referencePropertyIssue} from './comparisonResolution';
 import {referenceTransfer} from './inspectorEditing';

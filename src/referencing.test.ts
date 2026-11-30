@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MOCK_NODES } from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import { inferSelection, expandScope, getBoundingBox } from './utils';
 import { fitBounds } from './workspace';
 test('Cross-frame gestures use document scope rather than silently restricting to the first screen',()=>{
@@ -13,7 +15,8 @@ test('Cross-frame gestures use document scope rather than silently restricting t
 });
 test('Metadata scope expansion and reference navigation resolve the same element IDs',()=>{
   const ids=expandScope(MOCK_NODES,['home-chip-0'],'document','filterChip');
-  assert.equal(ids.length,8);const box=getBoundingBox(ids,MOCK_NODES)!;
+  // Four chips each on Home and Search, plus the Studio Blue library's selected chip.
+  assert.equal(ids.length,9);const box=getBoundingBox(ids,MOCK_NODES)!;
   for(const [width,height] of [[600,500],[900,600],[1300,800]]){
     const view=fitBounds(box,width,height);
     assert.ok(box.x*view.scale+view.x>=0);assert.ok((box.x+box.w)*view.scale+view.x<=width);

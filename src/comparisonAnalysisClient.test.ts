@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MOCK_NODES} from './data';
+// Distinct per-screen styles, so comparisons have real differences to find.
+import {buildContrastNodes} from './data';
+const MOCK_NODES=buildContrastNodes();
 import {localComparison} from './comparisonSides';
 import {loadComparisonRecommendations,canAnalyzeComparison} from './comparisonAnalysisClient';
 import {comparisonEvidence,recommendationPriority,ruleBasedRecommendations} from './comparisonRecommendations';
