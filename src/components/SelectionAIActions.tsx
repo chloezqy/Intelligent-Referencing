@@ -28,10 +28,8 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  let changes:ReturnType<typeof selectionStyleChanges>=[],issue='';
  try{if(mode==='library'||mode==='source'&&sourceId)changes=selectionStyleChanges(targetIds,nodes,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const chosen=changes.filter(c=>categories.includes(c.category));
- // Review list: open state drives the summary label; "Show more" collapses again whenever the chosen changes do.
- const [reviewOpen,setReviewOpen]=useState(false),[showAllChanges,setShowAllChanges]=useState(false);
- const chosenKey=chosen.map(c=>c.id).join('|');
- useEffect(()=>{setShowAllChanges(false);},[chosenKey]);
+ // Review list: open state drives the summary label.
+ const [reviewOpen,setReviewOpen]=useState(false);
  let proposal:EditProposal|undefined;
  try{if(chosen.length)proposal=categoryProposal(targetIds,nodes,changes,categories,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const patches=proposal?proposalPatches(proposal,proposal.mappings.map(m=>m.id),nodes):[];
@@ -64,7 +62,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  function dismiss(){reset();setMode('library');}
  function undo(){onPreview([]);onUndo();setResult('');setSubmitted('');setMessage('Changes undone.');onState('Reference Confirmed');}
  const verb=mode==='library'?'Apply':'Copy',updates=(n:number)=>`${n} ${n===1?'update':'updates'}`;
- const multipleTargets=new Set(chosen.map(c=>c.targetId)).size>1,visibleChanges=showAllChanges?chosen:chosen.slice(0,4);
+ const multipleTargets=new Set(chosen.map(c=>c.targetId)).size>1;
  // Colours read as swatches (hex in the tooltip); other values stay as text. Layer names drop the "(product)" suffix.
  const isSwatch=(change:typeof chosen[number])=>change.category==='Colors'&&change.property!=='border';
  const value=(change:typeof chosen[number],v:unknown)=>isSwatch(change)?<i title={display(v)} style={{backgroundColor:String(v??'transparent')}}/>:<span title={display(v)}>{display(v)}</span>;
@@ -97,8 +95,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
     <div className="ai-flow-categories" role="group" aria-label="Property categories">{ACTION_CATEGORIES.map(category=>{const count=changes.filter(c=>c.category===category).length,on=categories.includes(category);return count?<button type="button" key={category} aria-pressed={on} onClick={()=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}>{on&&<Check size={13} aria-hidden="true"/>}{category} {count}</button>:null;})}</div>
     <div className="ai-flow-check">
      {!!chosen.length&&<details className="ai-flow-review" open={reviewOpen} onToggle={e=>setReviewOpen(e.currentTarget.open)}><summary><span>{reviewOpen?`All ${updates(chosen.length)}`:`See all ${updates(chosen.length)}`}</span><ChevronDown size={16} aria-hidden="true"/></summary><div className="ai-flow-details">
-      {visibleChanges.map(change=>{const label=fieldLabels[change.property]||change.property,layer=shortLayer(change.targetId);return <div className="ai-flow-change" key={change.id}><span className="ai-flow-change-label" title={multipleTargets?`${layer} · ${label}`:label}>{multipleTargets?`${layer} · ${label}`:label}</span><span className="ai-flow-change-values">{value(change,change.before)}<b aria-label="to">→</b>{value(change,change.after)}</span></div>;})}
-      {chosen.length>4&&!showAllChanges&&<button type="button" className="ai-flow-show-more" onClick={()=>setShowAllChanges(true)}>Show {chosen.length-4} more</button>}
+      {chosen.map(change=>{const label=fieldLabels[change.property]||change.property,layer=shortLayer(change.targetId);return <div className="ai-flow-change" key={change.id}><span className="ai-flow-change-label" title={multipleTargets?`${layer} · ${label}`:label}>{multipleTargets?`${layer} · ${label}`:label}</span><span className="ai-flow-change-values">{value(change,change.before)}<b aria-label="to">→</b>{value(change,change.after)}</span></div>;})}
      </div></details>}
      <button type="button" className={`ai-flow-preview-toggle ${preview?'is-on':''}`} role="switch" aria-checked={preview} disabled={!chosen.length} onClick={()=>setPreviewMode(!preview)}><span>Preview on canvas</span><span className="ai-flow-switch-track" aria-hidden="true"><i/></span></button>
     </div>
