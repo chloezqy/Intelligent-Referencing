@@ -453,7 +453,8 @@ export default function Canvas({
     scopeChangePending.current=false;
     if(pending)onResearchEvent('ai_interpretation_requested'); // automatic retries are not participant actions
     void ai.request(chatMessage,pending);
-  },[draftRef,adjustOpen,ai.loading,ai.done,ai.candidates.length,ai.message]);
+  // ai.key: a reset can go from idle to idle (e.g. a style preview clears mid-request), which no other value here reveals.
+  },[draftRef,adjustOpen,ai.key,ai.loading,ai.done,ai.candidates.length,ai.message]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
 
   // Generate SVG path for the ink trail
@@ -468,6 +469,8 @@ export default function Canvas({
   const showGestureAnimation = drawingStack || (!!draftRef && !interpretationEngaged && !activeCandidate);
   const previewing = !!activeCandidate && !drawingStack;
   const reading=!!draftRef&&(ai.loading||selectionState==='interpreting');
+  // An open draft with nothing listed or explained is about to (re)request, so show the reading state rather than a blank gap.
+  const interpreting=ai.loading||(!!draftRef&&adjustOpen&&!ai.done&&!ai.candidates.length&&!ai.message);
   // Beat 3: once suggestions arrive the ink settles into solid outlines on the touched layers.
   const settled=!!draftRef&&!ai.loading&&ai.candidates.length>0&&!drawingStack;
   const showInk=showGestureAnimation&&!settled&&gesturePaths.length>0;
@@ -490,7 +493,9 @@ export default function Canvas({
   const actionBoundsKey=JSON.stringify(actionBounds);
   // A gesture draft keeps one toolbar while its interpretation is adjusted; confirmed selections get one each.
   // Opening or collapsing Adjust interpretation swaps the toolbar for the panel (and back) with the same bounce.
-  const toolbarKey=`${draftRef?'draft':`selection:${(confirmedRef?.selectedIds||[]).join('|')}`}:${adjustOpen?'panel':'bar'}`;
+  // A scope switch on a clicked selection makes a draft of the same layers; keep that toolbar instead of bouncing a new one.
+  const scopeDraftOfSelection=!!draftRef&&!!confirmedRef&&draftRef.exemplarIds.join('|')===confirmedRef.selectedIds.join('|');
+  const toolbarKey=`${draftRef&&!scopeDraftOfSelection?'draft':`selection:${(confirmedRef?.selectedIds||[]).join('|')}`}:${adjustOpen?'panel':'bar'}`;
   useDraggablePanel(actionSurface,JSON.stringify(confirmedRef?.selectedIds||draftRef?.exemplarIds||[]),adjustOpen);
   useLayoutEffect(()=>{
     if(!actionSurface)return;
@@ -600,8 +605,8 @@ export default function Canvas({
           </div>
           <div className="interpretation-chat" role="log" aria-label="Selection conversation" aria-live="polite">
             {chatMessage&&<p className="user-message">{chatMessage}</p>}
-            {(ai.loading||ai.done||ai.candidates.length>0)&&<p className="scope-label">Suggestions {SCOPE_COPY[currentScope].place}</p>}
-            {ai.loading&&<div className="interpretation-loading" role="status"><span aria-hidden="true"/>{readingStatus(draftRef?touchedRoots.length:inferredRef?.selectedIds.length??0,readingStep)}</div>}
+            {(interpreting||ai.done||ai.candidates.length>0)&&<p className="scope-label">Suggestions {SCOPE_COPY[currentScope].place}</p>}
+            {interpreting&&<div className="interpretation-loading" role="status"><span aria-hidden="true"/>{readingStatus(draftRef?touchedRoots.length:inferredRef?.selectedIds.length??0,readingStep)}</div>}
             {!ai.loading&&ai.done&&!ai.candidates.length?<p role="status" className="subtle scope-empty">Nothing else like this {SCOPE_COPY[currentScope].place.replace(/^in /,'in the ')}</p>:ai.message&&<p role="status" className="subtle">{ai.message}</p>}
             {!ai.loading&&ai.candidates.length>0&&<><div className="selection-suggestion-list">{ai.candidates.map((candidate,index)=><motion.button type="button" key={candidate.id} initial={reducedMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:.18,delay:index*.04}} aria-pressed={activeInterpretation?.id===candidate.id} onMouseEnter={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onMouseLeave={()=>setHoveredInterpretation(null)} onFocus={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onBlur={()=>setHoveredInterpretation(null)} onClick={()=>{onResearchEvent('candidate_activated');setActiveInterpretation(candidateInterpretation(candidate));setHoveredInterpretation(null);}}><span>{candidate.label.replace(/^Matching /,'Select similar ')}</span><small>{mergeGestureIds(candidate.elementIds).length} {mergeGestureIds(candidate.elementIds).length===1?"layer":"layers"}</small></motion.button>)}</div></>}
           </div>

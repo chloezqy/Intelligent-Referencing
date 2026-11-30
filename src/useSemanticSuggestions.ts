@@ -24,6 +24,7 @@ export function useSemanticSuggestions(selection:InferredReference|null,nodes:UI
    setState({key,loading:false,candidates,message:candidates.length?'':'No additional interpretations. Rule-based options remain available.',done:true});
   }catch(error){if(!abort.signal.aborted&&current.current===key)setState({key,loading:false,candidates:[],message:error instanceof Error?error.message:'AI unavailable. Rule-based options remain available.',done:false});}
  };
- return {loading:state.key===key&&state.loading,candidates:state.key===key?state.candidates:[],message:state.key===key?state.message:'',done:state.key===key&&state.done,request};
+ // `key` identifies the selection, scope and document these suggestions belong to; it changes whenever they are reset.
+ return {key,loading:state.key===key&&state.loading,candidates:state.key===key?state.candidates:[],message:state.key===key?state.message:'',done:state.key===key&&state.done,request};
 }
 let requestSequence=0;
