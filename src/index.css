@@ -1339,8 +1339,19 @@ button:disabled { opacity:.45; }
 .inspector-profile {display:flex;align-items:center;gap:4px;position:relative;}
 .profile-picture {display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ededed;color:#555;}
 .inspector-profile>svg {background:#f5f5f5;border-radius:50%;width:24px;height:24px;padding:7px;}
-.inspector-profile select {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;}
-.inspector-profile:focus-within {outline:2px solid var(--sr-accent);outline-offset:2px;border-radius:16px;}
+/* Demo perspective menu: opens below the profile button, styled like the product's floating panels. */
+.perspective-menu-host {position:relative;}
+.perspective-trigger {display:flex;align-items:center;gap:4px;padding:0;border:0;border-radius:16px;background:transparent;color:inherit;cursor:pointer;}
+.perspective-trigger>svg {background:#f5f5f5;border-radius:50%;width:24px;height:24px;padding:7px;}
+.perspective-trigger:focus-visible {outline:2px solid var(--sr-accent);outline-offset:2px;}
+.perspective-menu {position:absolute;top:calc(100% + 8px);left:0;z-index:90;display:flex;flex-direction:column;gap:2px;min-width:168px;padding:6px;border:1px solid #d4dde3;border-radius:11px;background:#fff;box-shadow:0 6px 22px #00000014;transform-origin:top left;}
+.perspective-menu-label {margin:2px 6px 4px;color:#7c8b96;font-size:11px;}
+.perspective-menu button {display:flex;align-items:center;gap:8px;width:100%;padding:6px;border:0;border-radius:8px;background:transparent;color:#2b3740;font-size:12px;text-align:left;cursor:pointer;}
+.perspective-menu button>span:nth-child(2) {flex:1;}
+.perspective-menu button:hover,.perspective-menu button:focus-visible {background:#f7f9fb;outline:none;}
+.perspective-menu button.is-current {background:var(--sr-accent-soft);color:var(--sr-accent-strong);}
+.perspective-menu button>svg {color:var(--sr-accent);}
+.perspective-avatar {display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--participant-color);color:#fff;font-size:10px;font-weight:600;}
 .inspector-share-actions {display:flex;align-items:center;gap:8px;}
 .inspector-share-actions>button {display:flex;align-items:center;justify-content:center;gap:10px;height:32px;padding:0 3px;}
 .inspector-share-actions>button.figma-share-button {background:var(--sr-accent);color:white;font-size:11px;font-weight:500;border-radius:6px;padding:0 12px;}
@@ -2105,3 +2116,38 @@ button.primary-action,
 .interpretation-adjustments .interpretation-composer {display:flex;align-items:flex-end;gap:8px;padding:8px;border-radius:10px;}
 .interpretation-adjustments .interpretation-composer textarea {flex:1;min-width:0;min-height:32px;height:40px;max-height:80px;padding:5px 2px;font-size:12px;line-height:18px;}
 .interpretation-adjustments .interpretation-composer>div {flex:none;margin:0;}
+
+/* Floating panels (share, pin conversations, reference conversation) bounce in on open and pop out on close. */
+.is-popping-in { animation: sr-pop-in 340ms cubic-bezier(.2,.8,.2,1) both; }
+.is-popping-out { animation: sr-pop-out 200ms ease-in both; pointer-events: none !important; }
+@keyframes sr-pop-in { 0% { opacity:0; transform:translateY(6px) scale(.86); } 55% { opacity:1; transform:translateY(0) scale(1.03); } 78% { transform:scale(.99); } 100% { opacity:1; transform:none; } }
+@keyframes sr-pop-out { 0% { opacity:1; transform:none; } 35% { opacity:1; transform:translateY(-2px) scale(1.05); } 100% { opacity:0; transform:translateY(6px) scale(.82); } }
+@media (prefers-reduced-motion: reduce) { .is-popping-in, .is-popping-out { animation: none; } }
+
+/* Share reference panel matches the Adjust interpretation panel: same frame, tinted header, quiet labels, row-style object card and composer-style text box. */
+.sender-share-popover.quick-share-popover { border:1px solid #d4dde3;border-radius:11px;background:#fff;box-shadow:0 6px 22px #00000014; }
+.sender-share-popover.quick-share-popover>header { min-height:38px;padding:10px 12px;border-bottom:1px solid #dee9f0;border-radius:10px 10px 0 0;background:#f9fbfd; }
+.sender-share-popover.quick-share-popover>header h3 { margin:0;font-size:12px;font-weight:500;color:#57535f; }
+.sender-share-popover.quick-share-popover>header button { display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:#7c8b96;font-size:16px;line-height:1; }
+.sender-share-popover.quick-share-popover>header button:hover { background:#eef3f7;color:#57535f; }
+.sender-share-popover.quick-share-popover .share-form-body { padding:12px; }
+.sender-share-popover.quick-share-popover .share-selected-object { padding:8px 10px;border-radius:8px;background:#f7f9fb;margin-bottom:12px; }
+.sender-share-popover.quick-share-popover .attached-note>label { margin:12px 0 6px;font-size:11px;color:#7c8b96; }
+.sender-share-popover.quick-share-popover .note-writing-control { border:1px solid #dce5eb;border-radius:10px;background:#fff;box-shadow:0 1px 3px #173b550a; }
+.sender-share-popover.quick-share-popover .note-writing-control:focus-within { outline:none;border-color:#8bbfe0;box-shadow:0 0 0 3px #0d99ff14; }
+/* Same box as "Describe what to select…": 8px inset, 40px tall to start, grows to 80px. */
+.sender-share-popover.quick-share-popover .note-writing-control { padding:8px; }
+.sender-share-popover.quick-share-popover .note-text-editor>textarea,
+.sender-share-popover.quick-share-popover .note-highlight-mirror { padding:5px 2px;font-size:12px;line-height:18px; }
+.sender-share-popover.quick-share-popover .note-text-editor>textarea { min-height:40px;height:auto;max-height:80px;resize:none;field-sizing:content; }
+.sender-share-popover.quick-share-popover .share-form-footer { padding:10px 12px 12px; }
+
+/* Jenny: demo-only teammate, shown offline and not selectable. */
+.user-jenny { --participant-color:#9a6bd1; }
+.sender-share-popover .quick-share-teammates button.is-unavailable { cursor:default;opacity:.6; }
+.sender-share-popover .quick-share-teammates button.is-unavailable:hover { background:transparent; }
+
+/* Header presence: overlapping coloured initials, Figma style. */
+.presence-stack {display:flex;align-items:center;}
+.presence-avatar {position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--participant-color);color:#fff;font-size:11px;font-weight:600;box-shadow:0 0 0 2px #fff;}
+.presence-avatar+.presence-avatar {margin-left:-6px;}

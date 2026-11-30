@@ -12,7 +12,7 @@ export const STUDY_TASKS:StudyTask[]=[
  {id:'selection-two-screen-filters',group:1,level:2,title:'Select eight filters',prompt:'Select exactly all eight category/filter chips across Home and Search. Use normal selection or Smart Gesture, and confirm any gesture interpretation.',targets:MOCK_NODES.filter(n=>!n.library&&n.role==='filterChip'&&(n.screen==='Home'||n.screen==='Search')).map(n=>n.id)},
  {id:'selection-all-images',group:1,level:3,title:'Select all product images',prompt:'Select all 15 product images across the shopping screens, including Favorites and Cart. Exclude the design-system sample. Use normal selection or Smart Gesture, and confirm any gesture interpretation.',targets:MOCK_NODES.filter(n=>!n.library&&n.role==='productImage'&&n.type==='image').map(n=>n.id)},
  {id:'design-system',group:2,title:'Apply the design system to Home cards',prompt:'Select all four product cards on Home. In the blue Suggested actions block, choose Apply design system, review the preview, and apply the changes. Keep the product content unchanged.',targets:['hc1','hc2','hc3','hc4']},
- {id:'collaboration',group:3,title:'Share a reference with User B',prompt:'Select any part of the design and share a reference with User B. Then switch to User B, open the reference, and resolve it using Mark reviewed. Notes, mentions, invitations and replies are optional.',targets:[]},
+ {id:'collaboration',group:3,title:'Share a reference with Chloe',prompt:'Select any part of the design and share a reference with Chloe. Then switch to Chloe, open the reference, and resolve it using Mark reviewed. Notes, mentions, invitations and replies are optional.',targets:[]},
  {id:'compare',group:4,title:'Compare cards across screens',prompt:'Compare the first product card on Home with the first product card on Search. Keep their different layouts, but make the Search card use the Home card’s corner radius. Preview and apply only that change.',targets:['hc1','sc1']},
 ];
 export const STUDY_TASK_COUNT=STUDY_TASKS.length;
@@ -53,8 +53,8 @@ export function evaluateStudy(a:StudyAttempt,nodes:UIElement[],references:Shared
   const shared=references.filter(r=>!a.referenceIds.includes(r.id)&&Date.parse(r.createdAt)>=Date.parse(a.startedAt)&&r.sourceUser==='A'&&r.targetUser==='B'&&r.elementIds.length>0);
   // Only the recipient can mark reviewed through either collaboration adapter.
   // Object identity, request intent, notes and discussion are participant choices.
-  return [{label:'Shared a reference with User B',done:shared.length>0},
-   {label:'User B resolved that reference',done:shared.some(r=>r.status==='reviewed')}];
+  return [{label:'Shared a reference with Chloe',done:shared.length>0},
+   {label:'Chloe resolved that reference',done:shared.some(r=>r.status==='reviewed')}];
  }
  const home=nodes.find(n=>n.id==='hc1'),search=nodes.find(n=>n.id==='sc1'),before=a.baseline.find(n=>n.id==='sc1');
  const committed=a.events.some(e=>e.type==='edit_committed'&&e.patches?.length===1&&e.patches[0].id==='sc1'&&Object.keys(e.patches[0].changes).every(k=>k==='radius'));

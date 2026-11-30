@@ -23,7 +23,7 @@ test('Visual summary prioritizes fully recorded differences, caps at five and pr
  const summary=visualDifferences(comparison,context(['a'],['b'],nodes));
  assert.equal(summary.total,9);assert.equal(summary.rows.length,5);
  assert.deepEqual(summary.rows.map(r=>r.row.key),['role','text','dimensions','background','color']);
- assert.deepEqual(summary.rows[0].groups.map(g=>g.label),['User A','User B']);
+ assert.deepEqual(summary.rows[0].groups.map(g=>g.label),['Hilary','Chloe']);
  assert.equal(JSON.stringify(comparison),before);
 });
 test('Group summary compares distinct sets without pairing objects or treating equal mixtures as user differences',()=>{
@@ -48,7 +48,7 @@ test('Missing values are not differences; incomplete details remain collapsed an
 test('Preview cards preserve selection order, show at most three actual tiles, and label missing elements',()=>{
  const nodes=[node('c'),node('a'),node('b'),node('d')];
  const html=renderToStaticMarkup(React.createElement(ReferencePreviewCard,{ids:['b','missing','a','c'],nodes,user:'B',self:'B'}));
- assert.match(html,/User B/);assert.match(html,/You/);assert.match(html,/4 layers/);assert.match(html,/\+1 more selected/);
+ assert.match(html,/Chloe/);assert.match(html,/You/);assert.match(html,/4 layers/);assert.match(html,/\+1 more selected/);
  assert.equal((html.match(/<figure/g)||[]).length,3);
  assert.ok(html.indexOf('Preview of b')<html.indexOf('Layer unavailable'));
  assert.ok(html.indexOf('Layer unavailable')<html.indexOf('Preview of a'));
@@ -66,7 +66,7 @@ test('Preview geometry includes existing descendants once, is bounded, and toler
 });
 test('An unowned Compare reference shows actual targets without inventing A/B assignment',()=>{
  const html=renderToStaticMarkup(React.createElement(ComparisonOverview,{contextId:'unowned',ids:['hc1-title','hc1-cta'],nodes:MOCK_NODES}));
- assert.match(html,/Selected references/);assert.ok(!html.includes('User A references'));assert.ok(!html.includes('User B references'));
+ assert.match(html,/Selected references/);assert.ok(!html.includes('Hilary references'));assert.ok(!html.includes('Chloe references'));
  assert.ok(!html.includes('Rule-based insight')); // No frozen interpretation exists to display.
 });
 test('Group values remain bounded in the visual summary while exact details and labels remain inspectable',()=>{
@@ -81,7 +81,7 @@ test('Saved Compare uses the same overview and keeps replies/review, while ordin
  const c={session:{userId:'B'},connected:true,busy:false} as CollaborationClient;
  const html=renderToStaticMarkup(React.createElement(ReferenceConversation,{active:ref,nodes:MOCK_NODES,collaboration:c,onLocate:()=>{},onClear:()=>{}}));
  assert.equal((html.match(/class="comparison-overview"/g)||[]).length,1);assert.ok(!html.includes('Rule-based insight'));
- assert.match(html,/Checked both/);assert.match(html,/Mark as resolved/);assert.match(html,/Reply to User A/);
+ assert.match(html,/Checked both/);assert.match(html,/Mark as resolved/);assert.match(html,/Reply to Hilary/);
  const normal=renderToStaticMarkup(React.createElement(ReferenceConversation,{active:{...ref,intent:'Review'},nodes:MOCK_NODES,collaboration:c,onLocate:()=>{},onClear:()=>{}}));
  assert.ok(!normal.includes('class="comparison-overview"'));assert.match(normal,/Property comparison · rule-based/);
  assert.doesNotMatch(normal,/Interpret reference with AI/);

@@ -3,6 +3,12 @@ import {designChangeContext,validateProposedChanges} from './designChanges.js';
 import {MOCK_NODES} from './data.js';
 import { ScopeLevel } from './types.js';
 export type UserId = 'A' | 'B';
+/** Display names for the two demo identities. Ids stay A/B internally (rooms, comparison sides, server). */
+export const USER_NAMES:Record<UserId,string>={A:'Hilary',B:'Chloe'};
+export function userName(id?:UserId|null){return id?USER_NAMES[id]:'Teammate';}
+export function userInitial(id?:UserId|null){return userName(id).charAt(0);}
+/** Demo-only teammates listed beside room members. They are not in the room, so references can't be sent to them. */
+export const DEMO_TEAMMATES:readonly {key:string;name:string}[]=[{key:'jenny',name:'Jenny'}];
 export type ReferenceIntent = string;
 export interface SharedReference {
   simulated?: boolean;

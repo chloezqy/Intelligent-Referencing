@@ -42,7 +42,7 @@ test('Recipients notify actual room members without altering the sender-approved
 test('Empty sender note has no AI panel or generation button; recipient chips use real users',()=>{
  const html=renderToStaticMarkup(React.createElement(SenderNote,{note:'',onNote:()=>{},request:'Review',ids:input.ids,nodes:MOCK_NODES,members:freshDemo().members,self:'A'}));
  assert.match(html,/Add context\.\.\./);assert.doesNotMatch(html,/AI interpretation|Interpret reference with AI|Accept suggestion|Try again/);
- const picker=renderToStaticMarkup(React.createElement(ShareRecipients,{members:freshDemo().members,self:'A',selected:['B'],onChange:()=>{}}));assert.match(picker,/@User B/);assert.match(picker,/Remove User B/);assert.match(picker,/Add people…/);
+ const picker=renderToStaticMarkup(React.createElement(ShareRecipients,{members:freshDemo().members,self:'A',selected:['B'],onChange:()=>{}}));assert.match(picker,/@Chloe/);assert.match(picker,/Remove Chloe/);assert.match(picker,/Add people…/);
 });
 
 test('Writing decoration isolates the changed words and suppression ignores cosmetic edits',async()=>{
@@ -54,7 +54,7 @@ test('Writing decoration isolates the changed words and suppression ignores cosm
 test('Quick Share avatars reflect actual presence and empty messages use the neutral sharing intent',()=>{
  const room=freshDemo();
  const picker=renderToStaticMarkup(React.createElement(ShareRecipients,{quick:true,members:room.members.map(m=>({...m,online:false})),self:'A',selected:['B'],onChange:()=>{}}));
- assert.match(picker,/Teammates in this file/);assert.match(picker,/Share with User B/);assert.match(picker,/aria-pressed="true"/);assert.match(picker,/Offline/);assert.doesNotMatch(picker,/● Online|User C|combobox/);
+ assert.match(picker,/Teammates in this file/);assert.match(picker,/Share with Chloe/);assert.match(picker,/aria-pressed="true"/);assert.match(picker,/Offline/);assert.doesNotMatch(picker,/● Online|User C|combobox/);
  const shared=demoShare(room,{elementIds:['hc1'],exemplarIds:['hc1'],scope:'exemplars',label:'Card'},'Look at this','','quick-empty',false,'A',['B']);
  assert.equal(shared.references[0].intent,'Look at this');assert.equal(shared.references[0].message,'');assert.deepEqual(shared.references[0].notificationRecipients,['B']);
 });

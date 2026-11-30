@@ -40,7 +40,7 @@ test('Purpose controls show two modes and design properties only in reference mo
  const normal=render({...ctx,purpose:'Compare selected elements'});
  assert.match(normal,/Use as a design reference/);assert.ok(!normal.includes('type="checkbox"'));
  const design=render({...ctx,purpose:DESIGN_REFERENCE_PURPOSE,designReference:intent});
- assert.match(design,/Properties to match/);assert.match(design,/User A · Reference/);assert.match(design,/User B · Target/);
+ assert.match(design,/Properties to match/);assert.match(design,/Hilary · Reference/);assert.match(design,/Chloe · Target/);
  assert.equal((design.match(/type="checkbox"/g)||[]).length,4);
  const custom=render({...ctx,purpose:'Check the purchase flow'});
  assert.match(custom,/Compare differences/);assert.match(custom,/Use as a design reference/);assert.ok(!custom.includes('<select'));
@@ -50,7 +50,7 @@ test('Recipients see stored design intent; old references without the optional f
  const ctx={...original(),purpose:DESIGN_REFERENCE_PURPOSE,designReference:intent};
  const render=(context:ComparisonContext)=>renderToStaticMarkup(React.createElement(ComparisonOverview,{context,contextId:'saved',ids:['hc1-title','sc1-cta'],nodes:MOCK_NODES,user:'B'}));
  const html=render(ctx);
- assert.match(html,/User A · Reference/);assert.match(html,/User B · Target/);assert.match(html,/Typography · Colors/);
+ assert.match(html,/Hilary · Reference/);assert.match(html,/Chloe · Target/);assert.match(html,/Typography · Colors/);
  assert.ok(!html.includes('type="checkbox"'));
  assert.ok(!render(original()).includes('Design reference intent'));
 });

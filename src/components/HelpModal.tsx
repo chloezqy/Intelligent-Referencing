@@ -33,7 +33,7 @@ export default function HelpModal({isOpen,onClose}:{isOpen:boolean;onClose:()=>v
      <li><strong>Take action.</strong> In the right sidebar, AI Actions sits under the selection preview. Use <em>Match library</em> to apply Studio Blue styles, or <em>Pick source</em> to copy chosen style categories from another layer. Review the before and after, then Apply.</li>
      <li><strong>Ask for a change.</strong> Type a request in <em>Ask AI to change…</em>, such as “Make the buttons pill-shaped.” Changes apply to the selected layers and can be undone.</li>
      <li><strong>Compare.</strong> Select two layers and choose <em>Compare</em> to see their property differences, then resolve only the ones you want.</li>
-     <li><strong>Share and discuss.</strong> Choose <em>Share reference</em> above a selection to send it to a teammate with a message. Requests appear under References → Active. Switch between User A and User B with the profile control in the right sidebar, reply, or choose <em>Mark as resolved</em>.</li>
+     <li><strong>Share and discuss.</strong> Choose <em>Share reference</em> above a selection to send it to a teammate with a message. Requests appear under References → Active. Switch between Hilary and Chloe with the profile control in the right sidebar, reply, or choose <em>Mark as resolved</em>.</li>
     </ol>
     <h3 className="mt-4 font-semibold">Canvas shortcuts</h3>
     <dl className="help-shortcuts">{SHORTCUTS.map(([action,keys])=><React.Fragment key={action}><dt>{action}</dt><dd>{keys}</dd></React.Fragment>)}</dl>

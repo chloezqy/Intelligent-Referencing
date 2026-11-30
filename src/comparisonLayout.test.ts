@@ -22,7 +22,7 @@ test('Compact property display makes metadata readable without changing comparis
  assert.match(html,/Primary CTA/);assert.match(html,/Product Title/);
  assert.ok(html.includes('data-property="role"'));assert.ok(html.includes('data-property="dimensions"'));
  assert.ok(!html.includes('Differences describe properties'));
- assert.match(html,/User A/);assert.match(html,/User B/);
+ assert.match(html,/Hilary/);assert.match(html,/Chloe/);
  const normal=renderToStaticMarkup(React.createElement(PropertyComparison,{contextId:'normal',ids:['hc1-title','sc1-cta'],nodes:MOCK_NODES,expanded:true}));
  assert.ok(normal.includes('primaryCTA'));assert.ok(normal.includes('Differences describe properties'));
 });

@@ -1,12 +1,13 @@
 import type {ComparisonContext,DesignReference,SelectionPresence,UserId} from './collaboration.js';
 import type {UIElement} from './types.js';
 import {ruleBasedInterpreter} from './comparisonContext.js';
+import {userName} from './collaboration.js';
 export type ComparisonSide='A'|'B';
 export interface ComparisonSideSelection {elementIds:string[];selectedBy:UserId}
 export function comparisonSides(context:Pick<ComparisonContext,'sides'|'selections'>):Record<ComparisonSide,ComparisonSideSelection>{
  return context.sides||{A:{elementIds:context.selections.A.elementIds,selectedBy:'A'},B:{elementIds:context.selections.B.elementIds,selectedBy:'B'}};
 }
-export function sideLabel(context:Pick<ComparisonContext,'sides'|'selections'>,side:ComparisonSide){const sides=comparisonSides(context);return sides.A.selectedBy===sides.B.selectedBy?`Layer ${side}`:`User ${sides[side].selectedBy}`;}
+export function sideLabel(context:Pick<ComparisonContext,'sides'|'selections'>,side:ComparisonSide){const sides=comparisonSides(context);return sides.A.selectedBy===sides.B.selectedBy?`Layer ${side}`:`${userName(sides[side].selectedBy)}`;}
 export function referenceSides(context:Pick<ComparisonContext,'sides'|'selections'|'designReference'>){
  const direction=context.designReference?.direction;
  const referenceSide=direction?.referenceSide||(direction?.referenceUser==='B'?'B':'A');

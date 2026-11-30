@@ -16,7 +16,7 @@ test('Mention queries respect caret position and do not open inside email addres
  assert.deepEqual(mentionQueryAt('@',1),{start:0,query:''});
 });
 test('Mention insertion replaces only the active query and preserves text after the caret',()=>{
- assert.deepEqual(insertMention('Please @b compare',7,9,'B'),{text:'Please @User B  compare',caret:15});
+ assert.deepEqual(insertMention('Please @b compare',7,9,'B'),{text:'Please @Chloe  compare',caret:14});
  const first=insertMention('@',0,1,'A');const second=insertMention(first.text+'and @b',first.text.length+4,first.text.length+6,'B');
  assert.deepEqual(mentionedUsers(second.text,members),['A','B']);
 });
@@ -27,4 +27,10 @@ test('Mention notifications are targeted, clear on authenticated opening, and ig
  assert.equal(unreadMention({...ref,archivedAt:'now'},'B'),false);
  assert.equal(needsReferenceNotification({...ref,mentions:[],notificationRecipients:[]},'B'),false);
  assert.equal(needsReferenceNotification({...ref,notificationRecipients:undefined},'B'),true);
+});
+test('mentions use display names and still accept the old "@User A" form; Jenny is not a room member',()=>{
+ assert.deepEqual(mentionedUsers('@Chloe please compare with @hilary.',members),['B','A']);
+ assert.deepEqual(mentionedUsers('@User A and @Chloe',members),['A','B']);
+ assert.deepEqual(mentionedUsers('@Jenny can you look?',members),[]);
+ assert.equal(mentionQueryAt('@Chloe next',11),null);
 });

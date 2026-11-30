@@ -1,3 +1,5 @@
+/** Width of the Adjust interpretation panel; the Share reference panel uses the same width. */
+export const INTERPRETATION_PANEL_WIDTH=336;
 /** Prefer the selection's right edge, then a side with enough room to keep it visible. */
 export function selectionActionLayout(box:{x:number;y:number;w:number;h:number}|null,camera:{x:number;y:number;scale:number},viewport:{width:number;height:number},size:{width:number;height:number}){
  const gap=12,margin=8,width=Math.min(size.width,Math.max(0,viewport.width-margin*2)),height=Math.min(size.height,Math.max(0,viewport.height-margin*2));

@@ -74,7 +74,7 @@ test('Compact chooser labels never include full notes and its bounds stay inside
 });
 
 test('Sharing labels identify the actual recipient',()=>{
- assert.equal(shareActionLabel('A'),'Share to User B');assert.equal(shareActionLabel('B'),'Share to User A');assert.equal(shareActionLabel(null),'Share to user?');
+ assert.equal(shareActionLabel('A'),'Share to Chloe');assert.equal(shareActionLabel('B'),'Share to Hilary');assert.equal(shareActionLabel(null),'Share to user?');
 });
 test('The share popup prefers the right of frozen targets and remains within the viewport',()=>{
  const node=MOCK_NODES.find(n=>n.id==='hc1-cta')!;
@@ -122,7 +122,7 @@ test('Figma reference pins show sender initials while retaining reference identi
  const React=await import('react'),{renderToStaticMarkup}=await import('react-dom/server'),{default:ReferencePins}=await import('./components/ReferencePins');
  const r=reference('figma-pin',['hc1']);
  const html=renderToStaticMarkup(React.createElement(ReferencePins,{references:[r],nodes:MOCK_NODES,camera,viewport,activeId:r.id,dismissChooser:false,onChooserChange:()=>{},onOpen:()=>{throw Error('Opening requires a click');}}));
- assert.match(html,/class="pin-avatar user-A" aria-hidden="true">A<\/span>/);
+ assert.match(html,/class="pin-avatar user-A" aria-hidden="true">H<\/span>/);
  assert.match(html,/Reference A1/);assert.match(html,/Awaiting review/);assert.doesNotMatch(html,/class="pin-status"/);
  const grouped=renderToStaticMarkup(React.createElement(ReferencePins,{references:[r,{...r,id:'second'}],nodes:MOCK_NODES,camera,viewport,activeId:null,dismissChooser:false,onChooserChange:()=>{},onOpen:()=>{}}));
  assert.match(grouped,/pin-reference-count/);assert.match(grouped,/Choose from 2 shared references/);

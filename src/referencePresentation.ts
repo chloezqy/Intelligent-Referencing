@@ -2,6 +2,7 @@ import {selectionActionLayout} from './selectionActionLayout.js';
 import { SharedReference } from './collaboration.js';
 import { UIElement } from './types.js';
 import { CanvasTransform } from './workspace.js';
+import {userName} from './collaboration.js';
 
 export interface ReferenceAnchor {
   key: string;
@@ -98,16 +99,16 @@ export function pinChooserBounds(anchor:{x:number;y:number},viewport:{width:numb
 }
 
 export function shareActionLabel(user?: 'A'|'B'|null) {
-  return user ? `Share to User ${user==='A'?'B':'A'}` : 'Share to user?';
+  return user ? `Share to ${userName(user==='A'?'B':'A')}` : 'Share to user?';
 }
 /** Center the floating composer above all referenced objects; keep it inside the canvas. */
-export function sharePopoverLayout(ids:string[],nodes:UIElement[],camera:CanvasTransform,viewport:{width:number;height:number},measuredHeight=320){
+export function sharePopoverLayout(ids:string[],nodes:UIElement[],camera:CanvasTransform,viewport:{width:number;height:number},measuredHeight=320,panelWidth=360){
   const targets=ids.flatMap(id=>{const node=nodes.find(n=>n.id===id);return node?[{x:(node.x+node.w)*camera.scale+camera.x,y:node.y*camera.scale+camera.y}]:[];});
   if(!targets.length)return null;
   const inView=(p:{x:number;y:number})=>p.x>=12&&p.y>=12&&p.x<=viewport.width-12&&p.y<=viewport.height-12;
   const anchor=targets.find(inView)||targets[0],offscreen=!targets.some(inView);
   const pin={x:Math.max(12,Math.min(viewport.width-12,anchor.x)),y:Math.max(12,Math.min(viewport.height-12,anchor.y))};
-  const width=Math.min(360,Math.max(0,viewport.width-16)),maxHeight=Math.min(640,Math.max(0,viewport.height-16)),height=Math.min(measuredHeight,maxHeight);
+  const width=Math.min(panelWidth,Math.max(0,viewport.width-16)),maxHeight=Math.min(640,Math.max(0,viewport.height-16)),height=Math.min(measuredHeight,maxHeight);
   const selected=nodes.filter(n=>ids.includes(n.id)),x=Math.min(...selected.map(n=>n.x)),y=Math.min(...selected.map(n=>n.y));
   const box={x,y,w:Math.max(...selected.map(n=>n.x+n.w))-x,h:Math.max(...selected.map(n=>n.y+n.h))-y};
   const position=selectionActionLayout(box,camera,viewport,{width,height});

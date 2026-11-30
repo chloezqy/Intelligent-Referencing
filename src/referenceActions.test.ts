@@ -4,7 +4,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import ReferenceActions from './components/ReferenceActions';
 
-const props={shareLabel:'Share to User B',onCompare:()=>{},compareReady:true,compareHint:'',onMore:()=>{},onAction:()=>{}};
+const props={shareLabel:'Share to Chloe',onCompare:()=>{},compareReady:true,compareHint:'',onMore:()=>{},onAction:()=>{}};
 test('expanded interpretation replaces the whole button row with one panel',()=>{
  const html=renderToStaticMarkup(React.createElement(ReferenceActions,{...props,expanded:true,interpretationContent:React.createElement('div',{id:'interpretation-adjustments'},'Touched / Screen / All screens')}));
  assert.equal((html.match(/>Adjust interpretation</g)||[]).length,1);
