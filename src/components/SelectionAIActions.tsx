@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowUp,Check,ChevronDown,CircleAlert,CircleCheck,MousePointer2,Square} from 'lucide-react';
+import {ArrowUp,Check,ChevronDown,CircleAlert,MousePointer2,Square} from 'lucide-react';
 import type {UIElement} from '../types';
 import {ACTION_CATEGORIES,categoryProposal,selectionStyleChanges,type ActionCategory} from '../selectionAIActions';
 import {canvasSourceCandidates,suggestedLayerId} from '../layerStyleReference';
@@ -13,6 +13,10 @@ const display=(v:unknown)=>v===undefined?'Default':String(v);
 /** The AI-suggested source while picking; "Use" makes it the source. */
 export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:string;onUse:(id:string)=>void}){
  return <div className="ai-flow-source-row is-suggested"><i style={{background:node.bg||node.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={node.label}>{node.label}</strong><small>{node.library?"Library":node.screen} · {reason}</small></div><button type="button" className="ai-flow-primary" onClick={()=>onUse(node.id)}>Use source</button></div>;
+}
+/** A successful comparison with no work to apply. */
+export function StylesMatched({onChooseSource}:{onChooseSource:()=>void}){
+ return <div className="ai-match-status" role="status"><span className="ai-match-status-icon" aria-hidden="true"><Check size={15}/></span><div><strong>Styles match</strong><p>No changes needed.</p><button type="button" onClick={onChooseSource}>Choose another source</button></div></div>;
 }
 export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,onPicking,onPreview,onApply,onUndo,canUndo,onState,onEvent,onLocateLibrary,onHoverSource}:Props){
  const [mode,setMode]=useState<'library'|'source'|null>(null),[categories,setCategories]=useState<ActionCategory[]>([]),[preview,setPreview]=useState(false),[needCategory,setNeedCategory]=useState(false);
@@ -103,8 +107,9 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  const humanize=(value:string)=>value.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
  const targetType=selected[0]?humanize(selected[0].component||selected[0].type):'layer';
  const incompatible=/No compatible target/.test(issue);
- const sourceNotice=mode==='source'&&!!sourceId&&(!!issue||!changes.length);
- const sourceRow=rootSource&&<div className={`ai-flow-source-row ${issue?'is-warning':''}`}><i style={{background:rootSource.bg||rootSource.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={rootSource.label}>{rootSource.label}</strong><small>Source · {rootSource.library?'Library':`${rootSource.screen} screen`}</small></div><button type="button" className={issue?'ai-flow-change-button':'ai-flow-link'} onClick={()=>repick()}>Change</button></div>;
+ const sourceNotice=mode==='source'&&!!sourceId&&!!issue;
+ const alreadyMatched=!issue&&!changes.length&&(mode==='library'||mode==='source'&&!!sourceId);
+ const sourceRow=rootSource&&<div className={`ai-flow-source-row ${issue?'is-warning':''}`}><i style={{background:rootSource.bg||rootSource.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={rootSource.label}>{rootSource.label}</strong><small>Source · {rootSource.library?'Library':`${rootSource.screen} screen`}</small></div>{!alreadyMatched&&<button type="button" className={issue?'ai-flow-change-button':'ai-flow-link'} onClick={()=>repick()}>Change</button>}</div>;
  const suggested=nodes.find(n=>n.id===suggestion);
  const suggestionReason=suggested&&selected[0]?(suggested.component&&suggested.component===selected[0].component?'same component':suggested.role&&suggested.role===selected[0].role?'same role':'same type'):'';
  function applySuggestion(id:string){onHoverSource?.(null);onSource(id);onPicking(false);}
@@ -118,8 +123,10 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
   </div>}
   {(mode==='library'||mode==='source'&&!!sourceId)&&<div className="ai-flow-result">
    {mode==='source'?<>
-    <div className="ai-flow-source-group">{sourceRow}{sourceNotice&&(issue?<p className="ai-flow-status is-warning" role="status"><CircleAlert size={15} aria-hidden="true"/>{incompatible?`Can't style a ${targetType}. Pick another ${targetType}.`:issue}</p>:<p className="ai-flow-status is-success" role="status"><CircleCheck size={15} aria-hidden="true"/>Styles already match. Nothing to copy.</p>)}</div>
-   </>:<div className="ai-flow-summary"><strong>{issue||(changes.length?<>Style options from <button type="button" className="ai-library-label" onMouseEnter={()=>onHoverSource?.('screen-design-system')} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>onHoverSource?.('screen-design-system')} onBlur={()=>onHoverSource?.(null)}>{sourceName}</button></>:'These styles already match.')}</strong></div>}
+    <div className="ai-flow-source-group">{sourceRow}{sourceNotice&&<p className="ai-flow-status is-warning" role="status"><CircleAlert size={15} aria-hidden="true"/>{incompatible?`Can't style a ${targetType}. Pick another ${targetType}.`:issue}</p>}</div>
+   </>:<div className="ai-flow-summary"><strong>{issue||<>{alreadyMatched?'Library · ':'Style options from '}<button type="button" className="ai-library-label" onMouseEnter={()=>onHoverSource?.('screen-design-system')} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>onHoverSource?.('screen-design-system')} onBlur={()=>onHoverSource?.(null)}>{sourceName}</button></>}</strong></div>}
+   {alreadyMatched&&<StylesMatched onChooseSource={()=>mode==='source'?repick():start('source')}/>}
+
    {!!changes.length&&<>
     <div className="ai-flow-categories" role="group" aria-label="Property categories">{ACTION_CATEGORIES.map(category=>{const count=changes.filter(c=>c.category===category).length,on=categories.includes(category);return count?<button type="button" key={category} aria-pressed={on} onClick={()=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}>{on&&<Check size={13} aria-hidden="true"/>}{category} {count}</button>:null;})}</div>
     <div className="ai-flow-check">
