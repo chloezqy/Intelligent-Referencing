@@ -90,7 +90,16 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  const sourceName=mode==='library'?'Studio Blue':source?.label||'source';
  const waitingForSource=mode==='source'&&!sourceId;
  function setPreviewMode(on:boolean){if(on===preview)return;setPreview(on);onEvent?.('edit_preview_toggled');onState(on?'Previewing Changes':'Choosing Action');}
- function applyChosen(){if(!chosen.length){setNeedCategory(true);return;}if(proposal){try{commit(proposal);}catch(error){setMessage((error as Error).message);}}}
+ function applyChosen(){
+  if(!chosen.length){setNeedCategory(true);return;}
+  if(!proposal)return;
+  try{
+   const reply=commit(proposal);
+   const origin=mode==='library'?'Applied Studio Blue styles.':`Copied styles from ${source?.label||'the selected source'}.`;
+   setChat(previous=>[...previous,{role:'assistant',text:`${origin} ${reply}`}]);
+   setMode(null);setCategories([]);setReviewOpen(false);
+  }catch(error){setMessage((error as Error).message);}
+ }
  const humanize=(value:string)=>value.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
  const targetType=selected[0]?humanize(selected[0].component||selected[0].type):'layer';
  const incompatible=/No compatible target/.test(issue);
