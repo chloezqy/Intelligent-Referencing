@@ -1,9 +1,9 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowUp,Check,ChevronDown,CircleAlert,CircleCheck,MousePointer2} from 'lucide-react';
+import {ArrowUp,Check,ChevronDown,CircleAlert,CircleCheck,MousePointer2,Square} from 'lucide-react';
 import type {UIElement} from '../types';
 import {ACTION_CATEGORIES,categoryProposal,selectionStyleChanges,type ActionCategory} from '../selectionAIActions';
 import {canvasSourceCandidates,suggestedLayerId} from '../layerStyleReference';
-import {applyPatches,changedPatches,proposalPatches,roots,type EditProposal,type Patch} from '../editing';
+import {changedPatches,proposalPatches,roots,type EditProposal,type Patch} from '../editing';
 import {compileActionPlan,validateActionPlan} from '../actionIntent';
 import {requestAI} from '../aiClient';
 import AIActionsPanel,{AIIcon} from './AIActionsPanel';
@@ -18,9 +18,10 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  const [mode,setMode]=useState<'library'|'source'|null>(null),[categories,setCategories]=useState<ActionCategory[]>([]),[preview,setPreview]=useState(false),[needCategory,setNeedCategory]=useState(false);
  const [suggestion,setSuggestion]=useState<string|null>(null),[suggesting,setSuggesting]=useState(false);
  const suggestionFor=useRef<string|null>(null);
- const [instruction,setInstruction]=useState(''),[submitted,setSubmitted]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState('');
+ const [instruction,setInstruction]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [chat,setChat]=useState<{role:'user'|'assistant';text:string}[]>([]);
+ const chatLog=useRef<HTMLDivElement|null>(null);
  const pending=useRef<AbortController|null>(null),key=ids.join('|'),identity=JSON.stringify([ids,nodes]),currentIdentity=useRef(identity);currentIdentity.current=identity;
- const committedIdentity=useRef<string|null>(null);
  const selected=roots(ids,nodes),editable=selected.length>0&&selected.every(n=>!n.library);
  const source=nodes.find(n=>n.id===sourceId);
  const rootSource=source;
@@ -34,10 +35,9 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  try{if(chosen.length)proposal=categoryProposal(targetIds,nodes,changes,categories,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const patches=proposal?proposalPatches(proposal,proposal.mappings.map(m=>m.id),nodes):[];
  const patchKey=JSON.stringify(patches);
- useEffect(()=>{pending.current?.abort();setMode(null);setCategories([]);setPreview(false);setReviewOpen(false);setInstruction('');setSubmitted('');setBusy(false);setMessage('');setResult('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
+ useEffect(()=>{pending.current?.abort();setMode(null);setCategories([]);setPreview(false);setReviewOpen(false);setInstruction('');setChat([]);setBusy(false);setMessage('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
  useEffect(()=>{
-  if(busy){pending.current?.abort();setMessage('The document changed. Submit the command again.');}
-  if(committedIdentity.current&&committedIdentity.current!==identity){setResult('');setSubmitted('');committedIdentity.current=null;}
+  if(pending.current){pending.current.abort();pending.current=null;setChat(previous=>[...previous,{role:'assistant',text:'The design changed while I was working. Send your request again.'}]);}
   setBusy(false);setPreview(mode==='library');setCategories(mode==='library'?[...ACTION_CATEGORIES]:[]);onPreview([]);
  },[nodes]);
  useEffect(()=>{const picked=mode==='library'||mode==='source'&&!!sourceId;setCategories(picked?[...ACTION_CATEGORIES]:[]);setPreview(picked);onPreview([]);},[sourceId]);
@@ -52,15 +52,35 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  useEffect(()=>{setNeedCategory(false);},[categories.join('|'),mode]);
  useEffect(()=>{onPreview(preview?patches:[]);},[preview,patchKey]);
 
- function reset(){pending.current?.abort();setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');setResult('');setSubmitted('');onPicking(false);}
+ function reset(){pending.current?.abort();pending.current=null;setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');onPicking(false);}
  function start(next:'library'|'source'){suggestionFor.current=null;reset();setMode(next);onEvent?.('action_menu_opened');if(next==='library'){setCategories([...ACTION_CATEGORIES]);setPreview(true);}else{onSource(null);onPicking(true);}onState(next==='library'?'Previewing Changes':'Choosing Action');}
- function commit(p:EditProposal,summary=''){try{const edits=changedPatches(nodes,proposalPatches(p,p.mappings.map(m=>m.id),nodes));if(!edits.length){setMessage('These properties already match.');return;}onPreview([]);setPreview(false);committedIdentity.current=JSON.stringify([ids,applyPatches(nodes,edits)]);onApply(p,edits);onEvent?.('ai_action_applied',{patches:edits,ids:[...ids]});onPicking(false);setResult(summary);if(summary)setMode(null);setMessage('');onState('Changes Applied');}catch(error){setMessage((error as Error).message);}}
- async function ask(event:React.FormEvent){event.preventDefault();if(!editable||busy||!instruction.trim())return;reset();setMode(null);const text=instruction.trim();setSubmitted(text);setBusy(true);const controller=new AbortController();pending.current=controller;const snapshot=identity,contextId=crypto.randomUUID();onEvent?.('ai_edit_requested');
-  try{const response=await requestAI({task:'editing',contextId,targetIds:[...ids],instruction:text,document:nodes},{signal:controller.signal});if(controller.signal.aborted||currentIdentity.current!==snapshot)return;if(response.contextId!==contextId)throw Error('The selection changed. Try again.');const plan=validateActionPlan(response.plan,nodes),p=compileActionPlan(plan,ids,nodes);commit(p,plan.title);setInstruction('');}
-  catch(error){if(!controller.signal.aborted&&currentIdentity.current===snapshot)setMessage((error as Error).message);}finally{if(!controller.signal.aborted)setBusy(false);}
+ function commit(p:EditProposal){
+   const edits=changedPatches(nodes,proposalPatches(p,p.mappings.map(m=>m.id),nodes));
+   if(!edits.length)return 'These properties already match. No changes were needed.';
+   onPreview([]);setPreview(false);onApply(p,edits);onEvent?.('ai_action_applied',{patches:edits,ids:[...ids]});onPicking(false);setMessage('');onState('Changes Applied');
+   const labels=[...new Set(edits.flatMap(edit=>Object.keys(edit.changes).map(key=>fieldLabels[key]).filter(Boolean)))];
+   const description=labels.slice(0,3).join(', ').toLowerCase()+(labels.length>3?' and more':'');
+   const count=new Set(edits.map(edit=>edit.id)).size;
+   return `Updated ${description||'styles'} on ${count} ${count===1?'layer':'layers'}.`;
  }
+ function stopResponse(){pending.current?.abort();pending.current=null;setBusy(false);setChat(previous=>[...previous,{role:'assistant',text:'Stopped. No changes were applied.'}]);}
+ async function ask(event:React.FormEvent){
+  event.preventDefault();if(!editable||busy||!instruction.trim())return;
+  const text=instruction.trim();reset();setMode(null);setInstruction('');setChat(previous=>[...previous,{role:'user',text}]);setBusy(true);
+  const controller=new AbortController();pending.current=controller;const snapshot=identity,contextId=crypto.randomUUID();onEvent?.('ai_edit_requested');
+  try{
+   const response=await requestAI({task:'editing',contextId,targetIds:[...ids],instruction:text,document:nodes},{signal:controller.signal});
+   if(controller.signal.aborted||currentIdentity.current!==snapshot)return;
+   if(response.contextId!==contextId)throw Error('The selection changed. Try again.');
+   const plan=validateActionPlan(response.plan,nodes),p=compileActionPlan(plan,ids,nodes);
+   pending.current=null;setBusy(false);
+   const reply=commit(p);setChat(previous=>[...previous,{role:'assistant',text:reply}]);
+  }catch(error){if(!controller.signal.aborted&&currentIdentity.current===snapshot)setChat(previous=>[...previous,{role:'assistant',text:(error as Error).message}]);}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
+ useEffect(()=>{const log=chatLog.current;if(log)log.scrollTop=log.scrollHeight;},[chat,busy]);
  function dismiss(){reset();setMode(null);setReviewOpen(false);}
- function undo(){onPreview([]);onUndo();setResult('');setSubmitted('');setMessage('Changes undone.');onState('Reference Confirmed');}
+
  const verb=mode==='library'?'Apply':'Copy',updates=(n:number)=>`${n} ${n===1?'update':'updates'}`;
  const multipleTargets=new Set(chosen.map(c=>c.targetId)).size>1;
  // Colours read as swatches (hex in the tooltip); other values stay as text. Layer names drop the "(product)" suffix.
@@ -70,7 +90,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  const sourceName=mode==='library'?'Studio Blue':source?.label||'source';
  const waitingForSource=mode==='source'&&!sourceId;
  function setPreviewMode(on:boolean){if(on===preview)return;setPreview(on);onEvent?.('edit_preview_toggled');onState(on?'Previewing Changes':'Choosing Action');}
- function applyChosen(){if(!chosen.length){setNeedCategory(true);return;}if(proposal){setSubmitted('');commit(proposal);}}
+ function applyChosen(){if(!chosen.length){setNeedCategory(true);return;}if(proposal){try{commit(proposal);}catch(error){setMessage((error as Error).message);}}}
  const humanize=(value:string)=>value.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
  const targetType=selected[0]?humanize(selected[0].component||selected[0].type):'layer';
  const incompatible=/No compatible target/.test(issue);
@@ -103,8 +123,11 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    {(!!changes.length||!!issue)&&<div className="ai-flow-footer">{!!changes.length&&<button type="button" className="ai-flow-primary" disabled={!!issue} onClick={applyChosen}>{verb} styles</button>}<button type="button" className="ai-flow-ghost" onClick={dismiss}>Dismiss</button></div>}
    {needCategory&&<p className="ai-flow-hint" role="status">Turn on at least one category</p>}
   </div>}
-  {submitted&&<p className="ai-flow-user">{submitted}</p>}
-  {(busy||result||message)&&<div className="ai-flow-suggestion" role="status"><p>{busy?'Making changes…':message||result}</p>{busy?<div className="ai-flow-footer"><button type="button" className="ai-flow-ghost" onClick={()=>{pending.current?.abort();setBusy(false);setMessage('Request cancelled.');}}>Cancel</button></div>:result&&<div className="ai-flow-footer"><button type="button" className="ai-flow-secondary" disabled={!canUndo} onClick={undo}>Undo</button><button type="button" className="ai-flow-ghost" onClick={()=>{setResult('');setSubmitted('');}}>Dismiss</button></div>}</div>}
-  <form className="ai-command" onSubmit={ask}><AIIcon/><input aria-label="Ask AI to change selection" maxLength={500} placeholder="Ask AI to change…" disabled={!editable||busy} value={instruction} onChange={e=>setInstruction(e.target.value)}/><button type="submit" aria-label="Submit change" disabled={!editable||busy||!instruction.trim()}><ArrowUp size={16} aria-hidden="true"/></button></form>
+  {message&&<p className="ai-flow-hint" role="status">{message}</p>}
+  {(chat.length>0||busy)&&<div ref={chatLog} className="ai-edit-chat" role="log" aria-label="AI editing conversation" aria-live="polite" aria-relevant="additions text">
+   {chat.map((entry,index)=><div key={index} className={`ai-edit-message is-${entry.role}`}><span className="sr-only">{entry.role==='user'?'You':'AI'}: </span>{entry.text}</div>)}
+   {busy&&<div className="interpretation-loading ai-edit-thinking" role="status"><span aria-hidden="true"/>Thinking…</div>}
+  </div>}
+  <form className="ai-command" onSubmit={ask}><AIIcon/><input aria-label="Ask AI to change selection" maxLength={500} placeholder={chat.length?'Ask for another change…':'Ask AI to change…'} disabled={!editable} value={instruction} onChange={e=>setInstruction(e.target.value)}/>{busy?<button type="button" className="ai-edit-stop" aria-label="Stop generating" title="Stop generating" onClick={stopResponse}><Square size={13} fill="currentColor" aria-hidden="true"/></button>:<button type="submit" aria-label="Submit change" disabled={!editable||!instruction.trim()}><ArrowUp size={16} aria-hidden="true"/></button>}</form>
  </AIActionsPanel>;
 }

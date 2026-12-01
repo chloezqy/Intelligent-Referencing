@@ -2151,3 +2151,12 @@ button.primary-action,
 .presence-stack {display:flex;align-items:center;}
 .presence-avatar {position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--participant-color);color:#fff;font-size:11px;font-weight:600;box-shadow:0 0 0 2px #fff;}
 .presence-avatar+.presence-avatar {margin-left:-6px;}
+
+/* Editing conversation: quiet assistant replies and compact user bubbles. */
+.design-ai-actions .ai-edit-chat {display:flex;flex-direction:column;gap:14px;max-height:280px;overflow-y:auto;overscroll-behavior:contain;min-width:0;padding:2px 1px;scrollbar-width:thin;}
+.design-ai-actions .ai-edit-message {font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;flex-shrink:0;}
+.design-ai-actions .ai-edit-message.is-user {align-self:flex-end;max-width:90%;padding:7px 10px;border-radius:12px 12px 3px 12px;background:#e8eff6;color:#293e50;}
+.design-ai-actions .ai-edit-message.is-assistant {align-self:flex-start;max-width:94%;padding:9px 11px;border:1px solid #dfe8f0;border-radius:3px 12px 12px 12px;background:#fff;color:#425563;}
+.design-ai-actions .ai-edit-thinking {padding:3px 2px;color:#637889;font-size:12px;min-height:24px;}
+.design-ai-actions .ai-command .ai-edit-stop {background:#e8edf2;color:#475969;border:1px solid #dce3ea;}
+.design-ai-actions .ai-command .ai-edit-stop:hover {background:#dce5ec;transform:none;}
