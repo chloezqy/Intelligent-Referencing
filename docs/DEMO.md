@@ -6,13 +6,13 @@ Run `npm run dev` with Node 24. Configure the server-only AI settings from the r
 
 Use References → Reset demo before rehearsing. It restores the latest authored dataset and fresh A/B demo state. Keep a clean baseline for each take; old local patches can hide the visual refresh.
 
-The six screens use a warm commerce style with furniture illustrations. Studio Blue, below the screens, uses blue actions, Inter typography, cooler surfaces, 16px insets, and shadows. The contrast is intentional. Product names, artwork, screen layouts, and IDs should survive edits.
+The six screens use grayscale commerce styling with local product photography. Studio Blue, below the screens, uses blue actions, Inter typography, cooler surfaces, 16px insets, and shadows. The contrast is intentional. Product names, artwork, screen layouts, and IDs should survive edits.
 
 ## 1. Select by meaning
 
 Choose Smart Gesture (G) and draw through two Home product examples. In Adjust interpretation, switch Find matches in to This screen or All screens, inspect the candidate highlights, and confirm the intended group. A useful example is selecting primary shopping actions without including favorites or color swatches.
 
-AI candidates depend on the live model. Inspect the actual result rather than promising a specific group. If AI is unavailable, choose Keep my drawn selection or use normal selection; explain which method is being shown.
+Local candidates use authored roles and hierarchy. Type and send a clarification for optional model interpretations; inspect actual results rather than promising a specific AI group. Local candidates and Keep my drawn selection remain available on failure.
 
 ## 2. Make a visible library transformation
 
@@ -20,8 +20,8 @@ Select `hc1`, `hc2`, `hc3`, and `hc4` through Layers or a confirmed gesture.
 
 1. In AI Actions, choose Match library.
 2. Select Colors, Text, Corners, Shadow, and Spacing when offered.
-3. Expand Review before & after. Toggle the eye to compare on the canvas.
-4. Apply. Brown actions become blue; serif titles use library typography; card surfaces, borders, corner shapes, shadows, and insets change together.
+3. Expand See all updates and toggle Preview on canvas to compare.
+4. Apply. Charcoal actions become blue; titles use library typography; card surfaces, borders, corner shapes, shadows, and insets change together.
 5. Undo and redo to demonstrate control.
 
 The matching step is deterministic and reads the actual library nodes. AI helps interpret intent and natural-language commands; do not call deterministic token copying a model-generated design.
@@ -30,11 +30,11 @@ The matching step is deterministic and reads the actual library nodes. AI helps 
 
 After restoring the baseline, select a Home card, choose Pick source, and pick a Search card. Choose Corners only, then Copy. Explain that a grid card and a list card can share a style property without becoming the same layout or copying product content.
 
-Alternatively compare `hc1` and `sc1`, resolve only Corner radius in the intended direction, preview, and apply. Home starts at 16px and Search at 14px; Studio Blue cards use 20px.
+Alternatively compare `hc1` and `sc1`, resolve only Corner radius in the intended direction, preview, and apply. Commerce cards start at 0px; Studio Blue cards use 20px. To create a meaningful canvas-source difference, edit or library-style the source first.
 
 ## 4. Ask AI to act
 
-Select a card and submit “Make the buttons pill-shaped.” The command is interpreted relative to the selected card and its descendants. Inspect the result and Undo. Selection/document changes cancel obsolete requests.
+Select a card and submit “Make the buttons pill-shaped.” The command is interpreted relative to the selected card and its descendants. Review the unapplied plan, choose mappings, preview, then Apply reviewed changes or Discard plan. Undo restores applied changes. Selection/document changes invalidate obsolete requests and plans.
 
 For a whole-file example, first confirm the intended primary-CTA selection, then ask for a color change. Keep favorites, secondary controls, and library samples out of the target set.
 

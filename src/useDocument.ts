@@ -1,4 +1,5 @@
 import {useState,useRef,useEffect,useCallback} from 'react';
+import {verifyEdit} from './editReview';
 import {MOCK_NODES} from './data';
 import type {UIElement} from './types';
 import {applyPatches,validatePatches,changedPatches,Patch} from './editing';
@@ -10,7 +11,7 @@ export function useDocument(){
  const history=useRef<{past:UIElement[][];future:UIElement[][]}>({past:[],future:[]});
  const dragStart=useRef<UIElement[]|null>(null);
  const saveHistory=(before:UIElement[])=>{history.current.past.push(before);if(history.current.past.length>100)history.current.past.shift();history.current.future=[];setRevision(v=>v+1);};
- const commit=useCallback((patches:Patch[],targets:string[])=>{validatePatches(current.current,targets,patches);const changed=changedPatches(current.current,patches);setPreview([]);if(!changed.length)return false;saveHistory(current.current);const next=applyPatches(current.current,patches);current.current=next;setNodes(next);return true;},[]);
+ const commit=useCallback((patches:Patch[],targets:string[])=>{validatePatches(current.current,targets,patches);const changed=changedPatches(current.current,patches);setPreview([]);if(!changed.length)return false;const next=applyPatches(current.current,patches);verifyEdit(current.current,next,patches);saveHistory(current.current);current.current=next;setNodes(next);return true;},[]);
  const move=useCallback((positions:Record<string,{x:number;y:number}>)=>{if(!dragStart.current)dragStart.current=current.current;const patches=Object.entries(positions).map(([id,changes])=>({id,changes}));const next=applyPatches(current.current,patches.filter(p=>!current.current.find(n=>n.id===p.id)?.library));current.current=next;setNodes(next);setPreview([]);},[]);
  const finishMove=useCallback(()=>{if(dragStart.current){if(JSON.stringify(dragStart.current)!==JSON.stringify(current.current))saveHistory(dragStart.current);dragStart.current=null;}},[]);
  const undo=useCallback(()=>{setPreview([]);const previous=history.current.past.pop();if(previous){history.current.future.push(current.current);current.current=previous;setNodes(previous);setRevision(v=>v+1);}},[]);

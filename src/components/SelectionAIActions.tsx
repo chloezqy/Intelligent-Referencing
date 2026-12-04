@@ -1,8 +1,10 @@
+import EditPlanReview from './EditPlanReview';
+import {createEditReview,reviewedPatches,type EditReview} from '../editReview';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUp,Check,ChevronDown,CircleAlert,MousePointer2,Square} from 'lucide-react';
 import type {UIElement} from '../types';
 import {ACTION_CATEGORIES,categoryProposal,selectionStyleChanges,type ActionCategory} from '../selectionAIActions';
-import {canvasSourceCandidates,suggestedLayerId} from '../layerStyleReference';
+import {canvasSourceCandidates} from '../layerStyleReference';
 import {changedPatches,proposalPatches,roots,type EditProposal,type Patch} from '../editing';
 import {compileActionPlan,validateActionPlan} from '../actionIntent';
 import {requestAI} from '../aiClient';
@@ -10,7 +12,7 @@ import AIActionsPanel,{AIIcon} from './AIActionsPanel';
 interface Props {key?:string;ids:string[];nodes:UIElement[];sourceId:string|null;onSource:(id:string|null)=>void;picking:boolean;onPicking:(v:boolean)=>void;onPreview:(patches:Patch[])=>void;onApply:(proposal:EditProposal,patches:Patch[])=>void;onUndo:()=>void;canUndo:boolean;onState:(state:string)=>void;onEvent?:(type:string,details?:{patches:Patch[];ids:string[]})=>void;onLocateLibrary?:()=>void;onHoverSource?:(id:string|null)=>void}
 const fieldLabels:Record<string,string>={bg:'Fill',color:'Text color',border:'Stroke',fontFamily:'Font',fontSize:'Size',fontWeight:'Weight',lineHeight:'Line height',letterSpacing:'Letter spacing',radius:'Radius',shadow:'Shadow',spacing:'Spacing',x:'X',y:'Y',w:'Width',h:'Height'};
 const display=(v:unknown)=>v===undefined?'Default':String(v);
-/** The AI-suggested source while picking; "Use" makes it the source. */
+/** The locally ranked source while picking; "Use" makes it the source. */
 export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:string;onUse:(id:string)=>void}){
  return <div className="ai-flow-source-row is-suggested"><i style={{background:node.bg||node.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={node.label}>{node.label}</strong><small>{node.library?"Library":node.screen} · {reason}</small></div><button type="button" className="ai-flow-primary" onClick={()=>onUse(node.id)}>Use source</button></div>;
 }
@@ -21,6 +23,7 @@ export function StylesMatched({onChooseSource}:{onChooseSource:()=>void}){
 export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,onPicking,onPreview,onApply,onUndo,canUndo,onState,onEvent,onLocateLibrary,onHoverSource}:Props){
  const [mode,setMode]=useState<'library'|'source'|null>(null),[categories,setCategories]=useState<ActionCategory[]>([]),[preview,setPreview]=useState(false),[needCategory,setNeedCategory]=useState(false);
  const [suggestion,setSuggestion]=useState<string|null>(null),[suggesting,setSuggesting]=useState(false);
+ const [review,setReview]=useState<EditReview|null>(null),[enabledSteps,setEnabledSteps]=useState<string[]>([]),[planPreview,setPlanPreview]=useState(false);
  const suggestionFor=useRef<string|null>(null);
  const [instruction,setInstruction]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [chat,setChat]=useState<{role:'user'|'assistant';text:string}[]>([]);
@@ -39,24 +42,22 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  try{if(chosen.length)proposal=categoryProposal(targetIds,nodes,changes,categories,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const patches=proposal?proposalPatches(proposal,proposal.mappings.map(m=>m.id),nodes):[];
  const patchKey=JSON.stringify(patches);
- useEffect(()=>{pending.current?.abort();setMode(null);setCategories([]);setPreview(false);setReviewOpen(false);setInstruction('');setChat([]);setBusy(false);setMessage('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
+ useEffect(()=>{pending.current?.abort();setReview(null);setEnabledSteps([]);setPlanPreview(false);setMode(null);setCategories([]);setPreview(false);setReviewOpen(false);setInstruction('');setChat([]);setBusy(false);setMessage('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
  useEffect(()=>{
   if(pending.current){pending.current.abort();pending.current=null;setChat(previous=>[...previous,{role:'assistant',text:'The design changed while I was working. Send your request again.'}]);}
-  setBusy(false);setPreview(mode==='library');setCategories(mode==='library'?[...ACTION_CATEGORIES]:[]);onPreview([]);
+  setPlanPreview(false);setBusy(false);setPreview(mode==='library');setCategories(mode==='library'?[...ACTION_CATEGORIES]:[]);onPreview([]);
  },[nodes]);
  useEffect(()=>{const picked=mode==='library'||mode==='source'&&!!sourceId;setCategories(picked?[...ACTION_CATEGORIES]:[]);setPreview(picked);onPreview([]);},[sourceId]);
  useEffect(()=>{
   if(mode!=='source'||sourceId||!editable||suggestionFor.current===identity)return;
   const candidates=canvasSourceCandidates(ids,nodes);
   if(!candidates.length)return;
-  suggestionFor.current=identity;let done=false;const abort=new AbortController();setSuggestion(candidates[0].id);setSuggesting(true);
-  void(async()=>{try{const contextId=crypto.randomUUID(),result=await requestAI({task:'editing',contextId,targetIds:[...ids],document:nodes,instruction:`Suggest exactly one matchStyles reference card for these targets. Choose ONLY from these canvas card IDs: ${candidates.map(n=>n.id).join(', ')}. Exclude library and design system layers. Prefer the same component and role. Preserve content; use role all. Do not suggest other operations or invent IDs.`},{signal:abort.signal});const id=suggestedLayerId(result.plan,ids,nodes);if(!candidates.some(n=>n.id===id))throw Error('Suggested source must be a canvas card.');if(!abort.signal.aborted)setSuggestion(id);}catch{/* Keep the validated canvas suggestion when AI is unavailable or invalid. */}finally{done=true;if(!abort.signal.aborted)setSuggesting(false);}})();
-  return()=>{abort.abort();if(!done){suggestionFor.current=null;setSuggesting(false);}};
+  suggestionFor.current=identity;setSuggestion(candidates[0].id);setSuggesting(false);
  },[mode,sourceId,identity]);
  useEffect(()=>{setNeedCategory(false);},[categories.join('|'),mode]);
- useEffect(()=>{onPreview(preview?patches:[]);},[preview,patchKey]);
+ useEffect(()=>{if(review){try{onPreview(planPreview?reviewedPatches(review,enabledSteps,nodes):[]);}catch{onPreview([]);}}else onPreview(preview?patches:[]);},[preview,patchKey,review,enabledSteps.join('|'),planPreview,nodes]);
 
- function reset(){pending.current?.abort();pending.current=null;setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');onPicking(false);}
+ function reset(){setReview(null);setEnabledSteps([]);setPlanPreview(false);pending.current?.abort();pending.current=null;setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');onPicking(false);}
  function start(next:'library'|'source'){suggestionFor.current=null;reset();setMode(next);onEvent?.('action_menu_opened');if(next==='library'){setCategories([...ACTION_CATEGORIES]);setPreview(true);}else{onSource(null);onPicking(true);}onState(next==='library'?'Previewing Changes':'Choosing Action');}
  function commit(p:EditProposal){
    const edits=changedPatches(nodes,proposalPatches(p,p.mappings.map(m=>m.id),nodes));
@@ -78,7 +79,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    if(response.contextId!==contextId)throw Error('The selection changed. Try again.');
    const plan=validateActionPlan(response.plan,nodes),p=compileActionPlan(plan,ids,nodes);
    pending.current=null;setBusy(false);
-   const reply=commit(p);setChat(previous=>[...previous,{role:'assistant',text:reply}]);
+   setReview(createEditReview(p,nodes));setEnabledSteps(p.mappings.map(m=>m.id));setPlanPreview(false);setChat(previous=>[...previous,{role:'assistant',text:'Plan ready. Review the steps and preview before applying.'}]);onState('Reviewing Plan');
   }catch(error){if(!controller.signal.aborted&&currentIdentity.current===snapshot)setChat(previous=>[...previous,{role:'assistant',text:(error as Error).message}]);}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
@@ -144,6 +145,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    {chat.map((entry,index)=><div key={index} className={`ai-edit-message is-${entry.role}`}><span className="sr-only">{entry.role==='user'?'You':'AI'}: </span>{entry.text}</div>)}
    {busy&&<div className="interpretation-loading ai-edit-thinking" role="status"><span aria-hidden="true"/>Thinking…</div>}
   </div>}
+  {review&&<EditPlanReview review={review} nodes={nodes} enabled={enabledSteps} onToggle={id=>setEnabledSteps(previous=>previous.includes(id)?previous.filter(step=>step!==id):[...previous,id])} preview={planPreview} onPreview={setPlanPreview} onCancel={()=>{reset();setChat(previous=>[...previous,{role:'assistant',text:'Plan discarded. No changes applied.'}]);}} onApply={()=>{try{const edits=reviewedPatches(review,enabledSteps,nodes);if(!edits.length)return;const selectedProposal={...review.proposal,mappings:[{id:'reviewed',label:'Reviewed changes',patches:edits}]};const reply=commit(selectedProposal);setReview(null);setPlanPreview(false);setChat(previous=>[...previous,{role:'assistant',text:reply}]);}catch(error){setMessage((error as Error).message);}}}/>}
   <form className="ai-command" onSubmit={ask}><AIIcon/><input aria-label="Ask AI to change selection" maxLength={500} placeholder={chat.length?'Ask for another change…':'Ask AI to change…'} disabled={!editable} value={instruction} onChange={e=>setInstruction(e.target.value)}/>{busy?<button type="button" className="ai-edit-stop" aria-label="Stop generating" title="Stop generating" onClick={stopResponse}><Square size={13} fill="currentColor" aria-hidden="true"/></button>:<button type="submit" aria-label="Submit change" disabled={!editable||!instruction.trim()}><ArrowUp size={16} aria-hidden="true"/></button>}</form>
  </AIActionsPanel>;
 }

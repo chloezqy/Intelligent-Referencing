@@ -1,14 +1,12 @@
 # Technical guide
 
-Current implementation: November 24, 2026. Start with the [README](../README.md) for setup and the [demo guide](DEMO.md) for a walkthrough.
+Current implementation: December 3, 2026. Start with the [README](../README.md) for setup and the [demo guide](DEMO.md) for a walkthrough.
 
 ## Document and rendering
 
 `src/data.ts` builds six commerce screens with stable IDs, semantic roles, components, parent relationships, and world-coordinate bounds. `src/designSystem.ts` builds the separate Studio Blue library, including the actual source styles consumed by matching. Library samples are read-only.
 
-The commerce baseline uses warm surfaces, brown actions, serif product titles, and compact spacing. The library uses cobalt pill actions, Inter typography, 20px card corners, 16px card insets, and a different surface/radius/shadow system. These are intentional matching opportunities. Grid/list layouts and product content remain different after matching.
-
-`ProductIllustration.tsx` renders simple scalable furniture artwork inside existing product-image layers. The same artwork is used by the canvas and SVG review previews. Illustrations add no selectable layers or external image requests. `mockPresentation.ts` handles multiline text in authored text blocks.
+The commerce baseline uses grayscale surfaces, Arial typography and rectangular components; Studio Blue supplies cobalt colors, Inter type and rounded components. `ProductIllustration.tsx` renders local product photography as SVG image elements in canvas and review previews. Grid/list geometry and product content remain different after matching.
 
 `Canvas.tsx` renders the document and selection overlays; `workspace.ts` handles camera transforms. Fit shows the commerce screens, with the library below them. CanvasFrameLabels renders fixed-size editor labels for all frames, independent of artwork zoom. Clicking a label or empty frame background selects the frame and shows bounds/fill/contents in FrameInspector; Enter enters its child layers. Frame inspection remains local, with frame IDs excluded from the collaboration presence contract. Frames keep their authored bounds rather than offering unsupported resize handles. Nested selection uses hierarchy-aware click, deep-select, box, and keyboard operations in `selectionInteraction.ts` and `toolInteraction.ts`.
 
@@ -21,7 +19,7 @@ The right sidebar is persistent and initially 320px wide. Its order is selection
 - **Match library:** deterministically derives recorded style differences from the in-file library. Colors, Text, Corners, Shadow, and Spacing chips select what to apply. Counts represent changed properties. Review values and optionally preview before Apply.
 - **Pick source:** keeps target IDs fixed while choosing a compatible source on the canvas, in Layers, or from the dropdown. Copy changes only selected categories.
 - **Layout:** sibling-root alignment and distribution apply directly. Uneven collinear gaps can produce an inline measured-spacing suggestion. Parent overflow checks and descendant movement are handled by the editing engine.
-- **Ask AI:** submits an explicit instruction, compiles the validated result, applies the changes, and exposes Undo. Corner-radius commands include pill-shaped buttons.
+- **Ask AI:** submits an explicit instruction and compiles the validated result into an unapplied `EditPlanReview`. Users enable mappings, inspect exact differences, preview, then explicitly apply or discard. `editReview.ts` rejects stale snapshots and conflicting enabled mappings; commit retains one-batch Undo and checks the expected patch result. This verifies object-state consistency, not rendered appearance or design quality. Corner-radius commands include pill-shaped buttons.
 
 `selectionAIActions.ts` computes category-scoped changes, checks stale before-values, and measures uneven gaps. Matching copies values; it does not bind instances to a live library. Single-selection layout buttons are omitted. Detailed change lists expand on demand.
 
@@ -35,13 +33,13 @@ The model's allowlisted plans in `actionIntent.ts` support layout, library, sour
 
 ## AI endpoint and triggers
 
-All tasks use same-origin `POST /api/semantic/interpret`. `server/semantic.ts` dispatches interpretation, editing, design-system relevance, comparison analysis, design-change suggestions, and review-focus tasks. `server/documentContext.ts` reconstructs current editable properties while retaining authoritative IDs, content, and hierarchy.
+The selection panel uses `localReference.ts` for immediate deterministic alternatives and existing selection outlines for candidate previews. Source candidates are ranked locally. All model tasks use same-origin `POST /api/semantic/interpret`. `server/semantic.ts` dispatches interpretation, editing, design-system relevance, comparison analysis, design-change suggestions, and review-focus tasks. `server/documentContext.ts` reconstructs current editable properties while retaining authoritative IDs, content, and hierarchy.
 
 | Surface | Request behavior |
 | --- | --- |
-| Smart Gesture / Adjust interpretation | Completing a gesture, explicitly opening interpretation, or changing interpretation scope requests candidates; confirmation applies the selection |
+| Smart Gesture / Adjust interpretation | Gesture completion and initial scope changes use local candidates. Unsent text is preserved. Sending requests AI; later scope changes rerun that submitted instruction within the new scope. Confirmation applies the selection |
 | Selection Match library / Pick source | Deterministic; no model request |
-| Selection Ask AI | Explicit command submission; validated edits apply with Undo |
+| Selection Ask AI | Explicit command submission; review/select compiled mappings, preview, then apply with Undo |
 | Comparison recommendations | Analysis requests when comparison context is opened; labeled rule-based fallback on failure |
 | Comparison library/design-change assistance | Explicitly opened/requested assistance can initiate a model request; property decisions remain explicit |
 | Recipient review focus | Explicit request to interpret the reference note |

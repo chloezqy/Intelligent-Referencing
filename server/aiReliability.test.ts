@@ -13,7 +13,10 @@ async function run(options:SemanticOptions,task:(post:(session:string,intent:str
 }
 test('multiple sessions queue simultaneous distinct requests and identical requests coalesce',async()=>{
  let calls=0,active=0,max=0;
- await run({fetcher:async()=>{calls++;active++;max=Math.max(max,active);await new Promise(r=>setTimeout(r,15));active--;return Response.json(output);}},async post=>{
+ // Hold the initial batch until all four slots fill; wall-clock arrival within 15ms is not guaranteed.
+ let releaseInitial=()=>{};const initialBatch=new Promise<void>(resolve=>{releaseInitial=resolve;});
+ const gateTimeout=setTimeout(releaseInitial,2000);
+ await run({fetcher:async()=>{const call=++calls;active++;max=Math.max(max,active);if(call===4){clearTimeout(gateTimeout);releaseInitial();}if(call<=4)await initialBatch;await new Promise(r=>setTimeout(r,15));active--;return Response.json(output);}},async post=>{
  const responses=await Promise.all(Array.from({length:10},(_,i)=>post(randomUUID(),'context-'+i)));
  assert.ok(responses.every(r=>r.status===200));assert.equal(calls,10);assert.equal(max,4);
  const same=await Promise.all(Array.from({length:8},()=>post(randomUUID(),'shared-context')));assert.ok(same.every(r=>r.status===200));assert.equal(calls,11);

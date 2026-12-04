@@ -10,9 +10,9 @@ Smart Reference explores how designers can point to objects, clarify what they m
 
 The canvas contains six editable mobile shopping mockups and a separate **Studio Blue** design-system board. The screens use a minimal grayscale style with rectangular components and local product photography. Studio Blue uses a coordinated blue palette, Inter typography, rounded components, and more generous spacing. This makes style changes easy to inspect during a demo.
 
-- **Select or gesture:** click layers, select groups, or draw with Smart Gesture. Drawing automatically requests AI interpretations in Drawn area. Switching to This screen or All screens refreshes suggestions while the panel stays open. Review a suggestion before confirming.
+- **Select or gesture:** click layers, select groups, or draw with Smart Gesture. Drawing shows local interpretations immediately in Drawn area. Scope changes preserve unsent text. Before sending, options stay local; after sending, the same AI instruction is reinterpreted in the new scope. Hover a candidate to preview its selection; type a clarification and send it for AI interpretation. Local options remain available while AI runs or fails. Review a suggestion before confirming.
 - **Take action:** the right sidebar puts AI Actions below the selection preview. Selecting an object leaves both action modes unselected. Choose Match library to enable all categories and the canvas preview. Review updates, choose categories, and apply. Pick source offers a compatible screen card or lets you choose one on the canvas; hover a suggestion to locate it.
-- **Ask for a change:** submit a command such as “Make the buttons pill-shaped.” Validated edits apply to the selected targets and support Undo.
+- **Ask for a change:** submit a command such as “Make the buttons pill-shaped.” Validated edits become an unapplied plan. Keep the mappings you want, inspect exact changes, preview on the canvas, then Apply reviewed changes. Discard leaves the document unchanged; applied edits support Undo.
 - **Compare:** select two layers, compare recorded properties, and resolve specific differences while keeping intentional layout differences.
 - **Reference and discuss:** References → Active includes the current selection and saved open requests. Share through the canvas context menu, switch A/B perspectives, reply, or mark a request reviewed.
 
@@ -44,10 +44,10 @@ Use `npm run dev` for the complete app. `npm run dev:standalone` runs only the f
 
 ## A short demo
 
-1. Use **Smart Gesture (G)** across two Home examples. Change scope, inspect the proposed groups, and confirm the intended selection.
+1. Use **Smart Gesture (G)** across two Home examples. Change scope, hover local interpretations to preview their targets, and confirm the intended selection. Typing and sending a clarification requests AI interpretation.
 2. Select the four Home card roots. Choose **Match library**, select the categories, review before/after values, toggle Preview changes, and Apply. Undo to show the original rectangular, grayscale styling. Hover Studio Blue to visit the library temporarily.
 3. Choose **Pick source** and a compatible card from Search. Review its styles using the same categories, preview, and change list, then copy the properties you want.
-4. Select a card and ask **“Make the buttons pill-shaped.”** Inspect the result and Undo.
+4. Select a card and ask **“Make the buttons pill-shaped.”** Inspect the proposed plan, toggle Preview on canvas, and Apply reviewed changes. Undo restores the original in one batch.
 5. Share a reference from the canvas menu. Switch to User B using the right-sidebar profile control, open the saved request in References, and reply or mark it reviewed.
 
 Use **References → Reset demo** to restore the authored screens and clear local demo references and edits. Research records are retained.
@@ -85,6 +85,14 @@ npm run verify:production    # Full Node deployment smoke test
 ```
 
 The app uses React, TypeScript, Vite, Tailwind/CSS, Lucide icons, Express, and server-side OpenAI Responses. The mock document lives in `src/data.ts`; authoritative style sources live in `src/designSystem.ts`.
+
+## Reference and AI architecture
+
+Gesture geometry and authored role/component metadata produce immediate local candidates (`localReference.ts`). Candidate hover/focus previews targets using the existing selection outlines. Local alternatives and deterministic source ranking require no model call.
+
+Explicit interpretation and editing requests use the existing server-side Responses endpoint, validation, caching and coalescing. AI command plans are frozen against a document snapshot (`editReview.ts`); stale plans and conflicting enabled mappings are rejected. Users can accept individual compiled mappings and inspect exact original/proposed values. Applying uses the existing validated batch commit and one-step history; an internal postcondition check compares the resulting object state with the expected patch result.
+
+The model still receives authored metadata, with full document context for editing. This is bounded planning, not an autonomous observe/replan agent or visual verification. Roles are authored, and only the supplied commerce document is supported. Undo history is session-local. Browser visual verification and fresh live-model quality evaluation remain necessary before exhibition.
 
 ## Documentation
 

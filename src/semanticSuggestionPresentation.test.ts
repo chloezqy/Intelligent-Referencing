@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {semanticSuggestionPresentation} from './semanticSuggestionPresentation';
+import {semanticSuggestionPresentation,selectionOptionLabel} from './semanticSuggestionPresentation';
 import {SemanticCandidate} from './semanticInterpretation';
 import {UIElement} from './types';
 const candidate:SemanticCandidate={id:'mock',label:'Poor design consistency',reason:'A long model explanation with technical IDs fav1 and fav2.',elementIds:['fav1','fav2'],evidenceIds:['fav1'],source:'model',level:'semantic'};
@@ -21,4 +21,18 @@ test('mixed roles describe the proposed selection, with unique screens and exact
 test('unavailable objects never expose model explanations or technical IDs',()=>{
  const summary=semanticSuggestionPresentation(candidate,[]);
  assert.deepEqual(summary,{title:'Related design layers',context:'Selected design layers',count:2});
+});
+test('compact selection options distinguish whole cards from specific contents',()=>{
+ const kinds:[Partial<UIElement>,string][]=[
+  [{type:'card',role:'card',component:'ProductCard'},'Whole product cards'],
+  [{type:'text',role:'productTitle'},'Product titles only'],
+  [{type:'button',role:'primaryCTA'},'Primary buttons only'],
+  [{type:'image',role:'productImage'},'Product images only'],
+  [{type:'button',role:'favorite'},'Favorite buttons only']
+ ];
+ for(const [properties,label] of kinds){
+  const objects=nodes.map(n=>({...n,...properties}));
+  assert.equal(selectionOptionLabel(candidate,objects),label);
+ }
+ assert.equal(selectionOptionLabel(candidate,[]),'Related layers');
 });

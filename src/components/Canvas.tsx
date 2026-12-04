@@ -11,7 +11,7 @@ import {toolDragIntent,moveTargets,movePositions,Positions} from '../toolInterac
 import {useSemanticSuggestions} from '../useSemanticSuggestions';
 import {PANEL_SCOPES,scopeScreens,gestureTouched} from '../gestureContext';
 import {closeSmartGesture,smartGestureEvidence} from '../smartGesture';
-import {semanticSuggestionPresentation} from '../semanticSuggestionPresentation';
+import {selectionOptionLabel} from '../semanticSuggestionPresentation';
 import { selectionActionLayout, INTERPRETATION_PANEL_WIDTH } from '../selectionActionLayout';
 import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -94,12 +94,13 @@ export default function Canvas({
   const [gestureNotice,setGestureNotice]=useState('');
   const [interpretationEngaged,setInterpretationEngaged]=useState(false);
   const [chatMessage,setChatMessage]=useState('');
+  const pendingScopeRequest=useRef<{scope:ScopeLevel;intent:string}|null>(null);
   const ai=useSemanticSuggestions(draftRef?{...draftRef,selectedIds:draftRef.exemplarIds}:inferredRef,nodes);
   const reducedMotion=!!useReducedMotion();
   // Beat 2: the status steps from counting layers to looking for similar ones.
   const [readingStep,setReadingStep]=useState(0);
   useEffect(()=>{setReadingStep(0);if(!ai.loading)return;const timer=window.setTimeout(()=>setReadingStep(1),900);return()=>window.clearTimeout(timer);},[ai.loading]);
-  // Gesture completion and scope changes request suggestions after the draft updates.
+  // Gesture completion and scope changes expose local interpretations.
   useEffect(()=>{if(selectionState==='idle'){additiveBase.current=[];setHoveredInterpretation(null);setDraftRef(null);setActiveInterpretation(null);setAdjustOpen(false);setCurrentPath([]);setGesturePaths([]);setChatMessage('');}},[selectionState]);
   useEffect(()=>{if(inferredRef){setHoveredInterpretation(null);}},[inferredRef]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -154,7 +155,6 @@ export default function Canvas({
   const [hoveredInterpretation, setHoveredInterpretation] = useState<Interpretation | null>(null);
   // Scope segment under the pointer; outlines that area on the canvas.
   const [hoveredScope,setHoveredScope]=useState<PanelScope|null>(null);
-  const scopeChangePending=useRef(false);
   const [clicksCounter, setClicksCounter] = useState(0);
 
   // Keyboard navigation & shortcuts (Figma standard)
@@ -381,7 +381,7 @@ export default function Canvas({
       setSelectionState(draftRef?'disambiguating':'preview');return;
     }
     additiveBase.current=[...base];
-    if(first.selectedIds.length){scopeChangePending.current=true;setChatMessage('');setChatInput('');const evidence=touched.length?touched:first.selectedIds;setDraftRef({selectedIds:mergeGestureIds(evidence),exemplarIds:evidence,label:'Gesture reference',scope:'exemplars',selectionMethod:'smart-ref'});setActiveInterpretation(null);setSelectionState('disambiguating');setAdjustOpen(true);onResearchEvent('gesture_interpreted');}else{setGestureNotice('No layers near this gesture. Try drawing a little closer.');setInferredRef(null);setSelectionState('idle');}
+    if(first.selectedIds.length){setChatMessage('');setChatInput('');const evidence=touched.length?touched:first.selectedIds;setDraftRef({selectedIds:mergeGestureIds(evidence),exemplarIds:evidence,label:'Gesture reference',scope:'exemplars',selectionMethod:'smart-ref'});setActiveInterpretation(null);setSelectionState('disambiguating');setAdjustOpen(true);onResearchEvent('gesture_interpreted');}else{setGestureNotice('No layers near this gesture. Try drawing a little closer.');setInferredRef(null);setSelectionState('idle');}
     setCurrentPath([]);
   };
 
@@ -390,10 +390,10 @@ export default function Canvas({
     additiveBase.current=[];setDraftRef(null);setActiveInterpretation(null);setInferredRef(selection);
     if(record){onResearchEvent('interpretation_choice',{ids:[...selection.selectedIds],method:selection.selectionMethod});setAdjustOpen(false);onInterpretationConfirmed();}setHoveredInterpretation(null);setSelectionState('preview');
   };
-  const handleScopeChange=(scope:ScopeLevel)=>{if(!inferredRef||inferredRef.scope===scope)return;scopeChangePending.current=true;const updated={...inferredRef,scope};setDraftRef(updated);setAdjustOpen(true);setSelectionState('disambiguating');setActiveInterpretation(null);setHoveredInterpretation(null);setInterpretationEngaged(true);onResearchEvent('scope_changed');};
+  const handleScopeChange=(scope:ScopeLevel)=>{if(!inferredRef||inferredRef.scope===scope)return;pendingScopeRequest.current=chatMessage?{scope,intent:chatMessage}:null;const updated={...inferredRef,scope};setDraftRef(updated);setAdjustOpen(true);setSelectionState('disambiguating');setActiveInterpretation(null);setHoveredInterpretation(null);setInterpretationEngaged(true);onResearchEvent('scope_changed');};
   const candidateInterpretation=(candidate:typeof ai.candidates[number]):Interpretation=>{
-    const summary=semanticSuggestionPresentation(candidate,nodes),exemplars=candidate.elementIds.filter(id=>inferredRef?.exemplarIds.includes(id));
-    return {id:candidate.id,label:`${summary.count} ${summary.title.replace(/^Matching /,'')}`,description:candidate.reason,reasoning:candidate.reason,selectedIds:mergeGestureIds(candidate.elementIds),exemplarIds:exemplars,inferredIds:candidate.elementIds.filter(id=>!exemplars.includes(id)),scope:inferredRef?.scope||'exemplars',confidence:'medium',source:'model',level:'semantic'};
+    const exemplars=candidate.elementIds.filter(id=>inferredRef?.exemplarIds.includes(id));
+    return {id:candidate.id,label:`${mergeGestureIds(candidate.elementIds).length} · ${selectionOptionLabel(candidate,nodes)}`,description:candidate.reason,reasoning:candidate.reason,selectedIds:mergeGestureIds(candidate.elementIds),exemplarIds:exemplars,inferredIds:candidate.elementIds.filter(id=>!exemplars.includes(id)),scope:inferredRef?.scope||'exemplars',confidence:'medium',source:candidate.source,level:candidate.level};
   };
 
   // Scope switcher: counts of similar layers per scope, and the area each scope covers.
@@ -443,18 +443,16 @@ export default function Canvas({
     return()=>cancelAnimationFrame(hoverAnimation.current);
   },[focusBoxKey,adjustOpen]);
   useEffect(()=>()=>cancelAnimationFrame(hoverAnimation.current),[]);
-  // Switching scope refreshes suggestions for the new area while the panel is open.
-  // Suggestions are keyed to the document, so a canvas change (e.g. a style preview clearing) resets them to empty;
-  // whenever the panel is open on a draft with nothing loading, listed or explained, ask again so it is never blank.
+  // Preserve draft text; a submitted instruction continues in the new scope.
+  // Run after the hook has switched context and cancelled the previous request.
   useEffect(()=>{
-    if(!adjustOpen||!draftRef)return;
-    const pending=scopeChangePending.current,idle=!ai.loading&&!ai.done&&!ai.candidates.length&&!ai.message;
-    if(!pending&&!idle)return;
-    scopeChangePending.current=false;
-    if(pending)onResearchEvent('ai_interpretation_requested'); // automatic retries are not participant actions
-    void ai.request(chatMessage,pending);
-  // ai.key: a reset can go from idle to idle (e.g. a style preview clears mid-request), which no other value here reveals.
-  },[draftRef,adjustOpen,ai.key,ai.loading,ai.done,ai.candidates.length,ai.message]);
+    const pending=pendingScopeRequest.current;
+    pendingScopeRequest.current=null;
+    if(pending&&pending.scope===inferredRef?.scope){
+      onResearchEvent('ai_interpretation_requested');
+      void ai.request(pending.intent);
+    }
+  },[ai.key]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
 
   // Generate SVG path for the ink trail
@@ -469,8 +467,8 @@ export default function Canvas({
   const showGestureAnimation = drawingStack || (!!draftRef && !interpretationEngaged && !activeCandidate);
   const previewing = !!activeCandidate && !drawingStack;
   const reading=!!draftRef&&(ai.loading||selectionState==='interpreting');
-  // An open draft with nothing listed or explained is about to (re)request, so show the reading state rather than a blank gap.
-  const interpreting=ai.loading||(!!draftRef&&adjustOpen&&!ai.done&&!ai.candidates.length&&!ai.message);
+  // Network status only appears for explicitly requested AI exploration.
+  const interpreting=ai.loading;
   // Beat 3: once suggestions arrive the ink settles into solid outlines on the touched layers.
   const settled=!!draftRef&&!ai.loading&&ai.candidates.length>0&&!drawingStack;
   const showInk=showGestureAnimation&&!settled&&gesturePaths.length>0;
@@ -596,7 +594,7 @@ export default function Canvas({
       {/* One AI review surface; editing is available only after reference confirmation. */}
       {/* The selection toolbar springs in with a small overshoot and pops out (scale up, then shrink). */}
       <AnimatePresence>{!shareMode&&!sharing&&!inspectorOpen&&inferredRef?.selectedIds.every(id=>nodes.find(node=>node.id===id)?.type!=='screen')&&(selectionState==='preview'||!!draftRef)&&inferredRef&&<motion.div key={toolbarKey} ref={surfaceRef(toolbarKey)} initial={reducedMotion?false:{opacity:0,scale:.86,y:6}} animate={{opacity:1,scale:1,y:0,transition:{type:'spring',stiffness:520,damping:17,mass:.8,opacity:{duration:.12,ease:'easeOut'}}}} exit={reducedMotion?{opacity:0,transition:{duration:0}}:{opacity:[1,1,0],scale:[1,1.05,.82],y:[0,-2,6],transition:{duration:.22,times:[0,.35,1],ease:'easeIn'}}} className={`selection-context action-context horizontal-reference-context absolute z-40 flex flex-col items-stretch pointer-events-none ${adjustOpen?'is-expanded':''} ${viewport.width<380?'is-compact':''} ${inferredRef.selectionMethod==='conventional'?'conventional':''}`} role="region" aria-label="Selection actions" onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} style={{left:actionPosition.left,top:actionPosition.top,width:adjustOpen?Math.min(INTERPRETATION_PANEL_WIDTH,viewport.width-16):'max-content',maxWidth:Math.max(0,viewport.width-16),maxHeight:Math.max(0,viewport.height-16),'--adjustment-space':`${Math.max(0,viewport.height-16-44)}px`} as React.CSSProperties}>
-        <ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={adjustOpen} onMore={()=>{const opening=!adjustOpen;refocusToggle.current=true;setAdjustOpen(opening);setHoveredInterpretation(null);if(opening&&!ai.done&&!ai.loading){onResearchEvent('ai_interpretation_requested');void ai.request();}}} interpretationContent={<div id="interpretation-adjustments" className="interpretation-adjustments">
+        <ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={adjustOpen} onMore={()=>{const opening=!adjustOpen;refocusToggle.current=true;setAdjustOpen(opening);setHoveredInterpretation(null);}} interpretationContent={<div id="interpretation-adjustments" className="interpretation-adjustments">
           <div className="scope-picker">
             <p className="scope-label" id="scope-picker-label">Find matches in</p>
             <div className="scope-switch" role="radiogroup" aria-labelledby="scope-picker-label" onMouseLeave={()=>setHoveredScope(null)}>
@@ -608,14 +606,14 @@ export default function Canvas({
             {(interpreting||ai.done||ai.candidates.length>0)&&<p className="scope-label">Suggestions {SCOPE_COPY[currentScope].place}</p>}
             {interpreting&&<div className="interpretation-loading" role="status"><span aria-hidden="true"/>{readingStatus(draftRef?touchedRoots.length:inferredRef?.selectedIds.length??0,readingStep)}</div>}
             {!ai.loading&&ai.done&&!ai.candidates.length?<p role="status" className="subtle scope-empty">Nothing else like this {SCOPE_COPY[currentScope].place.replace(/^in /,'in the ')}</p>:ai.message&&<p role="status" className="subtle">{ai.message}</p>}
-            {!ai.loading&&ai.candidates.length>0&&<><div className="selection-suggestion-list">{ai.candidates.map((candidate,index)=><motion.button type="button" key={candidate.id} initial={reducedMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:.18,delay:index*.04}} aria-pressed={activeInterpretation?.id===candidate.id} onMouseEnter={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onMouseLeave={()=>setHoveredInterpretation(null)} onFocus={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onBlur={()=>setHoveredInterpretation(null)} onClick={()=>{onResearchEvent('candidate_activated');setActiveInterpretation(candidateInterpretation(candidate));setHoveredInterpretation(null);}}><span>{candidate.label.replace(/^Matching /,'Select similar ')}</span><small>{mergeGestureIds(candidate.elementIds).length} {mergeGestureIds(candidate.elementIds).length===1?"layer":"layers"}</small></motion.button>)}</div></>}
+            {ai.candidates.length>0&&<><div className="selection-suggestion-list">{ai.candidates.map((candidate,index)=><motion.button type="button" key={candidate.id} initial={reducedMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:.18,delay:index*.04}} aria-pressed={activeInterpretation?.id===candidate.id} title={candidate.source==='model'?'AI interpretation':'Local interpretation'} onMouseEnter={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onMouseLeave={()=>setHoveredInterpretation(null)} onFocus={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onBlur={()=>setHoveredInterpretation(null)} onClick={()=>{onResearchEvent('candidate_activated');setActiveInterpretation(candidateInterpretation(candidate));setHoveredInterpretation(null);}}><span>{selectionOptionLabel(candidate,nodes)}</span><small>{mergeGestureIds(candidate.elementIds).length} {mergeGestureIds(candidate.elementIds).length===1?"layer":"layers"}</small></motion.button>)}</div></>}
           </div>
           <form className="interpretation-composer" onSubmit={submitMeaning}>
             <label className="sr-only" htmlFor="selection-meaning">Describe what you want to select</label>
-            <textarea id="selection-meaning" value={chatInput} maxLength={300} rows={1} placeholder="Describe what to select…" onChange={e=>{setChatInput(e.target.value);setInterpretationEngaged(true);setHoveredInterpretation(null);setActiveInterpretation(null);}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
-            <div><button type="submit" aria-label="Send" disabled={!chatInput.trim()||ai.loading}><ArrowUp size={16}/></button></div>
+            <textarea id="selection-meaning" value={chatInput} maxLength={300} rows={1} placeholder="Ask AI what to select…" onChange={e=>{setChatInput(e.target.value);setInterpretationEngaged(true);setHoveredInterpretation(null);setActiveInterpretation(null);}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
+            <div><button type="submit" aria-label="Send" title="Ask AI about this selection" disabled={!chatInput.trim()||ai.loading}><ArrowUp size={16}/></button></div>
           </form>
-          {activeInterpretation&&<button type="button" className="primary-action confirm-reference" onClick={()=>{onResearchEvent('ai_interpretation_chosen');commitInterpretation(activeInterpretation);}}><Check size={14}/>Select {activeInterpretation.selectedIds.length} layers</button>}
+          {activeInterpretation&&<button type="button" className="primary-action confirm-reference" onClick={()=>{onResearchEvent(activeInterpretation.source==='model'?'ai_interpretation_chosen':'local_interpretation_chosen');commitInterpretation(activeInterpretation);}}><Check size={14}/>Select {activeInterpretation.selectedIds.length} layers</button>}
           {!ai.loading&&!!draftRef&&<button type="button" className="keep-drawn-link" onClick={()=>commitInterpretation({id:'manual-touched',label:`${inferredRef.selectedIds.length} selected layers`,description:'Manual selection',reasoning:'Directly indicated layers',selectedIds:mergeGestureIds(inferredRef.exemplarIds),exemplarIds:inferredRef.exemplarIds,inferredIds:[],scope:'exemplars',confidence:'high'})}>Keep my drawn selection</button>}
 
         </div>}/>

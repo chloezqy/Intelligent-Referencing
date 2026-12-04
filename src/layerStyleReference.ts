@@ -12,7 +12,7 @@ export function suggestedLayerId(plan:unknown,ids:string[],nodes:UIElement[]){
  const id=valid.steps[0].sourceId;layerStyleProposal(ids,nodes,id);return id;
 }
 
-/** Rank valid canvas cards before asking AI, so suggestions survive provider failures. */
+/** Rank compatible canvas cards locally; source suggestions require no model request. */
 export function canvasSourceCandidates(ids:string[],nodes:UIElement[]):UIElement[]{
  const excluded=new Set(descendants(ids,nodes).map(n=>n.id));
  const targets=nodes.filter(n=>ids.includes(n.id));
