@@ -13,3 +13,16 @@ export function appendGestureSamples(target:GestureSamples,event:SampleEvent,toC
   target.screenPoints.push({x:point.clientX,y:point.clientY});target.path.push(toCanvas(point));target.lastSampleTime=point.timeStamp;
  }
 }
+
+/** Small rapid loops can travel a meaningful distance without a distant endpoint. */
+export function isSmartGestureStroke(points:Point[]):boolean{
+ if(points.length<2)return false;
+ const first=points[0];let travel=0;
+ for(let i=1;i<points.length;i++){
+  if(Math.hypot(points[i].x-first.x,points[i].y-first.y)>6)return true;
+  travel+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
+ }
+ let area=0;
+ for(let i=0;i<points.length;i++){const next=points[(i+1)%points.length];area+=points[i].x*next.y-next.x*points[i].y;}
+ return points.length>=3&&travel>=12&&Math.abs(area)/2>=4;
+}

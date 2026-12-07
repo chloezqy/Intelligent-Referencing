@@ -2,16 +2,16 @@ import {SemanticCandidate} from './semanticInterpretation';
 import {UIElement} from './types';
 
 const roleNames:Record<string,string>={favorite:'favorite buttons',primaryCTA:'primary actions',secondaryCTA:'secondary actions',productTitle:'product titles',productImage:'product images',price:'prices',rating:'ratings',filterChip:'filters',card:'product cards'};
-const selectionNames:Record<string,string>={favorite:'Favorite buttons only',primaryCTA:'Primary buttons only',secondaryCTA:'Secondary buttons only',productTitle:'Product titles only',productImage:'Product images only',price:'Prices only',originalPrice:'Original prices only',rating:'Ratings only',filterChip:'Filter chips only'};
+const selectionNames:Record<string,string>={favorite:'Favorite buttons',primaryCTA:'Primary buttons',secondaryCTA:'Secondary buttons',productTitle:'Product titles',productImage:'Product images',price:'Prices',originalPrice:'Original prices',rating:'Ratings',filterChip:'Filter chips'};
 /** Short options name the selected contents, rather than an unspecified similarity. */
 export function selectionOptionLabel(candidate:SemanticCandidate,nodes:UIElement[]){
  const targets=candidate.elementIds.flatMap(id=>{const node=nodes.find(n=>n.id===id);return node?[node]:[];});
  if(!targets.length)return 'Related layers';
  const first=targets[0];
- if(targets.every(n=>n.type==='card'))return targets.every(n=>n.component==='ProductCard')?'Whole product cards':'Whole cards';
+ if(targets.every(n=>n.type==='card'))return targets.every(n=>n.component==='ProductCard')?'Product cards':'Cards';
  if(first.role&&targets.every(n=>n.role===first.role)&&selectionNames[first.role])return selectionNames[first.role];
  if(targets.every(n=>n.type===first.type)){
-  const names:Partial<Record<UIElement['type'],string>>={text:'Text layers only',image:'Images only',button:'Buttons only',icon:'Icons only',group:'Whole groups',chip:'Chips only'};
+  const names:Partial<Record<UIElement['type'],string>>={text:'Text layers',image:'Images',button:'Buttons',icon:'Icons',group:'Whole groups',chip:'Chips'};
   if(names[first.type])return names[first.type]!;
  }
  const title=semanticSuggestionPresentation(candidate,nodes).title.replace(/^Matching /,'');

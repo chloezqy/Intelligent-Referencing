@@ -28,7 +28,7 @@ test('application keeps shell independent from sharing, Apply, selection and con
  const app=readFileSync(new URL('./App.tsx',import.meta.url),'utf8');
  assert.doesNotMatch(app,/selectionInspectorOpen|setSelectionInspectorOpen|open=\{inspectorOpen\}/);
  assert.match(app,/selectionMode&&!selectionPending&&!inferredRef&&<PageInspector\//);
- assert.match(app,/Confirm the interpretation to inspect its properties/);
+ assert.match(app,/Choose an interpretation to edit these objects/);
  assert.match(app,/inspectorOpen=\{compareInspectorOpen\|\|pickingSource\|\|comparisonPreviewActive\}/);
  assert.match(app,/onCancel=\{\(\)=>\{setDraft\(null\);setDraftPopoverOpen\(false\);setInspectorMode\('edit'\)/);
  assert.match(app,/onAcceptReference=\{intent=>shareSelection\('',intent\)\}/);

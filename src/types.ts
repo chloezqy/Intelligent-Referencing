@@ -85,6 +85,8 @@ export interface Interpretation {
 }
 
 export interface InferredReference {
+  /** Gesture provenance and explicit user edits, retained independently of candidates. */
+  membership?: ReferenceMembership;
   selectedIds: string[];
   exemplarIds: string[];
   label: string;
@@ -94,5 +96,12 @@ export interface InferredReference {
   scope: ScopeLevel;
   selectionMethod?: 'smart-ref' | 'conventional';
   clicksCount?: number;
+}
+
+export interface ReferenceMembership {
+  /** Original gesture provenance. Positive examples are derived after exclusions. */
+  touchedIds: string[];
+  excludedIds: string[];
+  includedIds: string[];
 }
 

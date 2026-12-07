@@ -778,7 +778,7 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     color: '#f59e0b'
   });
 
-  // Price & Savings
+  // Price
   nodes.push({
     id: 'detail-price',
     type: 'text',
@@ -794,22 +794,6 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     fontSize: 22,
     fontWeight: '800',
     color: '#09090b'
-  });
-
-  nodes.push({
-    id: 'detail-origprice',
-    type: 'text',
-    parent: `screen-detail`,
-    x: sDetail.x + 144,
-    y: START_Y + 448,
-    w: 80,
-    h: 20,
-    label: 'Original Price (Detail)',
-    screen: 'Detail',
-    role: 'originalPrice',
-    text: '$390.00',
-    fontSize: 14,
-    color: '#a1a1aa'
   });
 
   // Color Swatch Options

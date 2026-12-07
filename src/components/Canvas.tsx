@@ -1,3 +1,13 @@
+import {referenceInkPaths} from '../referenceInk';
+import {referenceRefinementReply,type ReferenceChatMessage} from '../referenceChat';
+import ReferenceInterpretationPanel from './ReferenceInterpretationPanel';
+import ReferenceObjectCount from './ReferenceObjectCount';
+import {rebaseMembershipInterpretation} from '../referenceInterpretations';
+import {membershipCursor} from '../membershipCursor';
+import ReferenceMembershipInspector from './ReferenceMembershipInspector';
+import ReferenceMembershipOutlines from './ReferenceMembershipOutlines';
+import {initialMembership,activeExampleIds,membershipFor,resolveMembership,editMembership,resetMembership,confirmMembership,validReferenceIds,membershipCanvasTarget} from '../referenceMembership';
+import {layerPath} from '../selectionInteraction';
 import {useDraggablePanel} from '../useDraggablePanel';
 import CanvasFrameLabels from './CanvasFrameLabels';
 import ProductIllustration from './ProductIllustration';
@@ -5,7 +15,7 @@ import MockSymbol,{isMockSymbol} from './MockSymbol';
 import {wrapsMockText,mockContentPadding,mockFontSize} from '../mockPresentation';
 import {previewSpotlightNodes} from '../previewSpotlight';
 import ReferenceActions from './ReferenceActions';
-import {appendGestureSamples} from '../gestureSamples';
+import {appendGestureSamples,isSmartGestureStroke} from '../gestureSamples';
 import {canvasSelectionTarget,nestedSelection,mergeLayerSelection,canvasMarqueeTargets,isSelectionDrag,pickSourceTarget} from '../selectionInteraction';
 import {toolDragIntent,moveTargets,movePositions,Positions} from '../toolInteraction';
 import {useSemanticSuggestions} from '../useSemanticSuggestions';
@@ -17,7 +27,7 @@ import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import GestureInk from './GestureInk';
 import TouchedOutlines,{TouchedPhase} from './TouchedOutlines';
-import {readingOrder,readingStatus,spreadDelays,rectOutlinePoints,jitterCopies,idSeed,inkPathD} from '../gestureInk';
+import {readingOrder,spreadDelays,rectOutlinePoints,jitterCopies,idSeed,inkPathD} from '../gestureInk';
 import {useBoil} from '../useBoil';
 import {roots as referenceRoots} from '../editing';
 import { Point, UIElement, ToolMode, SelectionState, InferredReference, Interpretation, ScopeLevel } from '../types';
@@ -25,17 +35,9 @@ import ReferencePins from './ReferencePins';
 import { ReferenceIntent, SharedReference } from '../collaboration';
 import { fitBounds,zoomAtPoint } from '../workspace';
 import { getBoundingBox, rectIntersect,inferSelection } from '../utils';
-import {ArrowUp,Check,X,Share2,GitCompareArrows} from 'lucide-react';
+import {X} from 'lucide-react';
 
 type PanelScope=typeof PANEL_SCOPES[number];
-// Scope names match the wording used in the research tasks.
-const SCOPE_COPY:Record<PanelScope,{name:string;short:string;place:string}>={
-  exemplars:{name:'Drawn area',short:'Drawn',place:'in drawn area'},
-  screen:{name:'This screen',short:'Screen',place:'on this screen'},
-  document:{name:'All screens',short:'All',place:'across all screens'},
-};
-import Sparkles from './AIIcon';
-
 interface CanvasProps {
   shareMode?:boolean;onSelectionCommitted?:(selection:InferredReference)=>void;
   previewSpotlightIds?:string[];
@@ -87,21 +89,28 @@ export default function Canvas({
   const [activeInterpretation,setActiveInterpretation]=useState<Interpretation|null>(null);
   const additiveBase=useRef<string[]>([]);
   const inferredRef=draftRef||confirmedRef;
+  const membership=inferredRef?membershipFor(inferredRef,nodes):null;
+  const [focusedMemberId,setFocusedMemberId]=useState<string|null>(null);
+  const [previewMemberId,setPreviewMemberId]=useState<string|null>(null);
+  const pendingScopeFit=useRef(false);
+  const membershipPointer=useRef<{id:string;pointerId:number;start:Point;shift:boolean;moved:boolean;screenPoints:Point[];path:Point[];lastSampleTime:number}|null>(null);
+  const pendingInterpretation=useRef<string|null>(null);
   const mergeGestureIds=(ids:string[])=>[...new Set([...additiveBase.current,...ids])];
   const [adjustOpen,setAdjustOpen]=useState(false);
   const [gesturePaths,setGesturePaths]=useState<Point[][]>([]);
+  const gestureEvidence=useRef<string[]>([]);
   const [chatInput,setChatInput]=useState('');
   const [gestureNotice,setGestureNotice]=useState('');
-  const [interpretationEngaged,setInterpretationEngaged]=useState(false);
-  const [chatMessage,setChatMessage]=useState('');
-  const pendingScopeRequest=useRef<{scope:ScopeLevel;intent:string}|null>(null);
-  const ai=useSemanticSuggestions(draftRef?{...draftRef,selectedIds:draftRef.exemplarIds}:inferredRef,nodes);
+  const [referenceChat,setReferenceChat]=useState<ReferenceChatMessage[]>([]);
+  const chatRequest=useRef(0);
+  const clearReferenceChat=()=>{chatRequest.current++;setReferenceChat([]);setInkReading(false);};
+  const [inkReading,setInkReading]=useState(false);
+  const evidenceIds=membership?activeExampleIds(membership,nodes):inferredRef?.exemplarIds||[];
+  const ai=useSemanticSuggestions(inferredRef?{...inferredRef,selectedIds:evidenceIds,exemplarIds:evidenceIds}:null,nodes);
+  const chatContext=useRef(ai.key);chatContext.current=ai.key;
   const reducedMotion=!!useReducedMotion();
-  // Beat 2: the status steps from counting layers to looking for similar ones.
-  const [readingStep,setReadingStep]=useState(0);
-  useEffect(()=>{setReadingStep(0);if(!ai.loading)return;const timer=window.setTimeout(()=>setReadingStep(1),900);return()=>window.clearTimeout(timer);},[ai.loading]);
   // Gesture completion and scope changes expose local interpretations.
-  useEffect(()=>{if(selectionState==='idle'){additiveBase.current=[];setHoveredInterpretation(null);setDraftRef(null);setActiveInterpretation(null);setAdjustOpen(false);setCurrentPath([]);setGesturePaths([]);setChatMessage('');}},[selectionState]);
+  useEffect(()=>{if(selectionState==='idle'){additiveBase.current=[];setHoveredInterpretation(null);setDraftRef(null);setActiveInterpretation(null);setAdjustOpen(false);setCurrentPath([]);setGesturePaths([]);clearReferenceChat();}},[selectionState]);
   useEffect(()=>{if(inferredRef){setHoveredInterpretation(null);}},[inferredRef]);
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 800, height: 600 });
@@ -181,6 +190,7 @@ export default function Canvas({
       }
       if (e.key === 'Escape') {
         if(pendingPointer.current||panPoint.current){handlePointerCancel();return;}
+        if(draftRef){cancelMembership();return;}
         setHoveredInterpretation(null);
         setSelectionState('idle');
         setDraftRef(null);setActiveInterpretation(null);setInferredRef(null);
@@ -268,20 +278,28 @@ export default function Canvas({
       setIsPanning(true);panPoint.current={x:e.clientX,y:e.clientY};containerRef.current?.setPointerCapture(e.pointerId);return;
     }
     setGestureNotice('');
+    if(toolMode==='reference'&&!pickingSource){
+      cancelAnimationFrame(hoverAnimation.current);hoverCameraOrigin.current=null;
+      setHoveredInterpretation(null);setHoveredScope(null);setPreviewMemberId(null);
+    }
     const recentPick=lastPick.current,doublePick=!!(node&&recentPick&&recentPick.id===node.id&&e.timeStamp-recentPick.at<500&&Math.hypot(e.clientX-recentPick.point.x,e.clientY-recentPick.point.y)<6);
     if(pickingSource||doublePick){
       if(node){const target=pickSourceTarget(node.id,nodes,{deep:e.metaKey||e.ctrlKey,drill:doublePick,current:doublePick?recentPick!.picked:sourceId,selected:confirmedRef?.selectedIds||[]});if(target)onPickSource(target.id);lastPick.current=doublePick?null:{id:node.id,at:e.timeStamp,point:{x:e.clientX,y:e.clientY},picked:target?.id||null};}
       return;
     }
+    if((draftRef&&activeInterpretation||toolMode==='reference'&&!draftRef&&confirmedRef?.membership)&&node&&node.type!=='screen'&&!node.library&&!shareMode){
+      const hit=membershipCanvasTarget(node.id,membership!,activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes,{deep:e.metaKey||e.ctrlKey,extend:e.shiftKey})||node;
+      e.preventDefault();membershipPointer.current={id:hit.id,pointerId:e.pointerId,start:{x:e.clientX,y:e.clientY},shift:e.shiftKey,moved:false,screenPoints:[{x:e.clientX,y:e.clientY}],path:[getCanvasCoords(e)],lastSampleTime:e.timeStamp};
+      containerRef.current?.setPointerCapture(e.pointerId);return;
+    }
     lastPick.current=null;
     if(node?.library&&toolMode==='pointer'){commitClick(node,false,inferredRef);return;}
     if(toolMode!=='reference'||!e.shiftKey){
       additiveBase.current=[];
-      setGesturePaths([]);setChatMessage('');
+      setGesturePaths([]);clearReferenceChat();
       setDraftRef(null);setActiveInterpretation(null);
     }
     setHoveredInterpretation(null);
-    if(toolMode==='reference'&&e.shiftKey)setInterpretationEngaged(false);
     const rawNodeId=node?.id||null;
     if(node&&toolMode==='pointer')node=canvasSelectionTarget(node.id,nodes,confirmedRef?.selectedIds||[],{deep:e.metaKey||e.ctrlKey,extend:e.shiftKey})||node;
     const start=getCanvasCoords(e),screenStart={x:e.clientX,y:e.clientY};
@@ -292,16 +310,29 @@ export default function Canvas({
   // dispatch. Fast loops can finish between two animation frames.
   useEffect(()=>{
     const element=containerRef.current;if(!element)return;
-    const capture=(event:PointerEvent)=>{const pending=pendingPointer.current;if(pending?.id===event.pointerId)appendGestureSamples(pending,event,getCanvasCoords);};
+    const capture=(event:PointerEvent)=>{const pending=pendingPointer.current,member=membershipPointer.current;if(pending?.id===event.pointerId)appendGestureSamples(pending,event,getCanvasCoords);else if(member?.pointerId===event.pointerId)appendGestureSamples(member,event,getCanvasCoords);};
     element.addEventListener('pointerrawupdate',capture);
     return()=>element.removeEventListener('pointerrawupdate',capture);
   },[transform.x,transform.y,transform.scale]);
+  const promoteMembershipGesture=(click:NonNullable<typeof membershipPointer.current>)=>{
+    membershipPointer.current=null;
+    pendingPointer.current={id:click.pointerId,start:click.path[0],screenStart:click.start,screenPoints:[...click.screenPoints],path:[...click.path],lastSampleTime:click.lastSampleTime,node:null,rawNodeId:null,shift:click.shift,deep:false,previous:confirmedRef,dragging:false,tool:'reference',moveNodes:[]};
+    if(!click.shift){additiveBase.current=[];setGesturePaths([]);setDraftRef(null);setActiveInterpretation(null);clearReferenceChat();}
+  };
   const handlePointerMove=(e:React.PointerEvent)=>{
+    if(membershipPointer.current){
+      const click=membershipPointer.current;
+      appendGestureSamples(click,e.nativeEvent,getCanvasCoords);
+      if(!isSmartGestureStroke(click.screenPoints))return;
+      click.moved=true;
+      if(toolMode!=='reference')return;
+      promoteMembershipGesture(click);
+    }
     if(panPoint.current){const previous=panPoint.current;panPoint.current={x:e.clientX,y:e.clientY};setTransform(t=>({...t,x:t.x+e.clientX-previous.x,y:t.y+e.clientY-previous.y}));return;}
     const pending=pendingPointer.current;if(!pending||pending.id!==e.pointerId)return;
     appendGestureSamples(pending,e.nativeEvent,getCanvasCoords);
     const intent=shareMode&&pending.tool==='pointer'?'box':toolDragIntent(pending.tool,!!pending.node,pending.shift);
-    if(!pending.dragging&&isSelectionDrag(pending.screenStart,pending.screenPoints)){
+    if(!pending.dragging&&(pending.tool==='reference'?isSmartGestureStroke(pending.screenPoints):isSelectionDrag(pending.screenStart,pending.screenPoints))){
       onSelectionStart();lastLayerClick.current=null;pending.dragging=true;
       if(intent==='move'){pending.moveNodes=moveTargets(nodes,pending.node!.id,pending.previous?.selectedIds||[]);setMovingIds(pending.previous?.selectedIds.includes(pending.node!.id)?pending.previous.selectedIds:[pending.node!.id]);}
     }
@@ -329,6 +360,7 @@ export default function Canvas({
     setSelectionState('preview');
   };
   const handlePointerCancel=()=>{
+    membershipPointer.current=null;
     const active=!!pendingPointer.current||!!panPoint.current||selectionState==='drawing'||selectionState==='rect-selecting'||selectionState==='interpreting';
     const pending=pendingPointer.current;if(pending?.moveNodes.length)onMove(Object.fromEntries(pending.moveNodes.map(n=>[n.id,{x:n.x,y:n.y}])));setMovingIds([]);onMoveEnd();
     pendingPointer.current=null;panPoint.current=null;setIsPanning(false);setCurrentPath([]);setRectStart(null);
@@ -336,6 +368,14 @@ export default function Canvas({
   };
   useEffect(()=>{const blur=()=>{setIsSpacePressed(false);handlePointerCancel();};window.addEventListener('blur',blur);return()=>window.removeEventListener('blur',blur);},[inferredRef,selectionState]);
   const handlePointerUp=(e:React.PointerEvent)=>{
+    if(membershipPointer.current){
+      const click=membershipPointer.current;
+      appendGestureSamples(click,e.nativeEvent,getCanvasCoords);
+      if(toolMode==='reference'&&isSmartGestureStroke(click.screenPoints))promoteMembershipGesture(click);
+      else {membershipPointer.current=null;if(containerRef.current?.hasPointerCapture(e.pointerId))containerRef.current.releasePointerCapture(e.pointerId);
+        if(!click.moved){setFocusedMemberId(click.id);toggleMember(click.id,!(currentMembership?.selectedIds||confirmedRef?.selectedIds||[]).includes(click.id));}return;}
+    }
+
     if(panPoint.current){panPoint.current=null;setIsPanning(false);if(containerRef.current?.hasPointerCapture(e.pointerId))containerRef.current.releasePointerCapture(e.pointerId);return;}
     const pending=pendingPointer.current;if(!pending||pending.id!==e.pointerId)return;
     pendingPointer.current=null;
@@ -343,14 +383,8 @@ export default function Canvas({
     const end=getCanvasCoords(e);
     if(containerRef.current?.hasPointerCapture(e.pointerId))containerRef.current.releasePointerCapture(e.pointerId);
     setCurrentPath([]);setRectStart(null);
-    if(!isSelectionDrag(pending.screenStart,pending.screenPoints)){
+    if(pending.tool!=='reference'&&!isSelectionDrag(pending.screenStart,pending.screenPoints)){
       if(pending.tool==='pointer'){const last=lastLayerClick.current;const double=last&&pending.rawNodeId===last.id&&e.timeStamp-last.at<500&&Math.hypot(e.clientX-last.point.x,e.clientY-last.point.y)<6;const target=double&&pending.rawNodeId?canvasSelectionTarget(pending.rawNodeId,nodes,pending.previous?.selectedIds||[],{drill:true,deep:pending.deep}):pending.node;commitClick(target||null,pending.shift,pending.previous);lastLayerClick.current=!double&&pending.rawNodeId?{id:pending.rawNodeId,at:e.timeStamp,point:{x:e.clientX,y:e.clientY}}:null;}
-      else if(pending.tool==='reference'&&!pending.shift){
-        // A tap ends the previous rough reference; only a stroke starts a new one.
-        commitClick(null,false,pending.previous);
-        setHoveredInterpretation(null);
-        setClicksCounter(0);
-      }
       return;
     }
     if(!pending.dragging){onSelectionStart();lastLayerClick.current=null;}
@@ -368,29 +402,56 @@ export default function Canvas({
       const committed:InferredReference|null=ids.length?{selectedIds:ids,exemplarIds:ids,label:`${ids.length} layers selected`,scope:'exemplars',selectionMethod:'conventional',clicksCount:count}:null;setInferredRef(committed);setSelectionState(ids.length?'preview':'idle');if(committed)onSelectionCommitted?.(committed);return;
     }
     onResearchEvent('gesture_attempt');
-    setInterpretationEngaged(false);
+
     const closedPath=closeSmartGesture(pending.path);
     const inkPath=pending.path.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
     setGesturePaths(paths=>pending.shift?[...paths,inkPath]:[inkPath]);
-    const touched=smartGestureEvidence(closedPath,nodes,transform.scale);
+    const touched=smartGestureEvidence(closedPath,nodes,transform.scale,28);
     const results=touched.length?inferSelection(closedPath,nodes):[];
     const first=results[0]||{id:'touched',label:`${touched.length} touched layers`,description:'Directly touched layers',reasoning:'Direct gesture coverage',selectedIds:touched,exemplarIds:touched,inferredIds:[],scope:'exemplars' as const,confidence:'medium' as const};
     const base=pending.shift?(activeInterpretation?.selectedIds??inferredRef?.selectedIds??[]):[];
-    if(!first.selectedIds.length&&pending.shift&&base.length){
-      setGestureNotice('No layers near this gesture. Try drawing a little closer.');
-      setSelectionState(draftRef?'disambiguating':'preview');return;
-    }
     additiveBase.current=[...base];
-    if(first.selectedIds.length){setChatMessage('');setChatInput('');const evidence=touched.length?touched:first.selectedIds;setDraftRef({selectedIds:mergeGestureIds(evidence),exemplarIds:evidence,label:'Gesture reference',scope:'exemplars',selectionMethod:'smart-ref'});setActiveInterpretation(null);setSelectionState('disambiguating');setAdjustOpen(true);onResearchEvent('gesture_interpreted');}else{setGestureNotice('No layers near this gesture. Try drawing a little closer.');setInferredRef(null);setSelectionState('idle');}
+    clearReferenceChat();setInkReading(true);setChatInput('');
+    const evidence=touched.length?touched:first.selectedIds;
+    gestureEvidence.current=[...new Set([...(pending.shift?membership?.touchedIds||[]:[]),...initialMembership(evidence,nodes).touchedIds])];
+    setDraftRef({selectedIds:mergeGestureIds(evidence),exemplarIds:evidence,label:'Gesture reference',scope:'exemplars',selectionMethod:'smart-ref',membership:pending.shift&&membership?{...membership,touchedIds:[...new Set([...membership.touchedIds,...initialMembership(evidence,nodes).touchedIds])]}:initialMembership(evidence,nodes)});
+    setActiveInterpretation(null);setSelectionState('disambiguating');setAdjustOpen(true);onResearchEvent('gesture_interpreted');
     setCurrentPath([]);
   };
 
   const commitInterpretation=(interp:Interpretation,record=true)=>{
-    const selection:InferredReference={selectedIds:[...interp.selectedIds],exemplarIds:interp.exemplarIds.filter(id=>interp.selectedIds.includes(id)),label:interp.label,activeInterpretation:interp,matchingRole:interp.matchingRole,matchingComponent:interp.matchingComponent,scope:interp.scope,selectionMethod:'smart-ref'};
-    additiveBase.current=[];setDraftRef(null);setActiveInterpretation(null);setInferredRef(selection);
+    if(!inferredRef)return;
+    let selection:InferredReference;
+    try{selection=confirmMembership({...inferredRef,membership:membershipFor(inferredRef,nodes)},interp,nodes);}catch(error){setGestureNotice((error as Error).message);return;}
+    if(ai.loading)setReferenceChat(previous=>[...previous,{role:'assistant',text:'Refinement stopped. Using your selected interpretation.'}]);
+    chatRequest.current++;ai.cancel();setInkReading(false);additiveBase.current=[];setDraftRef(null);setActiveInterpretation(null);setInferredRef(selection);
     if(record){onResearchEvent('interpretation_choice',{ids:[...selection.selectedIds],method:selection.selectionMethod});setAdjustOpen(false);onInterpretationConfirmed();}setHoveredInterpretation(null);setSelectionState('preview');
   };
-  const handleScopeChange=(scope:ScopeLevel)=>{if(!inferredRef||inferredRef.scope===scope)return;pendingScopeRequest.current=chatMessage?{scope,intent:chatMessage}:null;const updated={...inferredRef,scope};setDraftRef(updated);setAdjustOpen(true);setSelectionState('disambiguating');setActiveInterpretation(null);setHoveredInterpretation(null);setInterpretationEngaged(true);onResearchEvent('scope_changed');};
+  const updateMembership=(next:ReturnType<typeof initialMembership>)=>{
+    if(!inferredRef||!membership)return;
+    const previous=activeInterpretation||confirmedRef?.activeInterpretation;
+    if(!previous)return;
+    const evidenceChanged=activeExampleIds(next,nodes).join('|')!==activeExampleIds(membership,nodes).join('|');
+    if(evidenceChanged)additiveBase.current=[];
+    const interpretation=evidenceChanged?rebaseMembershipInterpretation(next,previous,nodes):previous;
+    if(draftRef){setDraftRef({...draftRef,membership:next});setActiveInterpretation(interpretation);}
+    else {
+      const resolved=resolveMembership(next,interpretation.selectedIds,nodes);
+      // Empty membership remains editable but cannot enter a transformation.
+      const selection=resolved.selectedIds.length?confirmMembership({...inferredRef,membership:next},interpretation,nodes):{...inferredRef,selectedIds:[],exemplarIds:[],membership:next,activeInterpretation:interpretation};
+      setInferredRef(selection);setSelectionState('preview');
+    }
+    setHoveredInterpretation(null);
+  };
+  const toggleMember=(id:string,include:boolean)=>{
+    if(!membership)return;
+    updateMembership(editMembership(membership,id,include,nodes));
+    setGestureNotice('');setFocusedMemberId(id);
+    onResearchEvent(include?'reference_member_included':'reference_member_excluded',{ids:[id]});
+  };
+  const cancelMembership=()=>{chatRequest.current++;ai.cancel();setInkReading(false);setDraftRef(null);setActiveInterpretation(null);setHoveredInterpretation(null);setFocusedMemberId(null);setAdjustOpen(false);setSelectionState(confirmedRef?'preview':'idle');};
+
+  const handleScopeChange=(scope:ScopeLevel)=>{if(!inferredRef||inferredRef.scope===scope)return;setGestureNotice('');pendingScopeFit.current=true;pendingInterpretation.current=activeInterpretation?.source==='rule-based'?activeInterpretation.id:null;const updated={...inferredRef,scope,membership:membershipFor(inferredRef,nodes)};setDraftRef(updated);setAdjustOpen(true);setSelectionState('disambiguating');setActiveInterpretation(null);setHoveredInterpretation(null);onResearchEvent('scope_changed');};
   const candidateInterpretation=(candidate:typeof ai.candidates[number]):Interpretation=>{
     const exemplars=candidate.elementIds.filter(id=>inferredRef?.exemplarIds.includes(id));
     return {id:candidate.id,label:`${mergeGestureIds(candidate.elementIds).length} · ${selectionOptionLabel(candidate,nodes)}`,description:candidate.reason,reasoning:candidate.reason,selectedIds:mergeGestureIds(candidate.elementIds),exemplarIds:exemplars,inferredIds:candidate.elementIds.filter(id=>!exemplars.includes(id)),scope:inferredRef?.scope||'exemplars',confidence:'medium',source:candidate.source,level:candidate.level};
@@ -398,7 +459,7 @@ export default function Canvas({
 
   // Scope switcher: counts of similar layers per scope, and the area each scope covers.
   const scopeSource=draftRef||inferredRef;
-  const scopeIds=scopeSource?(scopeSource.exemplarIds.length?scopeSource.exemplarIds:scopeSource.selectedIds):[];
+  const scopeIds=scopeSource?activeExampleIds(membershipFor(scopeSource,nodes),nodes):[];
   const scopeIdsKey=scopeIds.join('|');
   const currentScope:PanelScope=(PANEL_SCOPES as readonly ScopeLevel[]).includes(inferredRef?.scope as ScopeLevel)?inferredRef!.scope as PanelScope:inferredRef?.scope==='flow'?'document':'exemplars';
   const scopeOutline=React.useMemo(()=>{
@@ -409,15 +470,18 @@ export default function Canvas({
   // Hold the panel still while its hover preview moves the canvas beneath it.
   const hoverCameraOrigin=useRef<typeof transform|null>(null),hoverAnimation=useRef(0);
   const latestCamera=useRef(transform);latestCamera.current=transform;
-  const focusBox=hoveredScope&&scopeOutline.length?{
+  const previewMember=previewMemberId?nodes.find(node=>node.id===previewMemberId):undefined;
+  const memberOutsideView=previewMember&&(previewMember.x*transform.scale+transform.x<0||previewMember.y*transform.scale+transform.y<0||(previewMember.x+previewMember.w)*transform.scale+transform.x>viewport.width||(previewMember.y+previewMember.h)*transform.scale+transform.y>viewport.height);
+  const focusBox=previewMemberId?(memberOutsideView?previewMember:null):hoveredScope&&scopeOutline.length?{
     x:Math.min(...scopeOutline.map(n=>n.x)),y:Math.min(...scopeOutline.map(n=>n.y)),
     w:Math.max(...scopeOutline.map(n=>n.x+n.w))-Math.min(...scopeOutline.map(n=>n.x)),
     h:Math.max(...scopeOutline.map(n=>n.y+n.h))-Math.min(...scopeOutline.map(n=>n.y)),
-  }:hoveredInterpretation?getBoundingBox(hoveredInterpretation.selectedIds,nodes):null;
-  const focusBoxKey=JSON.stringify(adjustOpen?focusBox:null);
+  }:hoveredInterpretation&&membership?getBoundingBox(resolveMembership(membership,hoveredInterpretation.selectedIds,nodes).selectedIds,nodes):null;
+  const focusBoxKey=previewMemberId?`member:${previewMemberId}`:JSON.stringify(adjustOpen?focusBox:null);
   useEffect(()=>{
     cancelAnimationFrame(hoverAnimation.current);
-    const box=adjustOpen?focusBox:null;
+    if(previewMemberId&&!memberOutsideView)return;
+    const box=adjustOpen||previewMemberId?focusBox:null;
     if(!box&&!hoverCameraOrigin.current)return;
     const from=latestCamera.current;
     let target=hoverCameraOrigin.current;
@@ -443,16 +507,17 @@ export default function Canvas({
     return()=>cancelAnimationFrame(hoverAnimation.current);
   },[focusBoxKey,adjustOpen]);
   useEffect(()=>()=>cancelAnimationFrame(hoverAnimation.current),[]);
-  // Preserve draft text; a submitted instruction continues in the new scope.
-  // Run after the hook has switched context and cancelled the previous request.
+  // Scope and evidence changes use local candidates; only Send invokes AI.
   useEffect(()=>{
-    const pending=pendingScopeRequest.current;
-    pendingScopeRequest.current=null;
-    if(pending&&pending.scope===inferredRef?.scope){
-      onResearchEvent('ai_interpretation_requested');
-      void ai.request(pending.intent);
+    const chosen=pendingInterpretation.current;pendingInterpretation.current=null;
+    const next=chosen?ai.candidates.find(c=>c.id===chosen)||ai.candidates[0]:!activeInterpretation?ai.candidates[0]:undefined;
+    if(draftRef&&next){
+      const interpretation=candidateInterpretation(next);setActiveInterpretation(interpretation);
+      if(pendingScopeFit.current&&membership){const ids=resolveMembership(membership,interpretation.selectedIds,nodes).selectedIds,box=getBoundingBox(ids,nodes);if(box)setTransform(fitBounds(box,viewport.width,viewport.height));}
     }
-  },[ai.key]);
+    if(draftRef&&!next&&!activeInterpretation&&!ai.candidates.length)setActiveInterpretation({id:'local-empty',label:'Selected objects',description:'',reasoning:'',source:'rule-based',scope:draftRef.scope,selectedIds:[],exemplarIds:[],inferredIds:[],confidence:'medium'});
+    pendingScopeFit.current=false;
+  },[ai.key,!!draftRef,activeInterpretation?.id]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
 
   // Generate SVG path for the ink trail
@@ -462,28 +527,44 @@ export default function Canvas({
 
   // Active highlights
   const activeCandidate = hoveredInterpretation || activeInterpretation;
-  const activeIds = activeCandidate ? activeCandidate.selectedIds : (draftRef ? [] : inferredRef?.selectedIds || []);
+  const currentMembership=membership?resolveMembership(membership,activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes):null;
+  const displayedMembership=membership&&activeCandidate?resolveMembership(membership,activeCandidate.selectedIds,nodes):null;
+  const showObjectHighlights=!(draftRef&&inkReading);
+  const activeIds = !showObjectHighlights?[]:displayedMembership?displayedMembership.selectedIds:(draftRef?[]:confirmedRef?.membership?validReferenceIds(confirmedRef,nodes):confirmedRef?.selectedIds||[]);
+  const membershipOutlines=showObjectHighlights&&!!membership&&(!!draftRef||!!confirmedRef?.membership)&&!movingIds.length;
+  const outlineMembership=displayedMembership||(membership?resolveMembership(draftRef?membership:{...membership,includedIds:[]},draftRef?[]:confirmedRef?.selectedIds||[],nodes):null);
   const drawingStack = selectionState==='drawing' && !!pendingPointer.current?.shift;
-  const showGestureAnimation = drawingStack || (!!draftRef && !interpretationEngaged && !activeCandidate);
+  const showGestureAnimation = selectionState==='drawing' || !!draftRef&&inkReading;
   const previewing = !!activeCandidate && !drawingStack;
-  const reading=!!draftRef&&(ai.loading||selectionState==='interpreting');
+  const reading=!!draftRef&&inkReading;
   // Network status only appears for explicitly requested AI exploration.
-  const interpreting=ai.loading;
   // Beat 3: once suggestions arrive the ink settles into solid outlines on the touched layers.
   const settled=!!draftRef&&!ai.loading&&ai.candidates.length>0&&!drawingStack;
-  const showInk=showGestureAnimation&&!settled&&gesturePaths.length>0;
+  const readingPaths=reading?referenceInkPaths(gesturePaths,gestureEvidence.current,evidenceIds,nodes):gesturePaths;
+  const showInk=showGestureAnimation&&readingPaths.length>0;
   const touchedPhase:TouchedPhase=selectionState==='drawing'?'caught':reading?'reading':settled?'settled':'caught';
   // Outline only the top-level touched layers, so a card reads as one object rather than every child.
   const touchedRoots=draftRef?readingOrder(referenceRoots(draftRef.exemplarIds,nodes).map(n=>n.id),nodes):[];
-  const touchedIds=selectionState==='drawing'?caughtIds:draftRef&&!previewing?touchedRoots:[];
-  const spotlightNodes=previewing?nodes.filter(n=>activeIds.includes(n.id)):previewSpotlightNodes(previewSpotlightIds,nodes);
-  const submitMeaning=(event:React.FormEvent)=>{event.preventDefault();const intent=chatInput.trim();if(!intent||ai.loading)return;setChatMessage(intent);setChatInput('');setActiveInterpretation(null);setHoveredInterpretation(null);onResearchEvent('ai_interpretation_requested');void ai.request(intent);};
+  const touchedIds=!showObjectHighlights?[]:selectionState==='drawing'?caughtIds:!membershipOutlines&&draftRef&&!previewing?touchedRoots:[];
+  const spotlightNodes=previewSpotlightNodes(previewMemberId?[previewMemberId]:hoveredInterpretation?displayedMembership?.selectedIds||[]:previewSpotlightIds,nodes);
+  const submitMeaning=async(event:React.FormEvent)=>{
+    event.preventDefault();const intent=chatInput.trim();if(!intent||ai.loading)return;
+    const request=++chatRequest.current,key=ai.key;
+    setReferenceChat(previous=>[...previous,{role:'user',text:intent}]);setChatInput('');setHoveredInterpretation(null);setInkReading(true);
+    onResearchEvent('ai_interpretation_requested');
+    const result=await ai.request(intent);
+    if(request!==chatRequest.current)return;
+    const text=result?referenceRefinementReply(result):chatContext.current!==key?'The reference changed. Send again to refine this selection.':undefined;
+    if(text)setReferenceChat(previous=>[...previous,{role:'assistant',text}]);
+  };
+  const stopRefinement=()=>{chatRequest.current++;ai.cancel();setInkReading(false);setReferenceChat(previous=>[...previous,{role:'assistant',text:'Stopped. Local interpretations are still available.'}]);};
+
   const exemplarIds = activeCandidate ? activeCandidate.exemplarIds : (inferredRef?.exemplarIds || []);
   // Beat 4: a hovered suggestion's outlines spread outward from the drawn layers.
-  const popping=previewing&&!reducedMotion;
+  const popping=previewing&&!membershipOutlines&&!reducedMotion;
   const spread=popping&&activeCandidate?spreadDelays(activeIds,activeCandidate.exemplarIds,nodes):{};
   // Suggestion previews draw their outlines as hand-drawn lines that boil like the gesture ink.
-  const previewFrame=useBoil(previewing&&!movingIds.length,isPanning,reducedMotion);
+  const previewFrame=useBoil(previewing&&!membershipOutlines&&!movingIds.length,isPanning,reducedMotion);
 
   const boundingBox = activeIds.length > 0 ? getBoundingBox(activeIds, nodes) : null;
   // Candidate hover affects canvas highlighting, never the popup's selection anchor.
@@ -492,8 +573,7 @@ export default function Canvas({
   // A gesture draft keeps one toolbar while its interpretation is adjusted; confirmed selections get one each.
   // Opening or collapsing Adjust interpretation swaps the toolbar for the panel (and back) with the same bounce.
   // A scope switch on a clicked selection makes a draft of the same layers; keep that toolbar instead of bouncing a new one.
-  const scopeDraftOfSelection=!!draftRef&&!!confirmedRef&&draftRef.exemplarIds.join('|')===confirmedRef.selectedIds.join('|');
-  const toolbarKey=`${draftRef&&!scopeDraftOfSelection?'draft':`selection:${(confirmedRef?.selectedIds||[]).join('|')}`}:${adjustOpen?'panel':'bar'}`;
+  const toolbarKey=draftRef?'reference-draft':`selection:${(confirmedRef?.selectedIds||[]).join('|')}:${adjustOpen?'panel':'bar'}`;
   useDraggablePanel(actionSurface,JSON.stringify(confirmedRef?.selectedIds||draftRef?.exemplarIds||[]),adjustOpen);
   useLayoutEffect(()=>{
     if(!actionSurface)return;
@@ -518,22 +598,27 @@ export default function Canvas({
             const isScreen = node.type === 'screen';
             const isSelected = (movingIds.length?movingIds:activeIds).includes(node.id);
             const isExemplar = exemplarIds.includes(node.id);
+            const membershipTarget=membership?membershipCanvasTarget(node.id,membership,activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes)?.id:undefined;
+            const membershipAction=membership&&(draftRef&&activeInterpretation||!draftRef&&confirmedRef?.membership)&&!isScreen&&!node.library?(currentMembership?.selectedIds.includes(membershipTarget||node.id)?'Click to remove':'Click to add'):undefined;
             const isHovered = hoveredNodeId === node.id && toolMode === 'pointer';
 
             return (
               <div
                 key={node.id}
                 data-canvas-node={node.id}
+                aria-description={membershipAction}
+                tabIndex={!isScreen&&membership&&(currentMembership?.selectedIds.includes(node.id)||membership.excludedIds.includes(node.id))?0:undefined}
+                onKeyDown={event=>{if(event.target!==event.currentTarget||!membership)return;if(event.key==='Enter'||event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();toggleMember(node.id,!currentMembership?.selectedIds.includes(node.id));}}}
                 role={node.role==='productImage'||isMockSymbol(node)?'img':undefined}
                 aria-label={node.role==='productImage'||isMockSymbol(node)?node.label:undefined}
-                onPointerDown={event=>{if(isScreen&&toolMode==='pointer'&&!isSpacePressed&&event.button===0&&!pickingSource){event.stopPropagation();commitClick(node,event.shiftKey,confirmedRef);}else handleNodePointerDown(event,isScreen&&toolMode==='reference'?null:node);}}
+                onPointerDown={event=>{if(isScreen&&toolMode==='pointer'&&!draftRef&&!isSpacePressed&&event.button===0&&!pickingSource){event.stopPropagation();commitClick(node,event.shiftKey,confirmedRef);}else handleNodePointerDown(event,isScreen&&toolMode==='reference'?null:node);}}
                 onMouseEnter={() => !isScreen && setHoveredNodeId(toolMode==='pointer'?canvasSelectionTarget(node.id,nodes,confirmedRef?.selectedIds||[])?.id||node.id:node.id)}
                 onMouseLeave={() => !isScreen && setHoveredNodeId(null)}
                 className={`absolute transition-opacity duration-150 ${
                   isScreen
                     ? 'overflow-hidden pointer-events-auto'
-                    : `pointer-events-auto flex ${node.textVerticalAlign==='top'?'items-start':node.textVerticalAlign==='bottom'?'items-end':'items-center'} ${node.textAlign==='left'?'justify-start text-left':node.textAlign==='right'?'justify-end text-right':'justify-center text-center'} overflow-hidden cursor-pointer`
-                } ${isHovered && !isSelected ? 'ring-1 ring-[#0d99ff] ring-offset-1 ring-offset-transparent' : ''}`}
+                    : `pointer-events-auto flex ${node.textVerticalAlign==='top'?'items-start':node.textVerticalAlign==='bottom'?'items-end':'items-center'} ${node.textAlign==='left'?'justify-start text-left':node.textAlign==='right'?'justify-end text-right':'justify-center text-center'} overflow-hidden ${draftRef&&activeInterpretation?'membership-hit-target':'cursor-pointer'}`
+                } ${showObjectHighlights && isHovered && !isSelected ? 'ring-1 ring-[#0d99ff] ring-offset-1 ring-offset-transparent' : ''}`}
                 style={{
                   left: node.x - (frame?.x || 0),
                   top: node.y - (frame?.y || 0),
@@ -546,6 +631,7 @@ export default function Canvas({
                   fontSize: mockFontSize(node),
                   fontWeight: node.fontWeight as any,
                   textAlign:node.textAlign,fontFamily:node.fontFamily,paddingInline:mockContentPadding(node),lineHeight:node.lineHeight||1.2,letterSpacing:node.letterSpacing,boxShadow:isScreen?'0 1px 4px #00000008':node.shadow,
+                  cursor:isPanning?'grabbing':isSpacePressed||toolMode==='pan'?'grab':selectionState==='drawing'?'crosshair':membershipCursor(membershipAction,!pickingSource&&!shareMode&&!!(draftRef&&activeInterpretation||toolMode==='reference'&&confirmedRef?.membership)),
                   opacity: 1
                 }}
               >
@@ -581,9 +667,14 @@ export default function Canvas({
 
   };
 
+  const editorInterpretation=activeInterpretation||confirmedRef?.activeInterpretation;
+  const objectEditor=membership&&editorInterpretation?<ReferenceMembershipInspector membership={membership} interpretation={editorInterpretation} nodes={nodes} onToggle={toggleMember} onPreview={setPreviewMemberId} onReset={()=>{updateMembership(resetMembership(membership));setGestureNotice('');onResearchEvent('reference_membership_reset');}}/>:null;
   return (
     <div
-      onMouseOver={pickingSource?(event=>{const id=(event.target as HTMLElement).closest?.('[data-canvas-node]')?.getAttribute('data-canvas-node');const next=id?pickSourceTarget(id,nodes,{selected:confirmedRef?.selectedIds||[]})?.id||null:null;setPickHoverId(previous=>previous===next?previous:next);}):undefined}
+      onMouseOver={event=>{
+        const target=event.target as HTMLElement,raw=target.closest?.('[data-canvas-node]')?.getAttribute('data-canvas-node');
+        if(pickingSource){const next=raw?pickSourceTarget(raw,nodes,{selected:confirmedRef?.selectedIds||[]})?.id||null:null;setPickHoverId(previous=>previous===next?previous:next);}
+      }}
       onMouseLeave={()=>setPickHoverId(null)}
       className={`relative w-full h-full overflow-clip bg-[#f5f5f5] select-none
         ${isPanning || isSpacePressed ? 'cursor-grab' : selectionState === 'drawing' ? 'cursor-crosshair' : toolMode === 'pan' ? 'cursor-grab' : 'cursor-default'}`}
@@ -594,29 +685,15 @@ export default function Canvas({
       {/* One AI review surface; editing is available only after reference confirmation. */}
       {/* The selection toolbar springs in with a small overshoot and pops out (scale up, then shrink). */}
       <AnimatePresence>{!shareMode&&!sharing&&!inspectorOpen&&inferredRef?.selectedIds.every(id=>nodes.find(node=>node.id===id)?.type!=='screen')&&(selectionState==='preview'||!!draftRef)&&inferredRef&&<motion.div key={toolbarKey} ref={surfaceRef(toolbarKey)} initial={reducedMotion?false:{opacity:0,scale:.86,y:6}} animate={{opacity:1,scale:1,y:0,transition:{type:'spring',stiffness:520,damping:17,mass:.8,opacity:{duration:.12,ease:'easeOut'}}}} exit={reducedMotion?{opacity:0,transition:{duration:0}}:{opacity:[1,1,0],scale:[1,1.05,.82],y:[0,-2,6],transition:{duration:.22,times:[0,.35,1],ease:'easeIn'}}} className={`selection-context action-context horizontal-reference-context absolute z-40 flex flex-col items-stretch pointer-events-none ${adjustOpen?'is-expanded':''} ${viewport.width<380?'is-compact':''} ${inferredRef.selectionMethod==='conventional'?'conventional':''}`} role="region" aria-label="Selection actions" onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} style={{left:actionPosition.left,top:actionPosition.top,width:adjustOpen?Math.min(INTERPRETATION_PANEL_WIDTH,viewport.width-16):'max-content',maxWidth:Math.max(0,viewport.width-16),maxHeight:Math.max(0,viewport.height-16),'--adjustment-space':`${Math.max(0,viewport.height-16-44)}px`} as React.CSSProperties}>
-        <ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={adjustOpen} onMore={()=>{const opening=!adjustOpen;refocusToggle.current=true;setAdjustOpen(opening);setHoveredInterpretation(null);}} interpretationContent={<div id="interpretation-adjustments" className="interpretation-adjustments">
-          <div className="scope-picker">
-            <p className="scope-label" id="scope-picker-label">Find matches in</p>
-            <div className="scope-switch" role="radiogroup" aria-labelledby="scope-picker-label" onMouseLeave={()=>setHoveredScope(null)}>
-              {PANEL_SCOPES.map(scope=><button type="button" key={scope} role="radio" aria-checked={currentScope===scope} aria-label={SCOPE_COPY[scope].name} onMouseEnter={()=>setHoveredScope(scope)} onFocus={()=>setHoveredScope(scope)} onBlur={()=>setHoveredScope(null)} onClick={()=>handleScopeChange(scope)}><span>{SCOPE_COPY[scope].name}</span></button>)}
-            </div>
-          </div>
-          <div className="interpretation-chat" role="log" aria-label="Selection conversation" aria-live="polite">
-            {chatMessage&&<p className="user-message">{chatMessage}</p>}
-            {(interpreting||ai.done||ai.candidates.length>0)&&<p className="scope-label">Suggestions {SCOPE_COPY[currentScope].place}</p>}
-            {interpreting&&<div className="interpretation-loading" role="status"><span aria-hidden="true"/>{readingStatus(draftRef?touchedRoots.length:inferredRef?.selectedIds.length??0,readingStep)}</div>}
-            {!ai.loading&&ai.done&&!ai.candidates.length?<p role="status" className="subtle scope-empty">Nothing else like this {SCOPE_COPY[currentScope].place.replace(/^in /,'in the ')}</p>:ai.message&&<p role="status" className="subtle">{ai.message}</p>}
-            {ai.candidates.length>0&&<><div className="selection-suggestion-list">{ai.candidates.map((candidate,index)=><motion.button type="button" key={candidate.id} initial={reducedMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:.18,delay:index*.04}} aria-pressed={activeInterpretation?.id===candidate.id} title={candidate.source==='model'?'AI interpretation':'Local interpretation'} onMouseEnter={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onMouseLeave={()=>setHoveredInterpretation(null)} onFocus={()=>{setInterpretationEngaged(true);setHoveredInterpretation(candidateInterpretation(candidate));}} onBlur={()=>setHoveredInterpretation(null)} onClick={()=>{onResearchEvent('candidate_activated');setActiveInterpretation(candidateInterpretation(candidate));setHoveredInterpretation(null);}}><span>{selectionOptionLabel(candidate,nodes)}</span><small>{mergeGestureIds(candidate.elementIds).length} {mergeGestureIds(candidate.elementIds).length===1?"layer":"layers"}</small></motion.button>)}</div></>}
-          </div>
-          <form className="interpretation-composer" onSubmit={submitMeaning}>
-            <label className="sr-only" htmlFor="selection-meaning">Describe what you want to select</label>
-            <textarea id="selection-meaning" value={chatInput} maxLength={300} rows={1} placeholder="Ask AI what to select…" onChange={e=>{setChatInput(e.target.value);setInterpretationEngaged(true);setHoveredInterpretation(null);setActiveInterpretation(null);}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
-            <div><button type="submit" aria-label="Send" title="Ask AI about this selection" disabled={!chatInput.trim()||ai.loading}><ArrowUp size={16}/></button></div>
-          </form>
-          {activeInterpretation&&<button type="button" className="primary-action confirm-reference" onClick={()=>{onResearchEvent(activeInterpretation.source==='model'?'ai_interpretation_chosen':'local_interpretation_chosen');commitInterpretation(activeInterpretation);}}><Check size={14}/>Select {activeInterpretation.selectedIds.length} layers</button>}
-          {!ai.loading&&!!draftRef&&<button type="button" className="keep-drawn-link" onClick={()=>commitInterpretation({id:'manual-touched',label:`${inferredRef.selectedIds.length} selected layers`,description:'Manual selection',reasoning:'Directly indicated layers',selectedIds:mergeGestureIds(inferredRef.exemplarIds),exemplarIds:inferredRef.exemplarIds,inferredIds:[],scope:'exemplars',confidence:'high'})}>Keep my drawn selection</button>}
+        {adjustOpen&&draftRef&&membership?<ReferenceInterpretationPanel
+          choices={ai.candidates.length?ai.candidates.map(c=>({id:c.id,label:selectionOptionLabel(c,nodes),count:resolveMembership(membership,mergeGestureIds(c.elementIds),nodes).selectedIds.length})):(currentMembership?.selectedIds.length?[{id:'membership-manual',label:'Selected objects',count:currentMembership.selectedIds.length}]:[])}
+          interpretationId={activeInterpretation?.id||''} scope={currentScope} total={currentMembership?.selectedIds.length||0}
+          onInterpretation={id=>{if(id==='membership-manual'&&activeInterpretation){commitInterpretation(activeInterpretation);return;}const candidate=ai.candidates.find(c=>c.id===id);if(candidate){onResearchEvent('candidate_activated');commitInterpretation(candidateInterpretation(candidate));}}}
+          onPreview={id=>{const candidate=id?ai.candidates.find(c=>c.id===id):undefined;setHoveredInterpretation(candidate?candidateInterpretation(candidate):null);}}
+          onEngage={()=>setInkReading(false)} onScope={handleScopeChange} onDismiss={cancelMembership} editor={objectEditor}
+          input={chatInput} onInput={setChatInput} onSubmit={submitMeaning} loading={ai.loading} messages={referenceChat} onStop={stopRefinement}
+        />:<><ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={false} onMore={()=>{refocusToggle.current=true;setAdjustOpen(true);setHoveredInterpretation(null);if(confirmedRef&&!draftRef){setSelectionState('disambiguating');setDraftRef({...confirmedRef,membership:membershipFor(confirmedRef,nodes)});setActiveInterpretation(confirmedRef.activeInterpretation||null);}}}/>{confirmedRef?.membership&&<ReferenceObjectCount total={currentMembership?.selectedIds.length||0} editor={objectEditor}/>}</>}
 
-        </div>}/>
       </motion.div>}</AnimatePresence>
 
       <div
@@ -654,7 +731,7 @@ export default function Canvas({
           {pickingSource&&pickHoverId&&pickHoverId!==sourceId&&nodes.filter(n=>n.id===pickHoverId).map(n=><div key={`pick-${n.id}`} className="source-outline is-candidate absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}/>)}
           {hoveredSourceId&&hoveredSourceId!==sourceId&&nodes.filter(n=>n.id===hoveredSourceId).map(n=><div key={`hover-source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
           {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
-          {(previewing||spotlightNodes.length>0)&&<svg data-canvas-spotlight={previewing?'gesture':'comparison'} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
+          {spotlightNodes.length>0&&<svg data-canvas-spotlight={previewMemberId?"membership":hoveredInterpretation?"interpretation":"comparison"} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
             <defs><mask id="selection-preview-focus" maskUnits="userSpaceOnUse" x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale}>
               <rect x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale} fill="white"/>
               {spotlightNodes.map(n=><rect data-spotlight-node={n.id} key={n.id} x={n.x-2} y={n.y-2} width={n.w+4} height={n.h+4} rx={(n.radius||0)+2} fill="black"/>)}
@@ -663,9 +740,10 @@ export default function Canvas({
           </svg>}
           {nodes.filter(node=>node.type==='screen'&&activeIds.includes(node.id)).map(frame=><div key={`frame-outline-${frame.id}`} className="canvas-frame-outline" style={{left:frame.x,top:frame.y,width:frame.w,height:frame.h,borderWidth:1/transform.scale}}/>)}
           {scopeOutline.map(area=><div key={`scope-outline-${area.id}`} className="canvas-scope-outline" style={{left:area.x,top:area.y,width:area.w,height:area.h,borderWidth:2/transform.scale,borderRadius:8/transform.scale}}/>)}
+          {membershipOutlines&&outlineMembership&&<ReferenceMembershipOutlines {...outlineMembership} excludedIds={[...outlineMembership.excludedIds,...outlineMembership.blockedIds]} nodes={nodes} scale={transform.scale} focusedId={focusedMemberId} sketch={!!draftRef} paused={isPanning} reducedMotion={reducedMotion}/>}
           {/* Individual Selection Ring Overlays */}
           <AnimatePresence>
-            {!showGestureAnimation && (selectionState === 'drawing' || (selectionState === 'rect-selecting' && pendingPointer.current?.shift) || selectionState === 'moving' || selectionState === 'preview' || selectionState === 'disambiguating') && (movingIds.length||activeIds.length) > 0 && nodes.filter(n => (movingIds.length?movingIds:activeIds).includes(n.id) && n.type !== 'screen').map(node => {
+            {!membershipOutlines && !showGestureAnimation && ((selectionState === 'rect-selecting' && pendingPointer.current?.shift) || selectionState === 'moving' || selectionState === 'preview' || selectionState === 'disambiguating') && (movingIds.length||activeIds.length) > 0 && nodes.filter(n => (movingIds.length?movingIds:activeIds).includes(n.id) && n.type !== 'screen').map(node => {
               const isExemplar = exemplarIds.includes(node.id);
               const isConventional = inferredRef?.selectionMethod === 'conventional';
               const sketched = previewing && !movingIds.length;
@@ -706,7 +784,7 @@ export default function Canvas({
 
           {/* FIGMA-STYLE OVERALL BOUNDING BOX WITH CLEAN CORNER HANDLES ONLY (NO CLUTTERED FLOATING BADGES) */}
           <AnimatePresence>
-            {!draftRef && activeIds.length > 1 && (selectionState === 'preview' || selectionState === 'disambiguating' || (selectionState === 'rect-selecting' && pendingPointer.current?.shift)) && boundingBox && !activeIds.every(id=>nodes.find(node=>node.id===id)?.type==='screen') && (
+            {!membershipOutlines && !draftRef && activeIds.length > 1 && (selectionState === 'preview' || selectionState === 'disambiguating' || (selectionState === 'rect-selecting' && pendingPointer.current?.shift)) && boundingBox && !activeIds.every(id=>nodes.find(node=>node.id===id)?.type==='screen') && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -735,7 +813,7 @@ export default function Canvas({
           >
             <AnimatePresence>
               {showInk&&<motion.g key="gesture-ink" initial={{opacity:1,scale:1}} exit={reducedMotion?{opacity:0,transition:{duration:0}}:{opacity:0,scale:.96,transition:{duration:.35,ease:'easeIn'}}} style={{transformBox:'fill-box',transformOrigin:'center'}}>
-                <GestureInk paths={gesturePaths} scale={transform.scale} reading={reading} paused={isPanning} reducedMotion={reducedMotion}/>
+                <GestureInk paths={readingPaths} scale={transform.scale} reading={reading} fillRegion paused={isPanning} reducedMotion={reducedMotion}/>
               </motion.g>}
             </AnimatePresence>
             {touchedIds.length>0&&<TouchedOutlines ids={touchedIds} nodes={nodes} scale={transform.scale} phase={touchedPhase} paused={isPanning} reducedMotion={reducedMotion}/>}

@@ -42,3 +42,15 @@ test('late cleanup from another preview cannot clear the active spotlight',()=>{
  update(old,[]);assert.deepEqual(ids,['hc2']);
  update(current,[]);assert.deepEqual(ids,[]);
 });
+
+test('interpretation spotlight respects excluded examples and includes manually added targets',async()=>{
+ const {initialMembership,editMembership,resolveMembership}=await import('./referenceMembership');
+ let membership=initialMembership(['hc1','hc2'],MOCK_NODES);
+ membership=editMembership(membership,'hc1',false,MOCK_NODES);
+ membership=editMembership(membership,'sc1',true,MOCK_NODES);
+ const targets=resolveMembership(membership,['hc1','hc2','hc3'],MOCK_NODES).selectedIds;
+ const ids=previewSpotlightNodes(targets,MOCK_NODES).map(n=>n.id);
+ assert.ok(!ids.some(id=>id==='hc1'||id.startsWith('hc1-')));
+ assert.ok(ids.includes('hc2'));assert.ok(ids.includes('sc1'));assert.ok(ids.includes('sc1-title'));
+ assert.deepEqual(membership.touchedIds,['hc1','hc2'],'preview must not alter gesture provenance');
+});

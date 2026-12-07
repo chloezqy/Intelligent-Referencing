@@ -24,11 +24,11 @@ test('unavailable objects never expose model explanations or technical IDs',()=>
 });
 test('compact selection options distinguish whole cards from specific contents',()=>{
  const kinds:[Partial<UIElement>,string][]=[
-  [{type:'card',role:'card',component:'ProductCard'},'Whole product cards'],
-  [{type:'text',role:'productTitle'},'Product titles only'],
-  [{type:'button',role:'primaryCTA'},'Primary buttons only'],
-  [{type:'image',role:'productImage'},'Product images only'],
-  [{type:'button',role:'favorite'},'Favorite buttons only']
+  [{type:'card',role:'card',component:'ProductCard'},'Product cards'],
+  [{type:'text',role:'productTitle'},'Product titles'],
+  [{type:'button',role:'primaryCTA'},'Primary buttons'],
+  [{type:'image',role:'productImage'},'Product images'],
+  [{type:'button',role:'favorite'},'Favorite buttons']
  ];
  for(const [properties,label] of kinds){
   const objects=nodes.map(n=>({...n,...properties}));

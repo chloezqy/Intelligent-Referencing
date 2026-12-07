@@ -52,3 +52,16 @@ Active also displays the current local selection. That entry is temporary and is
 - Distinct grid/list layouts remain intentional comparison context.
 - Product illustrations scale with their image layers and are reused in review previews.
 - Saved requests and applied document changes are separate kinds of state.
+
+## Membership negotiation
+
+1. Draw across product cards. Scope segments, interpretation alternatives with counts and the AI input appear immediately; the wavy-dot reading ink fills the enclosed gesture region while local alternatives are already usable. It remains until you hover, keyboard-focus, or click a pill, then fades into resolved object outlines. Before pill interaction, show only the gesture/fill, without selecting object outlines.
+2. Choose All screens with one click. Remove an accidentally touched example directly on the canvas. It loses its outline and stops seeding local inference; original provenance is retained internally.
+3. Remove an included match, switch scope, and verify exclusions remain. Hover any included object for the blue minus cursor, or any other editable object for the same blue plus cursor. Click once to add, remove or restore; no Shift is required.
+4. Click an interpretation row to continue directly to the existing editing inspector. No separate Use/Review confirmation is required. Contextual membership controls remain available; use Select (V) for ordinary selection/movement.
+5. Click the object count to open the optional screen-grouped checkbox editor. Toggle original examples and matches, Hover a row to preview its object, or reveal Add object search. Reset clears overrides.
+6. Choose Match library, inspect the preview, apply, and Undo. Only the active negotiated targets and eligible descendants should change. Changing membership invalidates pending previews/plans.
+7. Reopen Adjust interpretation, make a draft correction, and dismiss using X or Escape on the canvas. The previous confirmed reference must remain intact.
+8. Remove every positive example: automatic candidates disappear, transformation is unavailable, and objects remain recoverable by hovering the excluded objects or through the count editor. Restore an example or explicitly add an object to continue.
+
+Typing into the always-visible AI input does not send a request. Sending starts the on-canvas wavy-dot animation again and adds the request to the same user/assistant chat style as AI Actions. The chat count must match the displayed deduplicated AI-plus-local pills. Check Thinking, an actual reply (or an honest provider error), and Stop. Only Send invokes AI; scope and membership edits are local. Excluding a nested layer also keeps enclosing candidates out, protecting that layer from component-wide edits. In that case restore the explicit exclusion before selecting its enclosing component.

@@ -1,15 +1,22 @@
+import {closeSmartGesture} from '../smartGesture';
 import React, {useId, useMemo} from 'react';
 import type {Point} from '../types';
 import {useBoil} from '../useBoil';
 import {gestureSeed, inkPathD, isClosedLoop, jitterCopies, pathBounds} from '../gestureInk';
 
 const INK = '#0d99ff';
+const enclosesArea=(path:Point[])=>{
+ const start=path[0],next=path.find(p=>Math.hypot(p.x-start.x,p.y-start.y)>.001);
+ return !!next&&path.some(p=>Math.abs((next.x-start.x)*(p.y-start.y)-(next.y-start.y)*(p.x-start.x))>.001);
+};
 
 export interface GestureInkProps {
   paths: Point[][];
   scale: number;
   /** The AI is reading the gesture: sweep the halftone and boil the line. */
   reading: boolean;
+  /** Resolved rough areas fill their interior even when the stroke ends short of its start. */
+  fillRegion?: boolean;
   /** Canvas is panning: hold the line still so panning stays smooth. */
   paused?: boolean;
   reducedMotion?: boolean;
@@ -20,9 +27,9 @@ export interface GestureInkProps {
  * Loops fill their shape; open strokes get a narrow band along the line. All layers are
  * bounding-box sized, and dot sizes divide by the zoom so they stay constant on screen.
  */
-export default function GestureInk({paths, scale, reading, paused = false, reducedMotion = false}: GestureInkProps) {
+export default function GestureInk({paths, scale, reading, fillRegion = false, paused = false, reducedMotion = false}: GestureInkProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const shapes = useMemo(() => paths.filter(p => p.length > 1).map(path => ({path, closed: isClosedLoop(path)})), [paths]);
+  const shapes = useMemo(() => paths.filter(p => p.length > 1).map(original => {const path=fillRegion?closeSmartGesture(original):original;return {path, closed:fillRegion?enclosesArea(path):isClosedLoop(path)};}), [paths,fillRegion]);
   // Jittered copies are made once per gesture, sized for the zoom at release (scale is deliberately not a dependency).
   const copies = useMemo(() => shapes.map(({path}) => jitterCopies(path, gestureSeed(path), 1.5 / scale)), [shapes]);
   const frame = useBoil(reading, paused, reducedMotion);

@@ -8,9 +8,9 @@ export function closeSmartGesture(path:Point[]):Point[]{
  return first.x===last.x&&first.y===last.y?clean:[...clean,{...first}];
 }
 /** Tolerance is measured on screen so loose gestures work at every zoom level. */
-export function smartGestureEvidence(path:Point[],nodes:UIElement[],scale:number){
+export function smartGestureEvidence(path:Point[],nodes:UIElement[],scale:number,tolerancePx=18){
  if(path.length<2)return [];
- const loop=closeSmartGesture(path),padding=18/Math.max(.01,scale);
+ const loop=closeSmartGesture(path),padding=tolerancePx/Math.max(.01,scale);
  const eligible=nodes.filter(n=>!['screen','header','tabbar'].includes(n.type));
  const direct=eligible.filter(n=>pointInPolygon({x:n.x+n.w/2,y:n.y+n.h/2},loop)||getNodeCoverage(n,loop)>.04||strokeIntersectsRect(loop,{x:n.x-padding,y:n.y-padding,w:n.w+padding*2,h:n.h+padding*2}));
  if(direct.length)return direct.map(n=>n.id);

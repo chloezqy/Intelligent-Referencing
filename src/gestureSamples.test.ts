@@ -22,3 +22,21 @@ test('Always include dispatched endpoints and support browsers without coalesced
  const stroke=start();appendGestureSamples(stroke,{...sample(30,20,2),getCoalescedEvents:()=>[sample(20,10,1)]},convert);
  appendGestureSamples(stroke,sample(40,30,3),convert);assert.deepEqual(stroke.path.at(-1),{x:40,y:30});assert.equal(stroke.path.length,4);
 });
+
+test('rapid member-start loops retain raw points and promote to a gesture at pointerup',async()=>{
+ const {isSmartGestureStroke}=await import('./gestureSamples');
+ const member=start();
+ // No React pointermove is delivered before release.
+ for(const p of [sample(50,0,.1),sample(50,50,.2),sample(0,50,.3)])appendGestureSamples(member,p,convert);
+ appendGestureSamples(member,sample(0,0,.4),convert);
+ assert.equal(isSmartGestureStroke(member.screenPoints),true);
+ assert.equal(member.path.length,5);
+ assert.deepEqual(smartGestureEvidence(member.path,[{id:'inside',type:'image',x:20,y:20,w:10,h:10} as UIElement],1),['inside']);
+});
+test('small fast loops are recognized without turning ordinary click jitter into gestures',async()=>{
+ const {isSmartGestureStroke}=await import('./gestureSamples');
+ const tiny=[{x:0,y:0},{x:3,y:0},{x:3,y:3},{x:0,y:3},{x:0,y:0}];
+ assert.equal(isSmartGestureStroke(tiny),true);assert.equal(isSelectionDrag(tiny[0],tiny),false,'ordinary Select keeps its existing threshold');
+ assert.equal(isSmartGestureStroke([{x:0,y:0},{x:1,y:1}]),false);
+ assert.equal(isSmartGestureStroke(Array.from({length:100},(_,i)=>({x:i%2?2:-2,y:1}))),false);
+});

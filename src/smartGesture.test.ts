@@ -20,3 +20,12 @@ test('Unfinished arcs use their region as fallback, while empty canvas stays emp
  assert.deepEqual(smartGestureEvidence(arc,[node('far',500,500)],1),[]);
  assert.deepEqual(smartGestureEvidence(arc,[{...node('screen',0,0,100,100),type:'screen'}],1),[]);
 });
+
+test('gesture-specific extra tolerance catches sparse fast strokes without choosing distant objects',()=>{
+ for(const scale of [.25,.5,1,2]){
+  const near=node('near',10/scale,24/scale,10/scale,10/scale),far=node('far',500/scale,500/scale);
+  const stroke=[{x:0,y:0},{x:50/scale,y:0}];
+  assert.deepEqual(smartGestureEvidence(stroke,[near,far],scale),[]);
+  assert.deepEqual(smartGestureEvidence(stroke,[near,far],scale,28),['near']);
+ }
+});
