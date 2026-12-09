@@ -65,3 +65,12 @@ test('straight gestures retain their visible band, even when initial samples rep
  const html=renderToStaticMarkup(React.createElement('svg',null,React.createElement(GestureInk,{paths:[line],scale:1,reading:true,fillRegion:true})));
  assert.match(html,/stroke="white" stroke-width="16"/);
 });
+
+test('refinement Send is disabled for empty or whitespace input and enabled for a request',()=>{
+ for(const input of ['', '   ', 'Select cards']){
+  const html=renderToStaticMarkup(React.createElement(ReferenceAIChat,{...props,input}));
+  const button=html.match(/<button[^>]*aria-label="Send refinement"[^>]*>/)![0];
+  assert.match(button,/class="chat-send-button"/);
+  assert.equal(button.includes('disabled'),!input.trim());
+ }
+});

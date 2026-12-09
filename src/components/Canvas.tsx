@@ -1,12 +1,10 @@
 import {referenceInkPaths} from '../referenceInk';
 import {referenceRefinementReply,type ReferenceChatMessage} from '../referenceChat';
 import ReferenceInterpretationPanel from './ReferenceInterpretationPanel';
-import ReferenceObjectCount from './ReferenceObjectCount';
 import {rebaseMembershipInterpretation} from '../referenceInterpretations';
 import {membershipCursor} from '../membershipCursor';
-import ReferenceMembershipInspector from './ReferenceMembershipInspector';
 import ReferenceMembershipOutlines from './ReferenceMembershipOutlines';
-import {initialMembership,activeExampleIds,membershipFor,resolveMembership,editMembership,resetMembership,confirmMembership,validReferenceIds,membershipCanvasTarget} from '../referenceMembership';
+import {initialMembership,activeExampleIds,membershipFor,resolveMembership,editMembership,confirmMembership,validReferenceIds,membershipCanvasTarget} from '../referenceMembership';
 import {layerPath} from '../selectionInteraction';
 import {useDraggablePanel} from '../useDraggablePanel';
 import CanvasFrameLabels from './CanvasFrameLabels';
@@ -91,7 +89,6 @@ export default function Canvas({
   const inferredRef=draftRef||confirmedRef;
   const membership=inferredRef?membershipFor(inferredRef,nodes):null;
   const [focusedMemberId,setFocusedMemberId]=useState<string|null>(null);
-  const [previewMemberId,setPreviewMemberId]=useState<string|null>(null);
   const pendingScopeFit=useRef(false);
   const membershipPointer=useRef<{id:string;pointerId:number;start:Point;shift:boolean;moved:boolean;screenPoints:Point[];path:Point[];lastSampleTime:number}|null>(null);
   const pendingInterpretation=useRef<string|null>(null);
@@ -280,7 +277,7 @@ export default function Canvas({
     setGestureNotice('');
     if(toolMode==='reference'&&!pickingSource){
       cancelAnimationFrame(hoverAnimation.current);hoverCameraOrigin.current=null;
-      setHoveredInterpretation(null);setHoveredScope(null);setPreviewMemberId(null);
+      setHoveredInterpretation(null);setHoveredScope(null);
     }
     const recentPick=lastPick.current,doublePick=!!(node&&recentPick&&recentPick.id===node.id&&e.timeStamp-recentPick.at<500&&Math.hypot(e.clientX-recentPick.point.x,e.clientY-recentPick.point.y)<6);
     if(pickingSource||doublePick){
@@ -445,6 +442,7 @@ export default function Canvas({
   };
   const toggleMember=(id:string,include:boolean)=>{
     if(!membership)return;
+    setInkReading(false);
     updateMembership(editMembership(membership,id,include,nodes));
     setGestureNotice('');setFocusedMemberId(id);
     onResearchEvent(include?'reference_member_included':'reference_member_excluded',{ids:[id]});
@@ -470,18 +468,15 @@ export default function Canvas({
   // Hold the panel still while its hover preview moves the canvas beneath it.
   const hoverCameraOrigin=useRef<typeof transform|null>(null),hoverAnimation=useRef(0);
   const latestCamera=useRef(transform);latestCamera.current=transform;
-  const previewMember=previewMemberId?nodes.find(node=>node.id===previewMemberId):undefined;
-  const memberOutsideView=previewMember&&(previewMember.x*transform.scale+transform.x<0||previewMember.y*transform.scale+transform.y<0||(previewMember.x+previewMember.w)*transform.scale+transform.x>viewport.width||(previewMember.y+previewMember.h)*transform.scale+transform.y>viewport.height);
-  const focusBox=previewMemberId?(memberOutsideView?previewMember:null):hoveredScope&&scopeOutline.length?{
+  const focusBox=hoveredScope&&scopeOutline.length?{
     x:Math.min(...scopeOutline.map(n=>n.x)),y:Math.min(...scopeOutline.map(n=>n.y)),
     w:Math.max(...scopeOutline.map(n=>n.x+n.w))-Math.min(...scopeOutline.map(n=>n.x)),
     h:Math.max(...scopeOutline.map(n=>n.y+n.h))-Math.min(...scopeOutline.map(n=>n.y)),
   }:hoveredInterpretation&&membership?getBoundingBox(resolveMembership(membership,hoveredInterpretation.selectedIds,nodes).selectedIds,nodes):null;
-  const focusBoxKey=previewMemberId?`member:${previewMemberId}`:JSON.stringify(adjustOpen?focusBox:null);
+  const focusBoxKey=JSON.stringify(adjustOpen?focusBox:null);
   useEffect(()=>{
     cancelAnimationFrame(hoverAnimation.current);
-    if(previewMemberId&&!memberOutsideView)return;
-    const box=adjustOpen||previewMemberId?focusBox:null;
+    const box=adjustOpen?focusBox:null;
     if(!box&&!hoverCameraOrigin.current)return;
     const from=latestCamera.current;
     let target=hoverCameraOrigin.current;
@@ -546,7 +541,7 @@ export default function Canvas({
   // Outline only the top-level touched layers, so a card reads as one object rather than every child.
   const touchedRoots=draftRef?readingOrder(referenceRoots(draftRef.exemplarIds,nodes).map(n=>n.id),nodes):[];
   const touchedIds=!showObjectHighlights?[]:selectionState==='drawing'?caughtIds:!membershipOutlines&&draftRef&&!previewing?touchedRoots:[];
-  const spotlightNodes=previewSpotlightNodes(previewMemberId?[previewMemberId]:hoveredInterpretation?displayedMembership?.selectedIds||[]:previewSpotlightIds,nodes);
+  const spotlightNodes=previewSpotlightNodes(hoveredInterpretation?displayedMembership?.selectedIds||[]:previewSpotlightIds,nodes);
   const submitMeaning=async(event:React.FormEvent)=>{
     event.preventDefault();const intent=chatInput.trim();if(!intent||ai.loading)return;
     const request=++chatRequest.current,key=ai.key;
@@ -667,8 +662,6 @@ export default function Canvas({
 
   };
 
-  const editorInterpretation=activeInterpretation||confirmedRef?.activeInterpretation;
-  const objectEditor=membership&&editorInterpretation?<ReferenceMembershipInspector membership={membership} interpretation={editorInterpretation} nodes={nodes} onToggle={toggleMember} onPreview={setPreviewMemberId} onReset={()=>{updateMembership(resetMembership(membership));setGestureNotice('');onResearchEvent('reference_membership_reset');}}/>:null;
   return (
     <div
       onMouseOver={event=>{
@@ -687,12 +680,12 @@ export default function Canvas({
       <AnimatePresence>{!shareMode&&!sharing&&!inspectorOpen&&inferredRef?.selectedIds.every(id=>nodes.find(node=>node.id===id)?.type!=='screen')&&(selectionState==='preview'||!!draftRef)&&inferredRef&&<motion.div key={toolbarKey} ref={surfaceRef(toolbarKey)} initial={reducedMotion?false:{opacity:0,scale:.86,y:6}} animate={{opacity:1,scale:1,y:0,transition:{type:'spring',stiffness:520,damping:17,mass:.8,opacity:{duration:.12,ease:'easeOut'}}}} exit={reducedMotion?{opacity:0,transition:{duration:0}}:{opacity:[1,1,0],scale:[1,1.05,.82],y:[0,-2,6],transition:{duration:.22,times:[0,.35,1],ease:'easeIn'}}} className={`selection-context action-context horizontal-reference-context absolute z-40 flex flex-col items-stretch pointer-events-none ${adjustOpen?'is-expanded':''} ${viewport.width<380?'is-compact':''} ${inferredRef.selectionMethod==='conventional'?'conventional':''}`} role="region" aria-label="Selection actions" onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} style={{left:actionPosition.left,top:actionPosition.top,width:adjustOpen?Math.min(INTERPRETATION_PANEL_WIDTH,viewport.width-16):'max-content',maxWidth:Math.max(0,viewport.width-16),maxHeight:Math.max(0,viewport.height-16),'--adjustment-space':`${Math.max(0,viewport.height-16-44)}px`} as React.CSSProperties}>
         {adjustOpen&&draftRef&&membership?<ReferenceInterpretationPanel
           choices={ai.candidates.length?ai.candidates.map(c=>({id:c.id,label:selectionOptionLabel(c,nodes),count:resolveMembership(membership,mergeGestureIds(c.elementIds),nodes).selectedIds.length})):(currentMembership?.selectedIds.length?[{id:'membership-manual',label:'Selected objects',count:currentMembership.selectedIds.length}]:[])}
-          interpretationId={activeInterpretation?.id||''} scope={currentScope} total={currentMembership?.selectedIds.length||0}
+          interpretationId={activeInterpretation?.id||''} scope={currentScope}
           onInterpretation={id=>{if(id==='membership-manual'&&activeInterpretation){commitInterpretation(activeInterpretation);return;}const candidate=ai.candidates.find(c=>c.id===id);if(candidate){onResearchEvent('candidate_activated');commitInterpretation(candidateInterpretation(candidate));}}}
           onPreview={id=>{const candidate=id?ai.candidates.find(c=>c.id===id):undefined;setHoveredInterpretation(candidate?candidateInterpretation(candidate):null);}}
-          onEngage={()=>setInkReading(false)} onScope={handleScopeChange} onDismiss={cancelMembership} editor={objectEditor}
+          onEngage={()=>setInkReading(false)} onScope={handleScopeChange} onDismiss={cancelMembership}
           input={chatInput} onInput={setChatInput} onSubmit={submitMeaning} loading={ai.loading} messages={referenceChat} onStop={stopRefinement}
-        />:<><ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={false} onMore={()=>{refocusToggle.current=true;setAdjustOpen(true);setHoveredInterpretation(null);if(confirmedRef&&!draftRef){setSelectionState('disambiguating');setDraftRef({...confirmedRef,membership:membershipFor(confirmedRef,nodes)});setActiveInterpretation(confirmedRef.activeInterpretation||null);}}}/>{confirmedRef?.membership&&<ReferenceObjectCount total={currentMembership?.selectedIds.length||0} editor={objectEditor}/>}</>}
+        />:<><ReferenceActions selectionPending={!!draftRef} compareOwn={compareOwn} compareReady={compareReady&&inferredRef.selectedIds.length>=2} compareHint={compareHint} shareLabel={shareLabel} onCompare={onCompare} onAction={intent=>{setAdjustOpen(false);onAcceptReference(intent);}} expanded={false} onMore={()=>{refocusToggle.current=true;setAdjustOpen(true);setHoveredInterpretation(null);if(confirmedRef&&!draftRef){setSelectionState('disambiguating');setDraftRef({...confirmedRef,membership:membershipFor(confirmedRef,nodes)});setActiveInterpretation(confirmedRef.activeInterpretation||null);}}}/></>}
 
       </motion.div>}</AnimatePresence>
 
@@ -731,7 +724,7 @@ export default function Canvas({
           {pickingSource&&pickHoverId&&pickHoverId!==sourceId&&nodes.filter(n=>n.id===pickHoverId).map(n=><div key={`pick-${n.id}`} className="source-outline is-candidate absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}/>)}
           {hoveredSourceId&&hoveredSourceId!==sourceId&&nodes.filter(n=>n.id===hoveredSourceId).map(n=><div key={`hover-source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
           {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
-          {spotlightNodes.length>0&&<svg data-canvas-spotlight={previewMemberId?"membership":hoveredInterpretation?"interpretation":"comparison"} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
+          {spotlightNodes.length>0&&<svg data-canvas-spotlight={hoveredInterpretation?"interpretation":"comparison"} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
             <defs><mask id="selection-preview-focus" maskUnits="userSpaceOnUse" x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale}>
               <rect x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale} fill="white"/>
               {spotlightNodes.map(n=><rect data-spotlight-node={n.id} key={n.id} x={n.x-2} y={n.y-2} width={n.w+4} height={n.h+4} rx={(n.radius||0)+2} fill="black"/>)}

@@ -6,7 +6,6 @@ import {MOCK_NODES} from './data';
 import type {InferredReference,Interpretation} from './types';
 import {initialMembership,resolveMembership,editMembership,resetMembership,confirmMembership,validReferenceIds,membershipReason,membershipCanvasTarget} from './referenceMembership';
 import {libraryProposal,proposalPatches,applyPatches,validatePatches} from './editing';
-import ReferenceMembershipInspector from './components/ReferenceMembershipInspector';
 import ReferenceMembershipOutlines from './components/ReferenceMembershipOutlines';
 
 const nodes=MOCK_NODES;
@@ -81,24 +80,18 @@ test('reasons only claim relationships supported by local metadata; model ration
  assert.equal(membershipReason('hc3-title',state,candidate(),nodes),'same_semantic_role');
  assert.equal(membershipReason('hc3',state,{...candidate(),source:'model'},nodes),'interpretation');
 });
-test('inspector and canvas consume identical membership IDs, with names, locations and truthful states',()=>{
- const membership=editMembership(draft().membership!,'hc3',false,nodes),interpretation=candidate();
- const resolved=resolveMembership(membership,interpretation.selectedIds,nodes),noop=()=>{};
- const inspector=renderToStaticMarkup(React.createElement(ReferenceMembershipInspector,{membership,interpretation,nodes,onToggle:noop,onReset:noop}));
- const canvas=renderToStaticMarkup(React.createElement(ReferenceMembershipOutlines,{...resolved,nodes,scale:1}));
- for(const [id,state] of [['hc1','touched'],['hc4','inferred'],['hc3','excluded']]){
-  assert.match(inspector,new RegExp(`data-membership-row="${id}" data-membership-state="${state}"`));
-  if(state==='excluded')assert.ok(!canvas.includes(`data-membership-outline="${id}"`));
-  else {assert.match(canvas,new RegExp(`data-membership-outline="${id}" data-membership-state="${state}"`));assert.match(canvas,new RegExp(`class="membership-outline is-${state}`));}
- }
- assert.match(inspector,/Selected objects/);assert.match(inspector,/type="checkbox"/);assert.doesNotMatch(inspector,/Membership legend/);
- assert.doesNotMatch(inspector,/layers will be affected/);assert.match(inspector,/Home/);assert.match(inspector,/Include Product Card/);
+test('canvas outlines reflect resolved membership, preserving example provenance and hiding exclusions',()=>{
+ const membership=editMembership(draft().membership!,'hc3',false,nodes);
+ const resolved=resolveMembership(membership,candidate().selectedIds,nodes);
+ const html=renderToStaticMarkup(React.createElement(ReferenceMembershipOutlines,{...resolved,nodes,scale:1}));
+ assert.match(html,/data-membership-outline="hc1" data-membership-state="touched"/);
+ assert.match(html,/data-membership-outline="hc4" data-membership-state="inferred"/);
+ assert.doesNotMatch(html,/data-membership-outline="hc3"/);
 });
-test('identical layer names retain separate IDs and visible location disambiguation',()=>{
- const duplicateNodes=nodes.map(n=>['hc3','hc4'].includes(n.id)?{...n,label:'Duplicate card'}:n),membership=draft().membership!,noop=()=>{};
- const html=renderToStaticMarkup(React.createElement(ReferenceMembershipInspector,{membership,interpretation:candidate(),nodes:duplicateNodes,onToggle:noop,onReset:noop}));
- assert.match(html,/data-membership-row="hc3"/);assert.match(html,/data-membership-row="hc4"/);
- assert.match(html,/Home Screen · hc3/);assert.match(html,/Home Screen · hc4/);
+test('identical layer names remain independently editable by ID',()=>{
+ const duplicateNodes=nodes.map(n=>['hc3','hc4'].includes(n.id)?{...n,label:'Duplicate card'}:n);
+ const membership=editMembership(draft().membership!,'hc3',false,duplicateNodes);
+ assert.deepEqual(resolveMembership(membership,candidate().selectedIds,duplicateNodes).selectedIds,['hc1','hc2','hc4']);
 });
 test('interpretation keeps hand-drawn outlines while exclusions and confirmed membership stay still',()=>{
  const props={touchedIds:['hc1'],inferredIds:['hc2'],excludedIds:['hc3'],selectedIds:['hc1','hc2'],nodes,scale:.5};
@@ -154,27 +147,13 @@ test('all examples may be excluded, restored, or reset without reviving stale ca
  assert.deepEqual(activeExampleIds(resetMembership(state),nodes),initial.touchedIds);
  assert.ok(activeExampleIds(editMembership(state,'hc1',true,nodes),nodes).includes('hc1'));
 });
-test('every available object editor row has an inclusion checkbox, including original examples',()=>{
- const noop=()=>{},membership=editMembership(draft().membership!,'hc1',false,nodes);
- const html=renderToStaticMarkup(React.createElement(ReferenceMembershipInspector,{membership,interpretation:candidate(),nodes,onToggle:noop,onReset:noop}));
- for(const id of ['hc1','hc2','hc3','hc4']){
-  const node=nodes.find(n=>n.id===id)!;
-  assert.ok(html.includes(`Include ${node.label} on Home`));
- }
- assert.equal((html.match(/type="checkbox"/g)||[]).length,4);
- assert.doesNotMatch(html,/membership-anchor|>Example<|type="search"/);
-});
-
 test('all included objects share solid blue outlines and excluded objects have no selection outline',()=>{
  const props={touchedIds:['hc1'],inferredIds:['hc2','sc1'],excludedIds:['hc3'],selectedIds:['hc1','hc2','sc1'],nodes,scale:1,sketch:true};
  const html=renderToStaticMarkup(React.createElement(ReferenceMembershipOutlines,props));
  assert.equal((html.match(/stroke="#0d99ff"/g)||[]).length,3);
  assert.equal((html.match(/stroke-width="2"/g)||[]).length,3);
  assert.doesNotMatch(html,/stroke-dasharray|data-membership-outline="hc3"/);
- const noop=()=>{},membership=editMembership(draft().membership!,'hc3',false,nodes);
- const list=renderToStaticMarkup(React.createElement(ReferenceMembershipInspector,{membership,interpretation:candidate(),nodes,onToggle:noop,onReset:noop}));
- assert.doesNotMatch(list,/sketch-border|sketch-paper|membership-locate|Locate /);
- assert.match(list,/data-membership-row="hc3"/);assert.match(list,/Include Product Card \(Marlow Dining Chair\) on Home/);
+
 });
 
 test('unsuggested objects use the same click toggle without modifiers, preserving additions across scopes',()=>{
