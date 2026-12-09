@@ -1954,9 +1954,6 @@ button.primary-action,
 .design-ai-actions .ai-flow-summary strong { min-width:0;font-size:14px;font-weight:500;overflow-wrap:anywhere; }
 .design-ai-actions .ai-flow-link { flex-shrink:0;padding:0;border:0;background:none;color:#3f7fae;font-size:12px; }
 .design-ai-actions .ai-flow-link:hover { text-decoration:underline; }
-.design-ai-actions .ai-flow-categories { display:flex;flex-wrap:wrap;gap:6px; }
-.design-ai-actions .ai-flow-categories button { display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--ai-line);border-radius:999px;background:#fff;color:#5b6772;font-size:13px; }
-.design-ai-actions .ai-flow-categories button[aria-pressed=true] { background:var(--ai-on-bg);color:var(--ai-on-text);border-color:transparent;box-shadow:inset 0 0 0 1px var(--ai-on-line); }
 .design-ai-actions .ai-flow-preview { display:flex;align-items:center;gap:12px; }
 .design-ai-actions .ai-flow-preview>span { font-size:12px;color:var(--ai-muted); }
 .design-ai-actions .ai-flow-preview .ai-flow-segmented { flex:1; }
@@ -1964,29 +1961,7 @@ button.primary-action,
 /* Footer: one filled button, one ghost */
 .design-ai-actions .ai-flow-footer { display:flex;align-items:center;gap:8px; }
 /* Review + preview: one grouped box directly above Apply. */
-.design-ai-actions .ai-flow-check {display:flex;flex-direction:column;border-radius:10px;background:#f6f8fa;overflow:hidden;}
-.design-ai-actions .ai-flow-review {margin:0;border:0;border-bottom:1px solid #e8edf1;}
-.design-ai-actions .ai-flow-review summary {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;font-size:13px;color:#2b3740;list-style:none;cursor:pointer;}
-.design-ai-actions .ai-flow-review summary::-webkit-details-marker {display:none;}
-.design-ai-actions .ai-flow-review summary svg {flex:none;color:#83909a;transition:transform 160ms;}
-.design-ai-actions .ai-flow-review[open] summary svg {transform:rotate(180deg);}
-.design-ai-actions .ai-flow-review summary:focus-visible {outline:2px solid var(--sr-accent);outline-offset:-2px;border-radius:10px;}
 /* Long lists scroll inside the box (about six rows) so Preview and Apply stay in view. */
-.design-ai-actions .ai-flow-details {display:flex;flex-direction:column;gap:6px;max-height:144px;padding:0 11px 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
-.design-ai-actions .ai-flow-change {display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;font-size:13px;line-height:18px;}
-.design-ai-actions .ai-flow-change-label {min-width:0;flex:1 1 45%;color:#55636d;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-.design-ai-actions .ai-flow-change-values {display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;flex:0 1 auto;max-width:55%;color:#83909a;white-space:nowrap;}
-.design-ai-actions .ai-flow-change-values span {min-width:0;overflow:hidden;text-overflow:ellipsis;}
-.design-ai-actions .ai-flow-change-values b {flex:none;font-weight:400;}
-.design-ai-actions .ai-flow-change-values i {display:block;flex:none;width:10px;height:10px;border:1px solid #0000001a;border-radius:2px;}
-.design-ai-actions .ai-flow-preview-toggle {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;border:0;border-radius:0;background:transparent;color:#2b3740;text-align:left;font-size:13px;line-height:18px;cursor:pointer;}
-.design-ai-actions .ai-flow-preview-toggle:disabled {opacity:.45;cursor:default;}
-.design-ai-actions .ai-flow-preview-toggle:focus {outline:none;}
-.design-ai-actions .ai-flow-preview-toggle:focus-visible {outline:2px solid var(--sr-accent);outline-offset:-2px;border-radius:10px;}
-.design-ai-actions .ai-flow-switch-track {width:30px;height:17px;flex:none;padding:2px;box-sizing:border-box;border-radius:999px;background:#cfd8df;transition:background .15s;}
-.design-ai-actions .ai-flow-switch-track i {display:block;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:transform .15s;}
-.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track {background:var(--sr-accent);}
-.design-ai-actions .ai-flow-preview-toggle.is-on .ai-flow-switch-track i {transform:translateX(13px);}
 .design-ai-actions .ai-flow-primary { flex:1;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:9px;background:var(--sr-accent);color:#fff;font-size:14px;font-weight:500; }
 .design-ai-actions .ai-flow-primary:hover:not(:disabled) { background:var(--sr-accent-hover); }
 .design-ai-actions .ai-flow-ghost { flex-shrink:0;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#5b6772;font-size:13px; }
@@ -2008,8 +1983,6 @@ button.primary-action,
 .design-ai-actions .ai-flow-summary {align-items:center;}
 .design-ai-actions .ai-flow-summary strong {font-size:12px;line-height:1.35;overflow-wrap:normal;}
 .design-ai-actions .ai-flow-link {white-space:nowrap;}
-.design-ai-actions .ai-flow-categories {gap:5px;}
-.design-ai-actions .ai-flow-categories button {padding:4px 8px;font-size:12px;white-space:nowrap;}
 .design-ai-actions .ai-flow-primary {min-height:38px;padding:8px 12px;font-size:13px;white-space:nowrap;}
 .design-ai-actions .ai-flow-ghost {padding:7px 8px;font-size:12px;white-space:nowrap;}
 .design-ai-actions .ai-command {padding:7px 8px 7px 10px;border-radius:8px;}
@@ -2246,3 +2219,32 @@ button.primary-action,
 :is(.reference-interpretation-panel .interpretation-composer,.design-ai-actions .ai-command,.conversation-reply-field)>.chat-send-button svg {
  color:currentColor!important;
 }
+
+/* Visual category matching, shared by library and picked-source flows. */
+.design-ai-actions .ai-flow-result {gap:10px;}
+.design-ai-actions .ai-flow-summary {font-size:13px;}
+.design-ai-actions .ai-flow-summary .ai-library-label {font-weight:500;}
+.design-ai-actions .ai-flow-summary .ai-flow-link {font-size:13px;color:#3f78a8;}
+.ai-category-rows {display:flex;flex-direction:column;gap:10px;}
+.design-ai-actions .ai-category-row {display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;padding:9px 10px;border:1px solid #9cc4e6;border-radius:10px;background:white;text-align:left;color:#2b3740;font-size:13px;}
+.ai-category-check {width:18px;height:18px;border-radius:50%;background:#2b3740;color:white;display:grid;place-items:center;}
+.ai-category-copy {min-width:0;display:flex;flex-direction:column;}
+.ai-category-copy small {font-size:12px;color:#83909a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.design-ai-actions .ai-category-row[aria-checked=false] {background:#f3f5f7;border-color:transparent;color:#6b7882;}
+.ai-category-row[aria-checked=false] .ai-category-check {background:white;box-shadow:inset 0 0 0 1.5px #c3ccd3;}
+.ai-category-row[aria-checked=false] .ai-category-visual {opacity:.45;}
+.ai-category-visual {width:76px;min-width:0;font-size:16px;}
+.ai-category-visual>span {display:flex;align-items:center;justify-content:space-between;gap:5px;}
+.ai-category-visual svg {flex:none;color:#83909a;}
+.ai-category-swatches {display:flex;padding-left:3px;}
+.ai-category-swatches i {width:12px;height:12px;border-radius:3px;border:1px solid #0000001a;margin-left:-3px;}
+.ai-category-corner {width:18px;height:14px;border-top:1.5px solid #6b7882;border-left:1.5px solid #6b7882;}
+.ai-category-shadow {width:20px;height:14px;background:white;border:1px solid #d3dbe1;border-radius:2px;}
+.ai-category-spacing {display:flex;width:22px;height:16px;border:1px dashed #83909a;box-sizing:border-box;}
+.ai-category-spacing>i {flex:1;background:#c8ddeb;border-radius:1px;}
+.ai-category-canvas {display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eef2f5;padding-top:10px;font-size:13px;}
+.ai-canvas-segments {display:flex;width:120px;padding:2px;border-radius:7px;background:#f1f4f7;}
+.design-ai-actions .ai-canvas-segments button {flex:1;border:0;border-radius:5px;padding:4px 0;background:transparent;font-size:12px;color:#6b7882;}
+.design-ai-actions .ai-canvas-segments button[aria-checked=true] {background:white;box-shadow:0 0 0 1px #d6dfe6;color:#2b3740;}
+.ai-canvas-segments[aria-disabled=true] {opacity:.45;}
+.design-ai-actions .ai-category-row:focus-visible,.design-ai-actions .ai-canvas-segments button:focus-visible {outline:2px solid #0d99ff;outline-offset:2px;}

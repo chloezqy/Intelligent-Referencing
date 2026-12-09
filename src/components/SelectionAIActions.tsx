@@ -1,7 +1,8 @@
+import StyleCategoryRows,{CanvasComparison} from './StyleCategoryRows';
 import EditPlanReview from './EditPlanReview';
 import {createEditReview,reviewedPatches,type EditReview} from '../editReview';
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowUp,Check,ChevronDown,CircleAlert,MousePointer2,Square} from 'lucide-react';
+import {ArrowUp,Check,CircleAlert,MousePointer2,Square} from 'lucide-react';
 import type {UIElement} from '../types';
 import {ACTION_CATEGORIES,categoryProposal,selectionStyleChanges,type ActionCategory} from '../selectionAIActions';
 import {canvasSourceCandidates} from '../layerStyleReference';
@@ -11,7 +12,6 @@ import {requestAI} from '../aiClient';
 import AIActionsPanel,{AIIcon} from './AIActionsPanel';
 interface Props {key?:string;ids:string[];nodes:UIElement[];sourceId:string|null;onSource:(id:string|null)=>void;picking:boolean;onPicking:(v:boolean)=>void;onPreview:(patches:Patch[])=>void;onApply:(proposal:EditProposal,patches:Patch[])=>void;onUndo:()=>void;canUndo:boolean;onState:(state:string)=>void;onEvent?:(type:string,details?:{patches:Patch[];ids:string[]})=>void;onLocateLibrary?:()=>void;onHoverSource?:(id:string|null)=>void}
 const fieldLabels:Record<string,string>={bg:'Fill',color:'Text color',border:'Stroke',fontFamily:'Font',fontSize:'Size',fontWeight:'Weight',lineHeight:'Line height',letterSpacing:'Letter spacing',radius:'Radius',shadow:'Shadow',spacing:'Spacing',x:'X',y:'Y',w:'Width',h:'Height'};
-const display=(v:unknown)=>v===undefined?'Default':String(v);
 /** The locally ranked source while picking; "Use" makes it the source. */
 export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:string;onUse:(id:string)=>void}){
  return <div className="ai-flow-source-row is-suggested"><i style={{background:node.bg||node.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={node.label}>{node.label}</strong><small>{node.library?"Library":node.screen} · {reason}</small></div><button type="button" className="ai-flow-primary" onClick={()=>onUse(node.id)}>Use source</button></div>;
@@ -36,13 +36,11 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  let changes:ReturnType<typeof selectionStyleChanges>=[],issue='';
  try{if(mode==='library'||mode==='source'&&sourceId)changes=selectionStyleChanges(targetIds,nodes,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const chosen=changes.filter(c=>categories.includes(c.category));
- // Review list: open state drives the summary label.
- const [reviewOpen,setReviewOpen]=useState(false);
  let proposal:EditProposal|undefined;
  try{if(chosen.length)proposal=categoryProposal(targetIds,nodes,changes,categories,mode==='source'?sourceId!:undefined);}catch(error){issue=(error as Error).message;}
  const patches=proposal?proposalPatches(proposal,proposal.mappings.map(m=>m.id),nodes):[];
  const patchKey=JSON.stringify(patches);
- useEffect(()=>{pending.current?.abort();setReview(null);setEnabledSteps([]);setPlanPreview(false);setMode(null);setCategories([]);setPreview(false);setReviewOpen(false);setInstruction('');setChat([]);setBusy(false);setMessage('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
+ useEffect(()=>{pending.current?.abort();setReview(null);setEnabledSteps([]);setPlanPreview(false);setMode(null);setCategories([]);setPreview(false);setInstruction('');setChat([]);setBusy(false);setMessage('');setSuggestion(null);suggestionFor.current=null;onPreview([]);onPicking(false);return()=>{pending.current?.abort();onPreview([]);};},[key]);
  useEffect(()=>{
   if(pending.current){pending.current.abort();pending.current=null;setChat(previous=>[...previous,{role:'assistant',text:'The design changed while I was working. Send your request again.'}]);}
   setPlanPreview(false);setBusy(false);setPreview(mode==='library');setCategories(mode==='library'?[...ACTION_CATEGORIES]:[]);onPreview([]);
@@ -84,14 +82,9 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
  useEffect(()=>{const log=chatLog.current;if(log)log.scrollTop=log.scrollHeight;},[chat,busy]);
- function dismiss(){reset();setMode(null);setReviewOpen(false);}
+ function dismiss(){reset();setMode(null);}
 
- const verb=mode==='library'?'Apply':'Copy',updates=(n:number)=>`${n} ${n===1?'update':'updates'}`;
- const multipleTargets=new Set(chosen.map(c=>c.targetId)).size>1;
- // Colours read as swatches (hex in the tooltip); other values stay as text. Layer names drop the "(product)" suffix.
- const isSwatch=(change:typeof chosen[number])=>change.category==='Colors'&&change.property!=='border';
- const value=(change:typeof chosen[number],v:unknown)=>isSwatch(change)?<i title={display(v)} style={{backgroundColor:String(v??'transparent')}}/>:<span title={display(v)}>{display(v)}</span>;
- const shortLayer=(id:string)=>(nodes.find(n=>n.id===id)?.label||'Layer').replace(/\s*\(.*\)\s*$/,'');
+ const verb=mode==='library'?'Apply':'Copy';
  const sourceName=mode==='library'?'Studio Blue':source?.label||'source';
  const waitingForSource=mode==='source'&&!sourceId;
  function setPreviewMode(on:boolean){if(on===preview)return;setPreview(on);onEvent?.('edit_preview_toggled');onState(on?'Previewing Changes':'Choosing Action');}
@@ -102,7 +95,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    const reply=commit(proposal);
    const origin=mode==='library'?'Applied Studio Blue styles.':`Copied styles from ${source?.label||'the selected source'}.`;
    setChat(previous=>[...previous,{role:'assistant',text:`${origin} ${reply}`}]);
-   setMode(null);setCategories([]);setReviewOpen(false);
+   setMode(null);setCategories([]);
   }catch(error){setMessage((error as Error).message);}
  }
  const humanize=(value:string)=>value.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
@@ -123,21 +116,14 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    {(suggesting||suggested)&&<div className="ai-flow-suggested" onMouseEnter={()=>suggested&&onHoverSource?.(suggested.id)} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>suggested&&onHoverSource?.(suggested.id)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))onHoverSource?.(null);}}><p className="ai-flow-label">Suggested source</p>{!suggested&&suggesting?<p className="ai-flow-hint-muted" role="status">Looking for a similar layer…</p>:suggested&&<SuggestedSource node={suggested} reason={suggestionReason} onUse={applySuggestion}/>}</div>}
   </div>}
   {(mode==='library'||mode==='source'&&!!sourceId)&&<div className="ai-flow-result">
-   {mode==='source'?<>
-    <div className="ai-flow-source-group">{sourceRow}{sourceNotice&&<p className="ai-flow-status is-warning" role="status"><CircleAlert size={15} aria-hidden="true"/>{incompatible?`Can't style a ${targetType}. Pick another ${targetType}.`:issue}</p>}</div>
-   </>:<div className="ai-flow-summary"><strong>{issue||<>{alreadyMatched?'Library · ':'Style options from '}<button type="button" className="ai-library-label" onMouseEnter={()=>onHoverSource?.('screen-design-system')} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>onHoverSource?.('screen-design-system')} onBlur={()=>onHoverSource?.(null)}>{sourceName}</button></>}</strong></div>}
+   {!!changes.length?<div className="ai-flow-summary"><span>Match to <button type="button" className="ai-library-label" onMouseEnter={()=>onHoverSource?.(mode==='library'?'screen-design-system':sourceId)} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>onHoverSource?.(mode==='library'?'screen-design-system':sourceId)} onBlur={()=>onHoverSource?.(null)}>{sourceName}</button></span><button type="button" className="ai-flow-link" onClick={()=>mode==='library'?onLocateLibrary?.():repick()}>Change</button></div>:mode==='source'?<div className="ai-flow-source-group">{sourceRow}{sourceNotice&&<p className="ai-flow-status is-warning" role="status"><CircleAlert size={15} aria-hidden="true"/>{incompatible?`Can't style a ${targetType}. Pick another ${targetType}.`:issue}</p>}</div>:<div className="ai-flow-summary"><strong>{issue||<>Library · <button type="button" className="ai-library-label" onMouseEnter={()=>onHoverSource?.('screen-design-system')} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>onHoverSource?.('screen-design-system')} onBlur={()=>onHoverSource?.(null)}>{sourceName}</button></>}</strong></div>}
    {alreadyMatched&&<StylesMatched onChooseSource={()=>mode==='source'?repick():start('source')}/>}
 
    {!!changes.length&&<>
-    <div className="ai-flow-categories" role="group" aria-label="Property categories">{ACTION_CATEGORIES.map(category=>{const count=changes.filter(c=>c.category===category).length,on=categories.includes(category);return count?<button type="button" key={category} aria-pressed={on} onClick={()=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}>{on&&<Check size={13} aria-hidden="true"/>}{category} {count}</button>:null;})}</div>
-    <div className="ai-flow-check">
-     {!!chosen.length&&<details className="ai-flow-review" open={reviewOpen} onToggle={e=>setReviewOpen(e.currentTarget.open)}><summary><span>{reviewOpen?`All ${updates(chosen.length)}`:`See all ${updates(chosen.length)}`}</span><ChevronDown size={16} aria-hidden="true"/></summary><div className="ai-flow-details">
-      {chosen.map(change=>{const label=fieldLabels[change.property]||change.property,layer=shortLayer(change.targetId);return <div className="ai-flow-change" key={change.id}><span className="ai-flow-change-label" title={multipleTargets?`${layer} · ${label}`:label}>{multipleTargets?`${layer} · ${label}`:label}</span><span className="ai-flow-change-values">{value(change,change.before)}<b aria-label="to">→</b>{value(change,change.after)}</span></div>;})}
-     </div></details>}
-     <button type="button" className={`ai-flow-preview-toggle ${preview?'is-on':''}`} role="switch" aria-checked={preview} disabled={!chosen.length} onClick={()=>setPreviewMode(!preview)}><span>Preview on canvas</span><span className="ai-flow-switch-track" aria-hidden="true"><i/></span></button>
-    </div>
+    <StyleCategoryRows changes={changes} categories={categories} nodes={nodes} onToggle={category=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}/>
+    <CanvasComparison preview={preview} empty={!chosen.length} onChange={setPreviewMode}/>
    </>}
-   {(!!changes.length||!!issue)&&<div className="ai-flow-footer">{!!changes.length&&<button type="button" className="ai-flow-primary" disabled={!!issue} onClick={applyChosen}>{verb} styles</button>}<button type="button" className="ai-flow-ghost" onClick={dismiss}>Dismiss</button></div>}
+   {(!!changes.length||!!issue)&&<div className="ai-flow-footer">{!!changes.length&&<button type="button" className="ai-flow-primary" disabled={!!issue} onClick={applyChosen}>{verb} {chosen.length} {chosen.length===1?'style':'styles'}</button>}<button type="button" className="ai-flow-ghost" onClick={dismiss}>Dismiss</button></div>}
    {needCategory&&<p className="ai-flow-hint" role="status">Turn on at least one category</p>}
   </div>}
   {message&&<p className="ai-flow-hint" role="status">{message}</p>}
