@@ -179,3 +179,23 @@ Each batch is one commit, checked in the preview.
 5. **Compare and match.** Type scale, no uppercase, no 700 weights, buttons.
 6. **Wording.** The strings in section 4.
 7. **Cleanup.** Merge the repeated selectors and remove `!important` where it's no longer needed. No visual change.
+
+---
+
+## 7. Progress (2026-12-09)
+
+| Batch | Commit | Status |
+| --- | --- | --- |
+| 1. Tokens: slate greys, borders, surfaces, link, one shadow | 0106703 | Done |
+| 2. Inspector property sections | 0106703 | Done |
+| 3. Buttons, segmented controls, text boxes | f0587a5 | Done |
+| 4. Floating panels: frame, titles, body text | f0587a5 | Done |
+| 5. Compare and match | 63336db | Done |
+| 6. Wording | 63336db | Done |
+| 7. Cleanup | see below | Partly done |
+
+**Cleanup notes:**
+- **Removed:** 346 declarations that could never apply (an earlier declaration overridden by a later rule with the identical selector, in the same media context, with the same `!important` status), and 36 rules left empty.
+- **Verified:** each element's full computed style was compared before and after in five states (idle, card selected, Match library, interpretation panel, share panel), 6,697 elements in total. There were 0 differences.
+- **Not done:** merging selectors that are still defined in several places (69 now) and removing the 21 `!important` declarations. Neither is provably free of visual change by automated checks, because moving a rule changes which rule wins. Each would need a manual review area by area.
+- **Ongoing:** new styles should use the `--sr-*` tokens and go in the existing rule for that selector, not a new block at the end of the file.
