@@ -2388,3 +2388,44 @@ button.primary-action,
 .sender-share-popover .share-locate {color:var(--sr-link);font-size:var(--sr-text-md);}
 .sender-share-popover .share-form-footer .quick-more-options {font-size:var(--sr-text-md);color:var(--sr-text-secondary);}
 .help-dialog {font-size:var(--sr-text-md);color:var(--sr-text);}
+
+/* Batch 5 (docs/UI_AUDIT.md): Compare and match on the shared scale. Body 12px, secondary 11px, no 700 weights. */
+.unified-reference-workflow button {min-height:var(--sr-control-h);padding:7px 12px;border:1px solid var(--sr-border-strong);border-radius:var(--sr-radius-md);font-size:var(--sr-text-md);font-weight:500;color:var(--sr-text);}
+.unified-reference-workflow button:hover:not(:disabled) {background:var(--sr-surface-hover);}
+.unified-reference-workflow .reference-swap {min-height:0;padding:3px;border:0;color:var(--sr-link);}
+.unified-reference-workflow .reference-share-action {min-height:0;border:0;font-size:var(--sr-text-md);color:var(--sr-text-secondary);}
+.reference-role-card {border-color:var(--sr-border);border-radius:var(--sr-radius-md);background:var(--sr-surface-muted);}
+.reference-role-card.is-reference {background:var(--sr-accent-soft);border-color:var(--sr-accent-border);}
+.reference-role-card header {font-size:var(--sr-text-sm);font-weight:600;color:var(--sr-text-secondary);}
+.reference-role-card header small,
+.reference-role-card>small,
+.reference-role-screen {font-size:var(--sr-text-sm);}
+.reference-role-card>strong {font-size:var(--sr-text-md);font-weight:600;color:var(--sr-text-strong);}
+.reference-property-values small,
+.reference-row-recommendation,
+.reference-property-selection>header small,
+.reference-workflow-footer>p,
+.reference-all-properties>summary,
+.unified-reference-preview .confirmation-note,
+.resolution-count,
+.difference-info,
+.difference-more,
+.difference-groups small,
+.property-comparison > summary span,
+.property-comparison > details > summary,
+.property-comparison > .incomplete-properties > summary,
+.reference-preview-card header p,
+.reference-preview-card small,
+.reference-preview-tiles figcaption,
+.comparison-scroll th small,
+.edit-plan-review header small {font-size:var(--sr-text-sm);}
+.comparison-scroll table,
+.visual-properties .comparison-scroll table {font-size:var(--sr-text-sm);}
+.reference-all-table-scroll thead th {font-size:var(--sr-text-sm);font-weight:600;color:var(--sr-text-secondary);}
+.reference-all-table-scroll tbody th,
+.reference-all-table-scroll thead th:first-child,
+.edit-plan-review header small {font-weight:600;}
+.reference-all-table-scroll table {font-size:var(--sr-text-sm);}
+.reference-ai-status {font-size:var(--sr-text-sm);}
+.unified-reference-workflow .reference-ai-status button {min-height:0;padding:2px 4px;border:0;color:var(--sr-link);font-size:var(--sr-text-sm);}
+.reference-property-heading strong,.reference-property-heading b,.reference-property-heading span {font-weight:600;}

@@ -12,7 +12,7 @@ test('interpretations, scope segments and AI input are immediately available wit
  assert.doesNotMatch(html,/<select|>Review<|>Refine with AI<|>Use 8 objects</);
  for(const label of ['Drawn area','This screen','All screens','Product cards','Product titles'])assert.ok(html.includes(label));
  assert.match(html,/aria-label="Refine reference with AI"/);assert.match(html,/Keep this draft/);
- assert.match(html,/8 objects/);assert.doesNotMatch(html,/aria-expanded|type="checkbox"|Add object|Reset|Edit 8 selected objects/);
+ assert.match(html,/8 layers/);assert.doesNotMatch(html,/aria-expanded|type="checkbox"|Add object|Reset|Edit 8 selected objects/);
  assert.doesNotMatch(html,/Object details/);assert.equal(requests,0);
 });
 test('empty evidence stays recoverable and exposes no invalid continuation',()=>{

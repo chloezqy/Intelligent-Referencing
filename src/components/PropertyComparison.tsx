@@ -33,7 +33,7 @@ export default function PropertyComparison({selectedKeys=[],onSelectedKeys,conte
    return <section className="visual-properties" aria-label="Comparison details">
     <header><h4>Comparison details</h4><span>{comparison.elements.length<2?'One selection':different.length?`${different.length} recorded ${different.length===1?'difference':'differences'}`:unknown.length||comparison.missingIds.length?'Partial comparison':'Recorded values match'}</span></header>
     {onSelectedKeys&&ai.message&&ai.retryable&&<button type="button" onClick={ai.request}>Retry AI</button>}
-    {onSelectedKeys&&(ai.loading||ai.message)&&<div className="comparison-analysis" role="status">{ai.loading?<small>Analyzing differences…</small>:<p className="subtle">{ai.message}</p>}</div>}
+    {onSelectedKeys&&(ai.loading||ai.message)&&<div className="comparison-analysis" role="status">{ai.loading?<small>Understanding your selection…</small>:<p className="subtle">{ai.message}</p>}</div>}
     {summary.rows.length?<ul className="visual-differences">{summary.rows.map(({row,groups})=>{
      const Icon=icons[row.key]||Square;
      const recommendation=ai.results.find(r=>r.key===row.key)||recommendations.find(r=>r.key===row.key);

@@ -14,7 +14,7 @@ test('reference chat shares AI Actions bubbles, preserves conversation and rende
  const html=renderToStaticMarkup(React.createElement(ReferenceAIChat,{...props,messages,loading:true,input:'unsent draft'}));
  assert.match(html,/role="log" aria-label="AI reference conversation"/);
  assert.equal((html.match(/ai-edit-message is-user/g)||[]).length,2);assert.match(html,/ai-edit-message is-assistant/);
- assert.match(html,/Thinking…/);assert.match(html,/aria-label="Stop generating"/);assert.match(html,/unsent draft/);
+ assert.match(html,/Understanding your selection…/);assert.match(html,/aria-label="Stop generating"/);assert.match(html,/unsent draft/);
  assert.doesNotMatch(html,/Previous request|aria-label="Send refinement"/);
  const idle=renderToStaticMarkup(React.createElement(ReferenceAIChat,props));
  assert.doesNotMatch(idle,/role="log"|Thinking|Stop generating/);assert.match(idle,/aria-label="Send refinement"/);

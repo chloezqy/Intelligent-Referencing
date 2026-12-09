@@ -510,7 +510,7 @@ export default function Canvas({
       const interpretation=candidateInterpretation(next);setActiveInterpretation(interpretation);
       if(pendingScopeFit.current&&membership){const ids=resolveMembership(membership,interpretation.selectedIds,nodes).selectedIds,box=getBoundingBox(ids,nodes);if(box)setTransform(fitBounds(box,viewport.width,viewport.height));}
     }
-    if(draftRef&&!next&&!activeInterpretation&&!ai.candidates.length)setActiveInterpretation({id:'local-empty',label:'Selected objects',description:'',reasoning:'',source:'rule-based',scope:draftRef.scope,selectedIds:[],exemplarIds:[],inferredIds:[],confidence:'medium'});
+    if(draftRef&&!next&&!activeInterpretation&&!ai.candidates.length)setActiveInterpretation({id:'local-empty',label:'Selected layers',description:'',reasoning:'',source:'rule-based',scope:draftRef.scope,selectedIds:[],exemplarIds:[],inferredIds:[],confidence:'medium'});
     pendingScopeFit.current=false;
   },[ai.key,!!draftRef,activeInterpretation?.id]);
   useEffect(()=>{if(!adjustOpen)setHoveredScope(null);},[adjustOpen]);
