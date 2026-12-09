@@ -1468,60 +1468,16 @@ button:disabled { opacity:.45; }
 .comparison-next-steps .resolution-action button.primary-action:hover:not(:disabled) {background:#0788e5;}
 
 /* One continuous, direction-aware referencing task. */
-.unified-reference-workflow {height:100%;min-height:0;display:flex;flex-direction:column;background:white;font-size:12px;color:var(--sr-text);}
-.unified-reference-content {min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px;scrollbar-gutter:stable;}
-.unified-reference-workflow button { background:#fff;cursor:pointer; }
-.unified-reference-workflow button:disabled {opacity:.45;cursor:not-allowed;}
-.unified-reference-workflow :is(button,input,summary):focus-visible {outline:2px solid var(--sr-accent);outline-offset:2px;}
-.reference-role-pair { display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:4px;align-items:stretch; }
-.reference-role-card { display:flex;flex-direction:column;min-width:0;border:1px solid #dfe6eb;padding:8px;gap:7px; }
-.reference-role-card header { display:flex;flex-wrap:wrap;gap:3px; }
-.reference-role-card header small {color:var(--sr-text-muted);font-weight:400;}
-.reference-role-thumbnails {display:flex;justify-content:center;align-items:center;gap:4px;min-height:72px;height:82px;}
-.reference-role-thumbnails .element-preview {min-width:0;width:100%;height:100%;max-height:82px;}
-.reference-role-card>strong { line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:auto; }
-.reference-role-card>small {color:var(--sr-text-muted);font-size:9px;}
-.unified-reference-workflow .reference-swap { align-self:center;background:transparent; }
-.reference-property-selection>header {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;}
-.reference-property-selection h3 { font-weight:600;margin:0; }
-.reference-property-selection>header small {font-size:10px;color:var(--sr-text-muted);}
-.reference-property-row { display:block;border:1px solid #dee7ed;border-radius:8px;cursor:pointer; }
-.reference-property-row:hover {border-color:#a8cce6;}
-.reference-property-row.is-selected {background:var(--sr-accent-soft);border-color:var(--sr-accent-border);}
-.reference-property-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;}
-.reference-property-heading input { appearance:none;position:relative;flex:0 0 18px;margin:0;border:1px solid #c7d3dc;background:white;cursor:pointer; }
-.reference-property-heading input:checked::after { content:'';position:absolute;width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg); }
-.reference-property-values { display:grid; }
-.reference-property-values>div {display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:11px;}
-.reference-property-values small {font-size:9px;color:var(--sr-text-muted);}
-.reference-recorded-value i {display:inline-block;vertical-align:-2px;width:12px;height:12px;border:1px solid #cdd9e2;border-radius:3px;margin-right:4px;}
-.reference-row-recommendation {display:flex;align-items:center;gap:3px;font-size:9px;line-height:1.4;color:var(--sr-text-muted);margin-top:8px;}
 .reference-type-samples {display:flex;justify-content:space-around;padding-top:8px;}
 .reference-ai-status { display:flex;align-items:center;gap:4px;color:var(--sr-text-muted);margin:6px 0; }
 .reference-ai-status button {border:0;padding:2px 4px;color:var(--sr-accent);}
 .reference-other-differences,.reference-sharing {border-top:1px solid #e2e9ee;margin-top:14px;padding-top:12px;}
-.unified-reference-content summary {cursor:pointer;font-size:11px;line-height:1.5;}
 .reference-readonly-row {padding:8px 0;border-bottom:1px solid #eaf0f4;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere;}
 .reference-readonly-row small {font-size:10px;color:var(--sr-text-muted);}
-.unified-reference-preview {border:0;border-top:1px solid #e2e9ee;border-radius:0;background:transparent;margin-top:14px;padding-top:12px;overflow:hidden;}
-.unified-reference-preview .comparison-confirmation { background:transparent;border:0; }
-.unified-reference-preview .comparison-before-after>div {background:#fff;}
-.unified-reference-preview [data-preview-appearance="after"] {border-color:#deeaf2;}
-.unified-reference-preview .comparison-before-after .element-preview {max-height:130px;}
-.unified-reference-preview .confirmation-note {font-size:10px;line-height:1.4;}
-.reference-history {display:flex;justify-content:flex-end;gap:6px;margin-top:14px;}
 .reference-feedback {font-size:11px;line-height:1.4;color:#426e8c;}
-.reference-workflow-footer { align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;border-top:1px solid #dce7ef;background:#fff; }
 .reference-preview-actions {display:flex;justify-content:flex-end;padding:0 10px 12px;gap:8px;}
 .reference-sharing>h3 {font-size:12px;font-weight:500;color:#5e87a5;margin:0 0 16px;}
-.unified-reference-workflow .reference-preview-actions .primary-action {background:var(--sr-accent);color:#fff;border-color:var(--sr-accent);white-space:nowrap;}
 .reference-preview-actions .primary-action:hover:not(:disabled) {background:#0788e5;}
-.unified-reference-share-form label {display:block;font-size:11px;margin:10px 0;}
-.unified-reference-share-form textarea,.unified-reference-share-form input[type=text] {width:100%;border:1px solid #d5dfe6;border-radius:6px;padding:8px;font-size:11px;}
-.unified-reference-share-form textarea {min-height:64px;}
-.unified-reference-share-form .invite-now {display:flex;align-items:center;gap:6px;}
-.reference-role-thumbnail {display:flex;min-width:0;flex:1;height:100%;align-items:center;justify-content:center;}
-.unified-reference-workflow {container-type:inline-size;}
 
 
 /* Shared AI identity and a useful page-level empty state. */
@@ -1621,60 +1577,17 @@ button:disabled { opacity:.45; }
 .is-panel-dragging [data-panel-drag-handle]{cursor:grabbing}
 .is-panel-dragging{user-select:none}
 /* Compare & match keeps the task controls above a persistent primary footer. */
-.reference-role-pair{margin-bottom:14px}
-.reference-property-selection h3{font-size:13px}
-.reference-property-row{padding:9px;margin:7px 0}
-.reference-property-values{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:5px;margin-top:7px;align-items:center}
 .property-transfer-arrow{color:var(--sr-text-muted);text-align:center}
-.reference-property-values>div:first-child small{color:var(--sr-text-muted)}
-.reference-row-recommendation.suggested{color:var(--sr-text-muted)}
-.reference-other-actions>h3{font-size:10px;font-weight:500;color:var(--sr-text-muted);margin:0 0 5px}
-.unified-reference-workflow .reference-share-action{ display:flex;align-items:center;gap:7px;width:100%;padding:9px 3px;background:transparent;border-radius:4px;text-align:left;list-style:none; }
-.reference-other-actions summary::-webkit-details-marker{display:none}
-.reference-other-actions summary>span,.reference-share-action>span{flex:1}
-.reference-other-actions details[open]>summary>svg:last-child{transform:rotate(90deg)}
-.reference-other-actions summary:hover,.unified-reference-workflow .reference-share-action:hover{background:#f5f7f9}
-.reference-workflow-footer{display:block;padding:10px 12px}
-.reference-workflow-footer>p{font-size:10px;color:var(--sr-text-secondary);margin:0 0 8px;line-height:1.4}
-.reference-workflow-footer>div{display:flex;gap:7px;align-items:stretch}
-.unified-reference-workflow .reference-workflow-footer .primary-action{flex:1;background:var(--sr-accent);color:white;border-color:var(--sr-accent);font-weight:600;padding:9px}
-.unified-reference-workflow .reference-workflow-footer .primary-action:hover:not(:disabled){background:#0788e5}
-body:has(.unified-reference-workflow) .figma-help{bottom:108px}
 /* Secondary comparison data stays available in one quiet disclosure. */
-.reference-role-screen{font-size:9px;color:var(--sr-text-muted);line-height:1.35}
-.reference-all-properties{margin-top:12px}
-.reference-all-properties>summary{color:var(--sr-text-muted);font-size:10px;padding:4px 0}
-.reference-all-table-scroll{max-width:100%;overflow-x:auto;margin-top:7px}
-.reference-all-table-scroll table{ width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.4; }
-.reference-all-table-scroll th,.reference-all-table-scroll td{padding:6px 4px;vertical-align:top;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid #eef1f3}
-.reference-all-table-scroll th:first-child{width:30%}
-.reference-all-table-scroll .reference-recorded-value{display:block}
 /* Make compatible property choices the primary visual group. */
-.reference-property-selection{background:transparent;border:0;border-radius:0;padding:0;margin-top:14px}
-.reference-property-selection .reference-property-row{ border-bottom:1px solid #e8edf1; }
-.reference-property-selection .reference-property-row.is-selected{ border-bottom-color:var(--sr-accent-border); }
-.reference-property-selection .reference-property-row:hover{background:#f7fafc}
-.reference-property-selection .reference-property-row.is-selected:hover{background:#f1f7fc}
-.reference-property-selection .reference-all-properties{margin-top:10px}
 .reference-property-details {margin-top:14px;padding-top:11px;border-top:1px solid #e2e9ee}
 .reference-property-details>summary {display:flex;justify-content:space-between;align-items:center;color:var(--sr-text-secondary);font-size:11px;cursor:pointer;list-style:none}
 .reference-property-details>summary::-webkit-details-marker {display:none}
 .reference-property-details>summary::after {content:'+';font-size:14px;color:var(--sr-text-muted)}
 .reference-property-details[open]>summary::after {content:'−'}
 .reference-property-details .visual-properties {margin-top:10px}
-.unified-reference-preview .comparison-confirmation {padding:2px 0;margin:0}
-.reference-other-actions{border-top:1px solid #e0e7ed;margin-top:16px;padding-top:16px;background:#fff}
 /* Compare details: emphasize property labels and clarify preview direction. */
-.reference-all-table-scroll tbody th{font-weight:700;color:#176da8}
-.reference-all-table-scroll thead th:first-child{font-weight:700;color:#176da8}
-.unified-reference-preview .comparison-before-after{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:6px}
-.unified-reference-preview .comparison-before-after::before{content:'→';grid-column:2;grid-row:1;align-self:center;justify-self:center;color:#668aa5;font-size:14px}
-.unified-reference-preview .comparison-before-after>div:first-child{grid-column:1;grid-row:1}
-.unified-reference-preview .comparison-before-after>div:last-child{grid-column:3;grid-row:1}
-.unified-reference-preview .confirmation-changes>li:last-child{border-bottom:0}
-.unified-reference-preview .confirmation-changes{margin-bottom:0}
 
-.unified-reference-preview .comparison-confirmation>.confirmation-change-title{display:none}
 /* Figma-style reference markers: one pointed body and an inset sender initial. */
 .reference-pin{width:24px;min-width:24px;height:24px;padding:3px;border:0;border-radius:50% 50% 50% 0;background:#30363c;box-shadow:0 2px 5px #0003;outline:none}
 .reference-pin .pin-avatar{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--participant-color);color:#fff;font-size:9px;font-weight:600;line-height:1}
@@ -1803,8 +1716,6 @@ button.primary-action,
 .selection-share-footer .primary-action,
 .comparison-next-steps button.primary-action,
 .comparison-next-steps .resolution-action button.primary-action,
-.unified-reference-workflow .reference-preview-actions .primary-action,
-.unified-reference-workflow .reference-workflow-footer .primary-action,
 .sender-share-popover .share-form-footer .primary-action,
 .interpretation-adjustments .confirm-reference,
 .review-focus-actions>button.accept-interpretation,
@@ -1819,8 +1730,6 @@ button.primary-action,
 .editing-toolbar .primary-action,.ai-interpretations .primary-action,
 .selection-share-footer .primary-action,
 .comparison-next-steps button.primary-action,
-.unified-reference-workflow .reference-preview-actions .primary-action,
-.unified-reference-workflow .reference-workflow-footer .primary-action,
 .sender-share-popover .share-form-footer .primary-action,
 .interpretation-adjustments .confirm-reference,
 .review-focus-actions>button.accept-interpretation { padding:7px 14px; }
@@ -1953,7 +1862,7 @@ button.primary-action,
 .design-ai-actions .ai-flow-user { white-space:normal; }
 .design-ai-actions .ai-flow-summary {line-height:1.5;}
 
-/* Pick source: waiting for a layer */
+/* Match a layer: waiting for a layer */
 .design-ai-actions .ai-flow-dropzone { flex-direction:column; }
 .design-ai-actions .ai-flow-dropzone svg { margin-bottom:6px; }
 .design-ai-actions .ai-flow-or { margin:0;text-align:center;font-size:12px;color:var(--ai-muted); }
@@ -1984,7 +1893,7 @@ button.primary-action,
   .design-ai-actions .ai-flow-preview { flex-direction:column;align-items:stretch;gap:6px; }
 }
 
-/* Pick source: chosen source row and its status (already match / not compatible) */
+/* Match a layer: chosen source row and its status (already match / not compatible) */
 .design-ai-actions .ai-flow-source-group { display:flex;flex-direction:column;gap:6px;min-width:0; }
 .design-ai-actions .ai-flow-source-row { display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border:1px solid #dfe6ec;border-radius:8px;background:#fff; }
 .design-ai-actions .ai-flow-source-row.is-warning { border-color:#e9b45a;background:#fffaf1; }
@@ -2002,7 +1911,7 @@ button.primary-action,
 .design-ai-actions .ai-flow-result>.ai-flow-secondary { padding:9px;border-color:#cdd8e1;border-radius:9px;text-align:center; }
 .source-outline.is-candidate{opacity:.75;}
 
-/* Pick source: suggestion, list link and "Copy from" level switcher */
+/* Match a layer: suggestion, list link and "Copy from" level switcher */
 .design-ai-actions .ai-flow-label { margin:0 0 6px;font-size:12px;color:var(--sr-text-muted); }
 .design-ai-actions .ai-flow-hint-muted { margin:0;font-size:12px;color:var(--sr-text-muted); }
 .design-ai-actions .ai-flow-list-link { align-self:center;margin-top:-4px; }
@@ -2047,11 +1956,7 @@ button.primary-action,
  .interpretation-composer button,.design-ai-actions .ai-command button,.comment-thread .conversation-reply-field>button {transition:none;}
 }
 
-/* Compare and match: status lines (same colors as the Pick source status) */
-.reference-status { display:flex;gap:6px;align-items:flex-start;margin:12px 0;font-size:12px;line-height:1.45; }
-.reference-status svg { flex:none;margin-top:1px; }
-.reference-status.is-match { color:#2c6b45; }
-.reference-status.is-mismatch { color:#8a5a10; }
+/* Compare and match: status lines (same colors as the Match a layer status) */
 
 /* One send affordance across composers: blue when ready, neutral when empty. */
 .interpretation-composer button:not(:disabled),
@@ -2209,16 +2114,8 @@ button.primary-action,
 .design-ai-actions .ai-category-row:focus-visible,.design-ai-actions .ai-canvas-segments button:focus-visible {outline:2px solid #0d99ff;outline-offset:2px;}
 
 /* Shared property selection treatment: library, source, and design reference. */
-.design-ai-actions .ai-category-row:hover,
-.reference-property-selection .reference-property-row:hover {background:#f3f6f9;}
-.design-ai-actions .ai-category-row[aria-checked=true]:hover,
-.reference-property-selection .reference-property-row.is-selected:hover {background:#deecfb;}
-.reference-property-selection .reference-property-row {background:#fff;border:1px solid transparent;border-radius:7px;padding:9px;margin:7px 0;box-shadow:none;}
-.reference-property-selection .reference-property-row.is-selected {background:#E7F1FC;border-color:transparent;}
-.reference-property-heading input {width:16px;height:16px;flex-basis:16px;border-radius:3px;border-color:#c3ccd3;box-shadow:none;}
-.reference-property-heading input:checked {background:var(--sr-accent);border-color:var(--sr-accent);}
-.reference-property-heading input:checked::after {left:4px;top:1px;}
-.reference-property-heading input:focus-visible {outline:2px solid var(--sr-accent);outline-offset:2px;}
+.design-ai-actions .ai-category-row:hover {background:#f3f6f9;}
+.design-ai-actions .ai-category-row[aria-checked=true]:hover {background:#deecfb;}
 
 /* Batch 2 (docs/UI_AUDIT.md): inspector property sections use the shared scale so they match AI actions.
    12px body, 11px secondary, 12px/600 section titles, nothing below 10px, slate surfaces. */
@@ -2345,23 +2242,6 @@ button.primary-action,
 .help-dialog {font-size:var(--sr-text-md);color:var(--sr-text);}
 
 /* Batch 5 (docs/UI_AUDIT.md): Compare and match on the shared scale. Body 12px, secondary 11px, no 700 weights. */
-.unified-reference-workflow button {min-height:var(--sr-control-h);padding:7px 12px;border:1px solid var(--sr-border-strong);border-radius:var(--sr-radius-md);font-size:var(--sr-text-md);font-weight:500;color:var(--sr-text);}
-.unified-reference-workflow button:hover:not(:disabled) {background:var(--sr-surface-hover);}
-.unified-reference-workflow .reference-swap {min-height:0;padding:3px;border:0;color:var(--sr-link);}
-.unified-reference-workflow .reference-share-action {min-height:0;border:0;font-size:var(--sr-text-md);color:var(--sr-text-secondary);}
-.reference-role-card {border-color:var(--sr-border);border-radius:var(--sr-radius-md);background:var(--sr-surface-muted);}
-.reference-role-card.is-reference {background:var(--sr-accent-soft);border-color:var(--sr-accent-border);}
-.reference-role-card header {font-size:var(--sr-text-sm);font-weight:600;color:var(--sr-text-secondary);}
-.reference-role-card header small,
-.reference-role-card>small,
-.reference-role-screen {font-size:var(--sr-text-sm);}
-.reference-role-card>strong {font-size:var(--sr-text-md);font-weight:600;color:var(--sr-text-strong);}
-.reference-property-values small,
-.reference-row-recommendation,
-.reference-property-selection>header small,
-.reference-workflow-footer>p,
-.reference-all-properties>summary,
-.unified-reference-preview .confirmation-note,
 .resolution-count,
 .difference-info,
 .difference-more,
@@ -2376,11 +2256,24 @@ button.primary-action,
 .edit-plan-review header small {font-size:var(--sr-text-sm);}
 .comparison-scroll table,
 .visual-properties .comparison-scroll table {font-size:var(--sr-text-sm);}
-.reference-all-table-scroll thead th {font-size:var(--sr-text-sm);font-weight:600;color:var(--sr-text-secondary);}
-.reference-all-table-scroll tbody th,
-.reference-all-table-scroll thead th:first-child,
 .edit-plan-review header small {font-weight:600;}
-.reference-all-table-scroll table {font-size:var(--sr-text-sm);}
 .reference-ai-status {font-size:var(--sr-text-sm);}
-.unified-reference-workflow .reference-ai-status button {min-height:0;padding:2px 4px;border:0;color:var(--sr-link);font-size:var(--sr-text-sm);}
-.reference-property-heading strong,.reference-property-heading b,.reference-property-heading span {font-weight:600;}
+
+.design-ai-actions .ai-pair-chips {display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:5px;align-items:center;outline:none;}
+.design-ai-actions .ai-pair-chips:focus-visible {outline:2px solid var(--sr-accent);outline-offset:3px;border-radius:6px;}
+.ai-pair-chip {display:flex;gap:5px;align-items:center;min-width:0;background:#fff;border:1px solid #e1e7ec;border-radius:7px;padding:6px;}
+.ai-pair-chip.is-from {background:#f3f8fc;border-color:#c6dcee;}
+.ai-pair-chip>span:last-child {min-width:0;display:flex;flex-direction:column;}
+.ai-pair-chip small {font-size:11px;color:#83909a;line-height:1.3;}
+.ai-pair-chip strong {font-size:12px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ai-pair-thumbnail {width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.ai-pair-thumbnail>svg {max-width:100%;max-height:100%;}
+.design-ai-actions .ai-pair-chips>button {width:26px;height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#617b8d;}
+.design-ai-actions .ai-pair-chips>button:hover {background:#e7f1fc;}
+.ai-pair-mismatch {display:flex;align-items:flex-start;gap:5px;margin:0;font-size:11px;color:#946a24;line-height:1.4;}
+.ai-pair-mismatch svg {flex:none;margin-top:1px;}
+.design-ai-actions .ai-pair-share {display:flex;justify-content:center;align-items:center;gap:5px;border:0;padding:3px;background:none;color:#3f78a8;font-size:12px;}
+.design-ai-actions .ai-pair-share:hover {text-decoration:underline;}
+.ai-pair-ai-status {display:flex;align-items:center;gap:5px;font-size:11px;color:#83909a;}
+.design-ai-actions .ai-pair-ai-status button {border:0;background:none;color:#3f78a8;padding:0;font-size:11px;}
+.ai-category-size {display:block;box-sizing:border-box;border:1.5px solid #6b7882;border-radius:2px;}

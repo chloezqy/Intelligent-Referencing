@@ -6,7 +6,6 @@ import {Crosshair,Share2,ChevronRight,Settings2} from 'lucide-react';
 import {ElementPreview} from './ReferencePreviewCard';
 import ShareRecipients from './ShareRecipients';
 import type {UserId} from '../collaboration';
-import {referenceSharingContext,type ReferenceShareDetails} from '../unifiedReference';
 import ReferenceSharingControls from './ReferenceSharingControls';
 import {createPortal} from 'react-dom';
 import type {CollaborationClient} from '../collaborationClient';
@@ -20,7 +19,7 @@ import { requestId } from '../useCollaboration';
 import { sharePopoverLayout, shareActionLabel, referencePinPosition } from '../referencePresentation';
 import PropertyComparison from './PropertyComparison';
 import {userName} from '../collaboration';
-interface Props {comparisonComposer?:boolean;renderReferenceWorkflow?:(sharing:(details:ReferenceShareDetails)=>React.ReactNode)=>React.ReactNode;comparisonKeys?:string[];onComparisonKeys?:(keys:string[])=>void;onPickSecond?:()=>void;documentNodes?:UIElement[];editingContent?:React.ReactNode;
+interface Props {comparisonComposer?:boolean;comparisonKeys?:string[];onComparisonKeys?:(keys:string[])=>void;onPickSecond?:()=>void;documentNodes?:UIElement[];editingContent?:React.ReactNode;
  inspectorHost?:HTMLElement|null; inspector?:boolean;
   onDesignReference:(value:DesignReference)=>void;onComparisonPurpose:(value:string)=>void;onRefreshComparison:()=>void;comparisonChanged:boolean;
   draft:ReferenceDraft; nodes:UIElement[]; camera:CanvasTransform;
@@ -30,9 +29,8 @@ interface Props {comparisonComposer?:boolean;renderReferenceWorkflow?:(sharing:(
   onRoom:()=>void; onLocate:()=>void;
 }
 export default function SharePopover(props:Props){
- const {renderReferenceWorkflow,comparisonKeys,onComparisonKeys,onPickSecond,documentNodes,editingContent,inspector=false,inspectorHost,onDesignReference,onComparisonPurpose,onRefreshComparison,comparisonChanged,draft,nodes,camera,collaboration:c,visible,onVisible,note,intent,onNote,onIntent,onCancel,onShared,onRoom,onLocate,comparisonComposer=false}=props;
+ const {comparisonKeys,onComparisonKeys,onPickSecond,documentNodes,editingContent,inspector=false,inspectorHost,onDesignReference,onComparisonPurpose,onRefreshComparison,comparisonChanged,draft,nodes,camera,collaboration:c,visible,onVisible,note,intent,onNote,onIntent,onCancel,onShared,onRoom,onLocate,comparisonComposer=false}=props;
  const [moreOptions,setMoreOptions]=useState(false);
- const [comparisonShare,setComparisonShare]=useState<ReferenceShareDetails|null>(null);
   const [dragPanel,setDragPanel]=useState<HTMLDivElement|null>(null);
   const host=useRef<HTMLDivElement>(null),popup=useRef<HTMLDivElement>(null),pin=useRef<HTMLButtonElement>(null);
  const bindDragPanel=useCallback((element:HTMLDivElement|null)=>{popup.current=element;setDragPanel(element);},[]);
@@ -66,7 +64,7 @@ export default function SharePopover(props:Props){
 
   const sharingControls=<ReferenceSharingControls senderAssistance={!inspector} comparison={!!draft.comparison} inspector={inspector} c={c} note={note} intent={intent} onNote={onNote} onIntent={onIntent} nodes={documentNodes||nodes} elementIds={draft.elementIds}/>;
   const submitButton=<button className="primary-action" disabled={!inspector&&!chosenRecipients.length||inspector&&!intent.trim()||c.busy||!c.connected||!c.room||c.room.members.length<2||!!draft.comparison&&(!draft.comparison.purpose.trim()||draft.comparison.purpose===DESIGN_REFERENCE_PURPOSE&&!draft.comparison.designReference?.properties.length)} type="submit">{c.busy?'Sending…':inspector&&draft.comparison?'Share comparison':'Send reference'}</button>;
-  if(inspector&&renderReferenceWorkflow)return <>{visible&&inspectorHost?createPortal(renderReferenceWorkflow(details=><button type="button" className="reference-share-action" onClick={()=>setComparisonShare(details)}><Share2 size={14}/><span>Share comparison</span><ChevronRight size={13}/></button>),inspectorHost):null}{comparisonShare&&<SharePopover {...props} comparisonComposer inspector={false} inspectorHost={undefined} renderReferenceWorkflow={undefined} visible draft={{...draft,comparison:referenceSharingContext(draft.comparison!,comparisonShare)}} onVisible={open=>{if(!open)setComparisonShare(null);}} onCancel={()=>setComparisonShare(null)} onShared={()=>setComparisonShare(null)}/>}</>;
+
 
   const content=<div ref={host} className={inspector?'inspector-share-host':'draft-share-layer absolute inset-0 pointer-events-none'} onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
     {!inspector&&!visible&&layout&&<button ref={pin} type="button" className={`reference-pin share-draft-pin user-${c.session?.userId||'A'} pointer-events-auto`} style={referencePinPosition(layout.pin,viewport)} title={`${label} · Unsent request`} aria-label={`Open ${label} popup`} aria-expanded={visible} aria-haspopup="dialog" onClick={()=>onVisible(!visible)}><span className="pin-avatar" aria-hidden="true">+</span></button>}

@@ -10,7 +10,9 @@ import {localComparison} from './comparisonSides';
 import {referenceProperties,unifiedReferenceProposal,unifiedPatches,referenceSharingContext} from './unifiedReference';
 import {applyPatches,validatePatches} from './editing';
 import {tokenFacts,type TokenSuggestion} from './designSystemReferencing';
-import UnifiedReferenceWorkflow from './components/UnifiedReferenceWorkflow';
+import PairStyleMatch from './components/PairStyleMatch';
+import {pairStyleFacts,defaultPairKeys} from './pairStyleMatching';
+import {ruleBasedRecommendations} from './comparisonRecommendations';
 const pair=(nodes=MOCK_NODES)=>localComparison('A',['hc1','sc2'],'unified',nodes);
 const noop=()=>{};
 test('Only recorded compatible differing properties transfer; content stays informational',()=>{
@@ -50,20 +52,15 @@ test('Groups retain read-only comparison; one reference supports multiple indepe
  assert.equal(referenceProperties(same,MOCK_NODES,'A').transferable.length,0);
  assert.ok(referenceProperties(same,MOCK_NODES,'A').other.length);
 });
-test('Unified presentation has no purpose modes, Resolve or duplicated preview controls',()=>{
- const html=renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context:pair(),nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>React.createElement('span',null,'Sharing controls')}));
- assert.match(html,/Properties to match/);assert.match(html,/Reference Layer A/);assert.match(html,/Target Layer B/);assert.match(html,/Swap reference and target/);
- assert.match(html,/View all properties/);assert.doesNotMatch(html,/Find library matches|Library overrides|reference-library-assistance/);assert.match(html,/Other actions/);assert.match(html,/<h3>Other actions<\/h3><span>Sharing controls<\/span><\/section>/,"Share comparison is the only other action");
- assert.doesNotMatch(html,/Comparison purpose|Resolve selected differences|Next steps|type="radio"|>Preview changes<|checked=""|Choose which design properties|Optional assistance|These differences remain unchanged/);
- assert.match(html,/>Apply changes</);
- assert.doesNotMatch(html,/Sharing options|reference-preview-actions/);
- const footer=html.match(/<footer class="reference-workflow-footer">(.*?)<\/footer>/)![1];assert.match(footer,/>Cancel</);assert.match(footer,/Apply changes/);assert.match(footer,/disabled/);assert.match(footer,/No properties selected/);
- assert.match(html,/>Current</);assert.match(html,/>Proposed</);
-
+test('Pair presentation shares category rows, chips and canvas controls without a separate panel',()=>{
+ const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:pair(),nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop,onShare:noop}));
+ assert.match(html,/Style reference and target/);assert.match(html,/>From</);assert.match(html,/>To</);assert.match(html,/Swap reference and target/);
+ assert.match(html,/role="checkbox"/);assert.match(html,/Layout · usually kept as is/);assert.match(html,/Canvas appearance/);assert.match(html,/Share comparison/);
+ assert.doesNotMatch(html,/Back to Design|Compare &amp; match|Other actions|reference-workflow-footer|Suggested match|type="checkbox"|Undo|Redo/);
 });
 test('Actual fill swatches and atomic patch validation preserve unrelated properties',()=>{
  const nodes=MOCK_NODES.map(n=>n.id==='hc1'?{...n,bg:'#123456'}:n.id==='sc2'?{...n,bg:'#abcdef'}:n),c=pair(nodes);
- const html=renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context:c,nodes,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>null}));
+ const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes,onPreview:noop,onApply:()=>true,onDismiss:noop,onShare:noop}));
  assert.match(html,/background-color:#123456/);assert.match(html,/background-color:#abcdef/);
  const p=unifiedReferenceProposal(c,nodes,'A',['background'],[])!,patches=unifiedPatches(p),after=applyPatches(nodes,patches);
  assert.equal(after.find(n=>n.id==='sc2')!.bg,'#123456');assert.equal(after.find(n=>n.id==='sc2')!.radius,nodes.find(n=>n.id==='sc2')!.radius);
@@ -83,56 +80,33 @@ test('Sharing preserves swapped roles using the existing validated comparison fo
 test('External preview footer has no duplicate Apply or Cancel and renders every target',async()=>{
  const {default:ComparisonPreview}=await import('./components/ComparisonPreview');
  const c=pair();c.sides!.B.elementIds=['sc2','sc3'];const proposal=unifiedReferenceProposal(c,MOCK_NODES,'A',['radius'],[])!;
- const html=renderToStaticMarkup(React.createElement(ComparisonPreview,{proposal,enabled:proposal.mappings.map(m=>m.id),nodes:MOCK_NODES,hideActions:true,selectable:false,onToggle:noop,onApply:noop,onCancel:noop,supportingMessage:null}));
+ const html=renderToStaticMarkup(React.createElement(ComparisonPreview,{proposal,enabled:proposal.mappings.map(m=>m.id),nodes:MOCK_NODES,hideActions:true,selectable:false,onToggle:noop,onApply:noop,onDismiss:noop,supportingMessage:null}));
  assert.equal((html.match(/>Before</g)||[]).length,2);assert.equal((html.match(/>After</g)||[]).length,2);
  assert.doesNotMatch(html,/Apply changes|>Cancel<|type="checkbox"/);assert.doesNotMatch(html,/Only selected properties will change|confirmation-note/);
 });
 
-test('Existing saved reference direction is honored without preselecting properties',()=>{
+test('Saved reference direction is honored by pair chips',()=>{
  const context=pair();context.purpose=DESIGN_REFERENCE_PURPOSE;context.designReference={direction:{referenceSide:'B',targetSide:'A',referenceUser:'A',targetUser:'A'},properties:['cornerRadius']};
- const html=renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>null}));
- assert.match(html,/aria-label="Reference Layer B"/);assert.match(html,/aria-label="Target Layer A"/);assert.doesNotMatch(html,/checked=""/);
+ const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
+ const from=html.match(/ai-pair-chip is-from[\s\S]*?<strong>(.*?)<\/strong>/)![1];
+ assert.equal(from,MOCK_NODES.find(n=>n.id==='sc2')!.label);
 });
-
-test('Compare hierarchy keeps a single disabled Apply in the footer and orders actual target values first',()=>{
- const nodes=MOCK_NODES.map(n=>n.id==='hc1'?{...n,bg:'#123456'}:n.id==='sc2'?{...n,bg:'#abcdef'}:n);
- const html=renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context:pair(nodes),nodes,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>React.createElement('button',{type:'button'},'Share comparison')}));
- assert.equal((html.match(/>Apply changes</g)||[]).length,1);
- assert.match(html,/<details class="reference-all-properties"><summary>View all properties/);
- assert.ok(html.indexOf('Other actions')<html.indexOf('Share comparison'));
- const fill=html.slice(html.indexOf('Match Fill color'),html.indexOf('Match Corner radius'));
- assert.ok(fill.indexOf('Current')<fill.indexOf('#abcdef'));
- assert.ok(fill.indexOf('#abcdef')<fill.indexOf('Proposed'));
- assert.ok(fill.indexOf('Proposed')<fill.indexOf('#123456'));
- assert.doesNotMatch(html,/textarea|Sharing options/);
+test('Size is separate and unchecked by default; checked categories commit only their properties',()=>{
+ const c=pair(),facts=pairStyleFacts(c,MOCK_NODES,'A'),keys=defaultPairKeys(facts,ruleBasedRecommendations(c,MOCK_NODES));
+ assert.ok(facts.categoryKeys.get('Size')?.includes('dimensions'));assert.ok(!keys.includes('dimensions'));
+ const proposal=unifiedReferenceProposal(c,MOCK_NODES,'A',keys,[])!;
+ assert.ok(unifiedPatches(proposal).every(p=>p.changes.w===undefined&&p.changes.h===undefined));
+ const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
+ assert.match(html,/aria-checked="false" aria-label="Size"/);
 });
-
-test('The collapsed property table preserves all rows without selection controls',()=>{
- const c=pair(),properties=referenceProperties(c,MOCK_NODES,'A');
- const html=renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>null}));
- assert.match(html,/<small class="reference-role-screen">Home Screen<\/small>/);
- assert.match(html,/<small class="reference-role-screen">Search Screen<\/small>/);
- assert.doesNotMatch(html,/Other differences|Detailed properties|Property comparison ·|Authored design/);
- const table=html.match(/<details class="reference-all-properties">([\s\S]*?)<\/details>/)![1];
- assert.equal((table.match(/<tr>/g)||[]).length,properties.comparison.rows.length+1);
- assert.doesNotMatch(table,/type="checkbox"|<input|<button/);
- assert.doesNotMatch(table,/All properties: match (Element label|Screen|Position in screen)/);
+test('Pair mismatch is compact and no longer suppresses selectable style rows',()=>{
+ const c=localComparison('A',['hc1','sc2-img'],'mismatch',MOCK_NODES);
+ const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
+ assert.match(html,/A card and an image\. Only shared styles are shown\./);assert.match(html,/ai-pair-mismatch/);
+ assert.doesNotMatch(html,/Suggested match/);
 });
-
-const renderWorkflow=(ids:string[])=>renderToStaticMarkup(React.createElement(UnifiedReferenceWorkflow,{context:localComparison('A',ids,'status',MOCK_NODES),nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onUndo:noop,onRedo:noop,canUndo:false,canRedo:false,onCancel:noop,sharing:()=>null}));
-test('Two same-component cards that already match show the match line and no "0 of 0 selected"',()=>{
- const html=renderWorkflow(['hc1','hc2']);
- assert.match(html,/class="reference-status is-match" role="status">.*Styles already match\. Only content differs\./);
- assert.doesNotMatch(html,/0 of 0 selected/);assert.doesNotMatch(html,/No compatible changes available/);assert.ok(html.indexOf('is-match')<html.indexOf('View all properties'));assert.doesNotMatch(html,/is-mismatch/);
-});
-test('A card compared with an image shows the mismatch line, no suggested tags, and selectable rows',()=>{
- const html=renderWorkflow(['hc1','sc2-img']);
- assert.match(html,/class="reference-status is-mismatch" role="status">.*A card and an image\. Only shared properties are shown, and none are suggested\./);
- assert.doesNotMatch(html,/reference-row-recommendation|Suggested match/);
- assert.match(html,/<input type="checkbox" aria-label="Match [^"]+"/);assert.doesNotMatch(html,/checked=""/);
- assert.ok(html.lastIndexOf('reference-property-row')<html.indexOf('is-mismatch')&&html.indexOf('is-mismatch')<html.indexOf('View all properties'),'status sits below the rows, above View all properties');
-});
-test('Two cards with real differences show neither status line',()=>{
- const html=renderWorkflow(['hc1','sc2']);
- assert.doesNotMatch(html,/reference-status/);assert.match(html,/0 of \d+ selected/);
+test('Matching pair has green status and Done',()=>{
+ const c=localComparison('A',['hc1','hc2'],'matching',MOCK_NODES);
+ const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
+ assert.match(html,/Styles already match\. Only content differs\./);assert.match(html,/>Done</);
 });

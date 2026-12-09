@@ -14,7 +14,7 @@ test('selection actions appear above properties with library, source, layout and
   assert.equal((html.match(/aria-label="AI Actions"/g)||[]).length,1);
   assert.ok(start>html.indexOf('design-selection-preview'));
   assert.ok(start<html.indexOf('<summary>Position'));
-  assert.match(html,/Match library/);assert.match(html,/Pick source/);if(ids.length>1)assert.match(html,/aria-label="Alignment"/);
+  assert.match(html,/Match library/);assert.match(html,ids.length>1?/Match styles/:/Match source/);if(ids.length>1)assert.match(html,/aria-label="Alignment"/);
   // Layout controls live in Position now, not inside the AI panel.
   assert.doesNotMatch(html,/More layout options/);
   assert.doesNotMatch(html,/coming soon|Find existing color styles|Match text styles|design-smart-row/);
@@ -35,7 +35,7 @@ test('panel header preserves explicit action choice instead of silently opening 
  const html=render(['hc2']);
  assert.match(html,/<strong>AI actions<\/strong><small>1 layer selected<\/small>/);
  assert.match(html,/ai-actions-emblem/);
- assert.match(html,/<div class="ai-flow-modes" role="group" aria-label="AI action mode"><button[^>]*aria-pressed="false"[^>]*>Match library<\/button><button[^>]*aria-pressed="false"[^>]*>Pick source<\/button><\/div>/);
+ assert.match(html,/<div class="ai-flow-modes" role="group" aria-label="AI action mode"><button[^>]*aria-pressed="false"[^>]*>Match library<\/button><button[^>]*aria-pressed="false"[^>]*>Match source<\/button><\/div>/);
  assert.equal((html.match(/prototype-ai-icon/g)||[]).length,2);
  assert.doesNotMatch(html,/Apply styles|See all \d+ updates|Preview on canvas/);
 });

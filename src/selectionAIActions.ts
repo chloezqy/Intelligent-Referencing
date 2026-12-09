@@ -2,7 +2,7 @@ import type {UIElement} from './types';
 import {applyPatches,changedPatches,layoutPatches,libraryProposal,proposalPatches,roots,validatePatches,STYLE_KEYS,descendants,type EditProposal,type Patch} from './editing';
 import {layerStyleProposal} from './layerStyleReference';
 export const ACTION_CATEGORIES=['Colors','Text','Corners','Shadow','Spacing'] as const;
-export type ActionCategory=typeof ACTION_CATEGORIES[number];
+export type ActionCategory=typeof ACTION_CATEGORIES[number]|'Size'|'Layout';
 export interface StyleChange {id:string;targetId:string;property:string;before:unknown;after:unknown;category:ActionCategory}
 export function propertyCategory(key:string):ActionCategory|undefined{
  if(['bg','color','border'].includes(key))return 'Colors';

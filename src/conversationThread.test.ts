@@ -20,3 +20,8 @@ test('open references show no "Awaiting review" chip and the reply avatar is the
  assert.doesNotMatch(html,/Awaiting review|conversation-status/);
  assert.match(html,/class="conversation-avatar user-B" aria-hidden="true">C<\/span><div class="conversation-reply-field">/);
 });
+test('ordinary review popups omit the added reference-details and matching controls',()=>{
+ const html=renderToStaticMarkup(React.createElement(ReferenceConversation,{active:ref,nodes:MOCK_NODES,collaboration:{session:{userId:'B'},connected:true,busy:false} as any,onLocate:()=>{},onClear:()=>{},onCompare:()=>{}}));
+ assert.doesNotMatch(html,/Reference details|Match styles/);
+ assert.doesNotMatch(html,/Comparison purpose|Comparison details/);
+});
