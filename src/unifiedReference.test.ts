@@ -55,7 +55,7 @@ test('Groups retain read-only comparison; one reference supports multiple indepe
 test('Pair presentation shares category rows, chips and canvas controls without a separate panel',()=>{
  const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:pair(),nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop,onShare:noop}));
  assert.match(html,/Style reference and target/);assert.match(html,/>From</);assert.match(html,/>To</);assert.match(html,/Swap reference and target/);
- assert.match(html,/role="checkbox"/);assert.match(html,/Layout · usually kept as is/);assert.match(html,/Canvas appearance/);assert.match(html,/Share comparison/);
+ assert.match(html,/role="checkbox"/);assert.match(html,/Layout · usually kept as is/);assert.match(html,/Canvas appearance/);assert.doesNotMatch(html,/Share comparison/);
  assert.doesNotMatch(html,/Back to Design|Compare &amp; match|Other actions|reference-workflow-footer|Suggested match|type="checkbox"|Undo|Redo/);
 });
 test('Actual fill swatches and atomic patch validation preserve unrelated properties',()=>{
@@ -105,8 +105,8 @@ test('Pair mismatch is compact and no longer suppresses selectable style rows',(
  assert.match(html,/A card and an image\. Only shared styles are shown\./);assert.match(html,/ai-pair-mismatch/);
  assert.doesNotMatch(html,/Suggested match/);
 });
-test('Matching pair has green status and Done',()=>{
+test('Matching pair retains status without redundant Done or sharing buttons',()=>{
  const c=localComparison('A',['hc1','hc2'],'matching',MOCK_NODES);
  const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
- assert.match(html,/Styles already match\. Only content differs\./);assert.match(html,/>Done</);
+ assert.match(html,/Styles already match\. Only content differs\./);assert.doesNotMatch(html,/>Done<|Share comparison/);
 });
