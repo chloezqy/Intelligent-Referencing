@@ -42,7 +42,7 @@ interface CanvasProps {
   onMoveEnd:()=>void;
   pickingSource:boolean;
   sourceId:string|null;
-  hoveredSourceId?:string|null;
+  hoveredSourceId?:string|string[]|null;
   onPickSource:(id:string)=>void;
   shareLabel:string;
   sharing:boolean;
@@ -722,8 +722,8 @@ export default function Canvas({
           {sharedReferences.filter(ref=>ref.id===activeSharedId&&!ref.archivedAt).flatMap(ref=>nodes.filter(n=>ref.elementIds.includes(n.id)).map(node=><div key={`shared-${ref.id}-${node.id}`} className={`shared-target absolute pointer-events-none z-20 ${ref.sourceUser==='A'?'shared-a':'shared-b'}`} style={{left:node.x-2,top:node.y-2,width:node.w+4,height:node.h+4,borderRadius:(node.radius||0)+2,borderWidth:2/transform.scale}}/>))}
 
           {pickingSource&&pickHoverId&&pickHoverId!==sourceId&&nodes.filter(n=>n.id===pickHoverId).map(n=><div key={`pick-${n.id}`} className="source-outline is-candidate absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}/>)}
-          {hoveredSourceId&&hoveredSourceId!==sourceId&&nodes.filter(n=>n.id===hoveredSourceId).map(n=><div key={`hover-source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
-          {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}><span>Style source</span></div>)}
+          {hoveredSourceId&&hoveredSourceId!==sourceId&&nodes.filter(n=>Array.isArray(hoveredSourceId)?hoveredSourceId.includes(n.id):n.id===hoveredSourceId).map(n=><div key={`hover-source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}>{!Array.isArray(hoveredSourceId)&&<span>Style source</span>}</div>)}
+          {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}>{!Array.isArray(hoveredSourceId)&&<span>Style source</span>}</div>)}
           {spotlightNodes.length>0&&<svg data-canvas-spotlight={hoveredInterpretation?"interpretation":"comparison"} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
             <defs><mask id="selection-preview-focus" maskUnits="userSpaceOnUse" x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale}>
               <rect x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale} fill="white"/>

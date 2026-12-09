@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import StyleCategoryRows,{CanvasComparison,categorySubtitle} from './components/StyleCategoryRows';
+import StyleCategoryRows,{CanvasComparison} from './components/StyleCategoryRows';
 import {type StyleChange} from './selectionAIActions';
 const changes:StyleChange[]=[{id:'a',targetId:'card',property:'radius',before:0,after:20,category:'Corners'},{id:'b',targetId:'button',property:'radius',before:0,after:20,category:'Corners'},{id:'c',targetId:'card',property:'fontFamily',before:'Georgia',after:'Arial',category:'Text'}];
 test('one accessible visual row per nonempty category, with Typography label',()=>{
@@ -10,10 +10,6 @@ test('one accessible visual row per nonempty category, with Typography label',()
  assert.equal((html.match(/role="checkbox"/g)||[]).length,2);
  assert.match(html,/aria-checked="false" aria-label="Typography"/);
  assert.match(html,/aria-checked="true" aria-label="Corners"/);
-});
-test('category subtitles summarize equal pairs or differing change counts',()=>{
- assert.equal(categorySubtitle(changes.slice(0,2),id=>id),'card, button · 0 → 20');
- assert.equal(categorySubtitle([changes[0],{...changes[1],after:10}],id=>id),'card, button · 2');
 });
 test('canvas comparison exposes Before and After as radios and remains focusable when empty',()=>{
  for(const preview of [false,true]){
@@ -40,4 +36,12 @@ test('canvas radio callbacks map Before to false and After to true, empty select
  buttons[0].props.onClick();buttons[1].props.onClick();assert.deepEqual(calls,[false,true]);
  const empty=CanvasComparison({preview:true,empty:true,onChange:on=>calls.push(on)});
  empty.props.children[1].props.children[0].props.onClick();assert.deepEqual(calls,[false,true]);
+});
+test('category rows have no tooltip and hover/focus highlight unique targets with cleanup',()=>{
+ const calls:(string[]|null)[]=[];
+ const tree=StyleCategoryRows({changes:[...changes.slice(0,2),{...changes[0],id:'duplicate'}],categories:['Corners'],onToggle:()=>{},onHover:ids=>calls.push(ids)});
+ const row=tree.props.children.find(Boolean);
+ assert.equal(row.props.title,undefined);
+ row.props.onMouseEnter();row.props.onMouseLeave();row.props.onFocus();row.props.onBlur();
+ assert.deepEqual(calls,[['card','button'],null,['card','button'],null]);
 });

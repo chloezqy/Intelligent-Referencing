@@ -10,7 +10,7 @@ import {changedPatches,proposalPatches,roots,type EditProposal,type Patch} from 
 import {compileActionPlan,validateActionPlan} from '../actionIntent';
 import {requestAI} from '../aiClient';
 import AIActionsPanel,{AIIcon} from './AIActionsPanel';
-interface Props {key?:string;ids:string[];nodes:UIElement[];sourceId:string|null;onSource:(id:string|null)=>void;picking:boolean;onPicking:(v:boolean)=>void;onPreview:(patches:Patch[])=>void;onApply:(proposal:EditProposal,patches:Patch[])=>void;onUndo:()=>void;canUndo:boolean;onState:(state:string)=>void;onEvent?:(type:string,details?:{patches:Patch[];ids:string[]})=>void;onLocateLibrary?:()=>void;onHoverSource?:(id:string|null)=>void}
+interface Props {key?:string;ids:string[];nodes:UIElement[];sourceId:string|null;onSource:(id:string|null)=>void;picking:boolean;onPicking:(v:boolean)=>void;onPreview:(patches:Patch[])=>void;onApply:(proposal:EditProposal,patches:Patch[])=>void;onUndo:()=>void;canUndo:boolean;onState:(state:string)=>void;onEvent?:(type:string,details?:{patches:Patch[];ids:string[]})=>void;onLocateLibrary?:()=>void;onHoverSource?:(id:string|string[]|null)=>void}
 const fieldLabels:Record<string,string>={bg:'Fill',color:'Text color',border:'Stroke',fontFamily:'Font',fontSize:'Size',fontWeight:'Weight',lineHeight:'Line height',letterSpacing:'Letter spacing',radius:'Radius',shadow:'Shadow',spacing:'Spacing',x:'X',y:'Y',w:'Width',h:'Height'};
 /** The locally ranked source while picking; "Use" makes it the source. */
 export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:string;onUse:(id:string)=>void}){
@@ -55,7 +55,8 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
  useEffect(()=>{setNeedCategory(false);},[categories.join('|'),mode]);
  useEffect(()=>{if(review){try{onPreview(planPreview?reviewedPatches(review,enabledSteps,nodes):[]);}catch{onPreview([]);}}else onPreview(preview?patches:[]);},[preview,patchKey,review,enabledSteps.join('|'),planPreview,nodes]);
 
- function reset(){setReview(null);setEnabledSteps([]);setPlanPreview(false);pending.current?.abort();pending.current=null;setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');onPicking(false);}
+ useEffect(()=>()=>onHoverSource?.(null),[key,mode,sourceId]);
+ function reset(){onHoverSource?.(null);setReview(null);setEnabledSteps([]);setPlanPreview(false);pending.current?.abort();pending.current=null;setBusy(false);onPreview([]);setPreview(false);setCategories([]);setMessage('');onPicking(false);}
  function start(next:'library'|'source'){suggestionFor.current=null;reset();setMode(next);onEvent?.('action_menu_opened');if(next==='library'){setCategories([...ACTION_CATEGORIES]);setPreview(true);}else{onSource(null);onPicking(true);}onState(next==='library'?'Previewing Changes':'Choosing Action');}
  function commit(p:EditProposal){
    const edits=changedPatches(nodes,proposalPatches(p,p.mappings.map(m=>m.id),nodes));
@@ -120,7 +121,7 @@ export default function SelectionAIActions({ids,nodes,sourceId,onSource,picking,
    {alreadyMatched&&<StylesMatched onChooseSource={()=>mode==='source'?repick():start('source')}/>}
 
    {!!changes.length&&<>
-    <StyleCategoryRows changes={changes} categories={categories} nodes={nodes} onToggle={category=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}/>
+    <StyleCategoryRows changes={changes} categories={categories} onHover={onHoverSource} onToggle={category=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}/>
     <CanvasComparison preview={preview} empty={!chosen.length} onChange={setPreviewMode}/>
    </>}
    {(!!changes.length||!!issue)&&<div className="ai-flow-footer">{!!changes.length&&<button type="button" className="ai-flow-primary" disabled={!!issue} onClick={applyChosen}>{verb} {chosen.length} {chosen.length===1?'style':'styles'}</button>}<button type="button" className="ai-flow-ghost" onClick={dismiss}>Dismiss</button></div>}
