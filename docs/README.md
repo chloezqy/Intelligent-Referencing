@@ -12,6 +12,7 @@ The root [README](../README.md) describes the current prototype and how to run i
 | [VERCEL.md](VERCEL.md) | Frontend + serverless AI deployment for the local A/B demo |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Persistent Node hosting for real-time rooms and SSE |
 | [UI_WORDING.md](UI_WORDING.md) | Agreed word list for UI labels (library, layer, source, casing) |
+| [UI_AUDIT.md](UI_AUDIT.md) | Visual consistency audit: findings, decisions needed and fix batches |
 
 ## Research and history
 
