@@ -167,7 +167,7 @@ kbd { font-family: inherit; opacity: .55; font-size: 10px; }
 .collab-panel button:hover:not(:disabled),.selection-detail button:hover { background:#f3f3f3; }
 button.primary-action { background:#eef7fe; color:var(--sr-accent); border-color:#d7edfd; font-weight:600; }
 button:disabled { opacity:.45; }
-.subtle { font-size:10px; color:var(--sr-text-muted); }
+.subtle { font-size:var(--sr-text-sm); color:var(--sr-text-muted); }
 .action-row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
 .user-A { --participant-color:var(--sr-accent); color:var(--participant-color); } .user-B { --participant-color:#087f8c; color:var(--participant-color); }
 .presence-list { display:flex; flex-direction:column; gap:6px; font-size:11px; margin-bottom:12px; }
@@ -367,7 +367,7 @@ button:disabled { opacity:.45; }
 .inspector-composer {font-size:12px;}
 .inspector-composer h3 {font-size:12px;font-weight:600;}
 .inspector-composer p {line-height:1.5;overflow-wrap:anywhere;}
-.inspector-composer .subtle {font-size:10px;color:var(--sr-text-muted);margin:6px 0;}
+.inspector-composer .subtle {font-size:var(--sr-text-sm);color:var(--sr-text-muted);margin:6px 0;}
 .inspector-composer .share-target-label {font-size:12px;font-weight:500;margin-top:10px;}
 .inspector-composer button {border:1px solid #ddd;border-radius:5px;padding:7px 9px;}
 .inspector-composer button:disabled {opacity:.5;cursor:not-allowed;}
@@ -2286,3 +2286,105 @@ button.primary-action,
 .design-unavailable {font-size:var(--sr-text-sm);}
 .design-history {border-top-color:var(--sr-border);}
 .native-design-editor .design-history button {font-size:var(--sr-text-sm);color:var(--sr-text-secondary);}
+
+/* Batch 3 (docs/UI_AUDIT.md): one primary button, one quiet button, one segmented control, one text box. */
+:root { --sr-track:#eef2f5; --sr-control-h:34px; --sr-control-h-compact:30px; }
+
+/* Primary: 12px semi-bold, 8px corners, 34px tall; 30px compact version for buttons inside rows. */
+.design-ai-actions .ai-flow-primary {min-height:var(--sr-control-h);padding:7px 14px;border-radius:var(--sr-radius-md);font-size:var(--sr-text-md);font-weight:600;}
+.design-ai-actions .ai-flow-source-row.is-suggested .ai-flow-primary {min-height:var(--sr-control-h-compact);padding:6px 10px;border-radius:var(--sr-radius-md);font-size:var(--sr-text-md);font-weight:600;}
+
+/* Secondary (bordered) and quiet (text-only) buttons. */
+.design-ai-actions .ai-flow-secondary {min-height:var(--sr-control-h);padding:7px 12px;border:1px solid var(--sr-border-strong);border-radius:var(--sr-radius-md);color:var(--sr-text);font-size:var(--sr-text-md);font-weight:500;}
+.design-ai-actions .ai-flow-secondary:hover:not(:disabled) {background:var(--sr-surface-hover);}
+.design-ai-actions .ai-flow-ghost {padding:7px 10px;border-radius:var(--sr-radius-md);color:var(--sr-text-secondary);font-size:var(--sr-text-md);}
+.design-ai-actions .ai-flow-ghost:hover:not(:disabled) {background:var(--sr-surface-hover);color:var(--sr-text);}
+
+/* Segmented control: AI mode switch, Before/After, scope switch. */
+.design-ai-actions .ai-flow-modes,
+.design-ai-actions .ai-flow-segmented,
+.ai-canvas-segments,
+.scope-switch {padding:3px;gap:2px;border-radius:var(--sr-radius-md);background:var(--sr-track);}
+.design-ai-actions .ai-flow-modes button,
+.design-ai-actions .ai-flow-segmented button,
+.design-ai-actions .ai-canvas-segments button,
+.interpretation-adjustments .scope-switch button,
+.reference-interpretation-panel .scope-switch button {min-height:28px;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--sr-text-secondary);font-size:var(--sr-text-md);box-shadow:none;}
+.scope-switch button>span {font-size:var(--sr-text-md);}
+.design-ai-actions .ai-flow-modes button:hover:not(:disabled):not([aria-pressed=true]),
+.design-ai-actions .ai-flow-segmented button:hover:not(:disabled):not([aria-pressed=true]),
+.design-ai-actions .ai-canvas-segments button:hover:not([aria-checked=true]),
+.scope-switch button:hover:not([aria-checked=true]):not([aria-pressed=true]) {background:#e3e9ee;color:var(--sr-text);}
+.design-ai-actions .ai-flow-modes button[aria-pressed=true],
+.design-ai-actions .ai-flow-segmented button[aria-pressed=true],
+.design-ai-actions .ai-canvas-segments button[aria-checked=true],
+.interpretation-adjustments .scope-switch button[aria-checked=true],
+.reference-interpretation-panel .scope-switch button[aria-pressed=true],
+.reference-interpretation-panel .scope-switch button[aria-checked=true] {background:#fff;border-color:var(--sr-border-strong);color:var(--sr-text-strong);box-shadow:0 1px 2px #173b550d;}
+
+/* Text box with a send button: Ask AI, refine interpretation, conversation reply, share note. */
+.design-ai-actions .ai-command,
+.reference-interpretation-panel .interpretation-composer,
+.interpretation-adjustments .interpretation-composer,
+.comment-thread .conversation-reply-field {border:1px solid var(--sr-border-strong);border-radius:10px;background:#fff;box-shadow:none;}
+.design-ai-actions .ai-command {padding:5px 6px 5px 10px;}
+.reference-interpretation-panel .interpretation-composer,
+.interpretation-adjustments .interpretation-composer {padding:6px 6px 6px 10px;}
+.design-ai-actions .ai-command input,
+.reference-interpretation-panel .interpretation-composer textarea,
+.interpretation-adjustments .interpretation-composer textarea,
+.comment-thread .conversation-reply-field textarea {font-size:var(--sr-text-md);line-height:18px;color:var(--sr-text);}
+.design-ai-actions .ai-command input::placeholder,
+.reference-interpretation-panel .interpretation-composer textarea::placeholder,
+.interpretation-adjustments .interpretation-composer textarea::placeholder,
+.comment-thread .conversation-reply-field textarea::placeholder {color:var(--sr-text-subtle);}
+.design-ai-actions .ai-command:focus-within,
+.reference-interpretation-panel .interpretation-composer:focus-within,
+.interpretation-adjustments .interpretation-composer:focus-within,
+.comment-thread .conversation-reply-field:focus-within {outline:none;border-color:var(--sr-focus-border);box-shadow:var(--sr-focus-ring);}
+.sender-share-popover.quick-share-popover .note-writing-control {border-color:var(--sr-border-strong);}
+:is(.reference-interpretation-panel .interpretation-composer,.design-ai-actions .ai-command,.conversation-reply-field)>.chat-send-button,
+.reference-interpretation-panel .interpretation-composer button.chat-send-button {width:30px;height:30px;min-height:0;padding:0;border-radius:var(--sr-radius-md);}
+
+/* Links share one colour; AI actions body text and rows use the 12px body size. */
+.design-ai-actions .ai-flow-summary {font-size:var(--sr-text-md);color:var(--sr-text);}
+.design-ai-actions .ai-flow-link,
+.design-ai-actions .ai-flow-summary .ai-flow-link,
+.design-ai-actions .ai-flow-source-row .ai-flow-link {font-size:var(--sr-text-md);color:var(--sr-link);}
+.design-ai-actions .ai-library-label,
+.design-ai-actions .ai-flow-summary .ai-library-label {color:var(--sr-link);}
+.design-ai-actions .ai-library-label:hover,.design-ai-actions .ai-library-label:focus-visible {color:var(--sr-accent);}
+.design-ai-actions .ai-category-row {font-size:var(--sr-text-md);}
+.ai-category-copy small {font-size:var(--sr-text-sm);color:var(--sr-text-muted);}
+
+/* Batch 4 (docs/UI_AUDIT.md): one frame for every floating panel; 13px/600 panel titles; 12px body; nothing below 11px. */
+.share-popover,
+.sender-share-popover.quick-share-popover,
+.selection-context.action-context>.reference-interpretation-panel,
+.action-stack > .interpretation-step.is-expanded,
+.pin-chooser,
+.perspective-menu,
+.help-dialog {border:1px solid var(--sr-border-strong);border-radius:var(--sr-radius-lg);box-shadow:var(--sr-shadow-popover);}
+
+/* Panel titles */
+.sender-share-popover.quick-share-popover>header h3,
+.selection-context.action-context>.reference-interpretation-panel>header,
+.reference-detail .conversation-heading h3,
+.comment-thread .conversation-heading h3,
+.help-dialog [id=help-title] {font-size:var(--sr-text-lg);font-weight:600;color:var(--sr-text-strong);line-height:20px;}
+.pin-chooser-heading {font-size:var(--sr-text-lg);font-weight:600;color:var(--sr-text-strong);}
+.reference-interpretation-panel>header button,
+.sender-share-popover.quick-share-popover>header button {color:var(--sr-text-muted);}
+
+/* Panel body text */
+.selection-context.action-context>.reference-interpretation-panel {font-size:var(--sr-text-md);color:var(--sr-text);}
+.selection-suggestion-list button {font-size:var(--sr-text-md);color:var(--sr-text);}
+.selection-suggestion-list button small {font-size:var(--sr-text-sm);}
+.share-object-copy>small,
+.quick-share-teammates strong,
+.quick-share-teammates small,
+.share-popover .subtle,
+.collab-panel .subtle {font-size:var(--sr-text-sm);}
+.sender-share-popover .share-locate {color:var(--sr-link);font-size:var(--sr-text-md);}
+.sender-share-popover .share-form-footer .quick-more-options {font-size:var(--sr-text-md);color:var(--sr-text-secondary);}
+.help-dialog {font-size:var(--sr-text-md);color:var(--sr-text);}
