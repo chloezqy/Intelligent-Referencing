@@ -541,6 +541,8 @@ export default function Canvas({
   // Outline only the top-level touched layers, so a card reads as one object rather than every child.
   const touchedRoots=draftRef?readingOrder(referenceRoots(draftRef.exemplarIds,nodes).map(n=>n.id),nodes):[];
   const touchedIds=!showObjectHighlights?[]:selectionState==='drawing'?caughtIds:!membershipOutlines&&draftRef&&!previewing?touchedRoots:[];
+  const styleHoverIds=Array.isArray(hoveredSourceId)?hoveredSourceId:hoveredSourceId?[hoveredSourceId]:[];
+  const styleHighlights=referenceRoots([...new Set([...styleHoverIds,...(sourceId?[sourceId]:[]),...(pickingSource&&pickHoverId?[pickHoverId]:[])])],nodes);
   const spotlightNodes=previewSpotlightNodes(hoveredInterpretation?displayedMembership?.selectedIds||[]:previewSpotlightIds,nodes);
   const submitMeaning=async(event:React.FormEvent)=>{
     event.preventDefault();const intent=chatInput.trim();if(!intent||ai.loading)return;
@@ -721,9 +723,19 @@ export default function Canvas({
 
           {sharedReferences.filter(ref=>ref.id===activeSharedId&&!ref.archivedAt).flatMap(ref=>nodes.filter(n=>ref.elementIds.includes(n.id)).map(node=><div key={`shared-${ref.id}-${node.id}`} className={`shared-target absolute pointer-events-none z-20 ${ref.sourceUser==='A'?'shared-a':'shared-b'}`} style={{left:node.x-2,top:node.y-2,width:node.w+4,height:node.h+4,borderRadius:(node.radius||0)+2,borderWidth:2/transform.scale}}/>))}
 
-          {pickingSource&&pickHoverId&&pickHoverId!==sourceId&&nodes.filter(n=>n.id===pickHoverId).map(n=><div key={`pick-${n.id}`} className="source-outline is-candidate absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}/>)}
-          {hoveredSourceId&&hoveredSourceId!==sourceId&&nodes.filter(n=>Array.isArray(hoveredSourceId)?hoveredSourceId.includes(n.id):n.id===hoveredSourceId).map(n=><div key={`hover-source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}>{!Array.isArray(hoveredSourceId)&&<span>Style source</span>}</div>)}
-          {sourceId&&nodes.filter(n=>n.id===sourceId).map(n=><div key={`source-${n.id}`} className="source-outline absolute pointer-events-none z-30" style={{left:n.x-3,top:n.y-3,width:n.w+6,height:n.h+6}}>{!Array.isArray(hoveredSourceId)&&<span>Style source</span>}</div>)}
+          {styleHighlights.map(node=>{
+            const inset=2/transform.scale,width=node.w+2*inset,height=node.h+2*inset;
+            const corner=Math.min(12/transform.scale,width/3,height/3);
+            const corners=`M0 ${corner}V0H${corner} M${width-corner} 0H${width}V${corner} M${width} ${height-corner}V${height}H${width-corner} M${corner} ${height}H0V${height-corner}`;
+            return <div key={node.id} className="style-preview-marker absolute pointer-events-none z-30" aria-hidden="true"
+              style={{left:node.x-inset,top:node.y-inset,width,height}}>
+              <svg width={width} height={height} fill="none">
+                <path d={corners} className="style-preview-halo" vectorEffect="non-scaling-stroke"/>
+                <path d={corners} className="style-preview-corners" vectorEffect="non-scaling-stroke"/>
+              </svg>
+              {!Array.isArray(hoveredSourceId)&&(node.id===sourceId||node.id===hoveredSourceId)&&<span>Style source</span>}
+            </div>;
+          })}
           {spotlightNodes.length>0&&<svg data-canvas-spotlight={hoveredInterpretation?"interpretation":"comparison"} className="absolute inset-0 pointer-events-none overflow-visible z-20" style={{width:5000,height:3000}} aria-hidden="true">
             <defs><mask id="selection-preview-focus" maskUnits="userSpaceOnUse" x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale}>
               <rect x={-transform.x/transform.scale} y={-transform.y/transform.scale} width={viewport.width/transform.scale} height={viewport.height/transform.scale} fill="white"/>

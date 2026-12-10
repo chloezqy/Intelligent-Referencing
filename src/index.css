@@ -20,6 +20,10 @@
   --sr-accent-strong: #176da8;   /* accent text on light fills */
   --sr-accent-soft: #eaf4fb;     /* chosen rows, light buttons */
   --sr-accent-border: #b9d8ed;   /* border for accent-soft fills */
+  --sr-source-accent: #e48a42;
+  --sr-source-text: #89501f;
+  --sr-source-soft: #fff7ed;
+  --sr-source-border: #fed7aa;
   --sr-focus-ring: 0 0 0 3px #0d99ff14;
 
   /* Text: one slate (blue-grey) family, agreed in docs/UI_AUDIT.md */
@@ -646,9 +650,16 @@ button:disabled { opacity:.45; }
 .editing-toolbar .primary-action,.ai-interpretations .primary-action{background:var(--sr-accent);color:white;border-color:var(--sr-accent);}
 .preview-status{font-weight:600;color:var(--sr-accent)!important;}
 .edit-feedback,.source-picking{padding:8px 12px;border-top:1px solid #eee;font-size:11px;max-width:500px;}
-.source-picking{background:#fff7ed;color:#9a3412;}
-.source-outline{border:3px dashed #f59e0b;}
-.source-outline span{position:absolute;top:-24px;background:#f59e0b;color:#451a03;padding:2px 5px;font-size:12px;white-space:nowrap;}
+.source-picking{background:var(--sr-source-soft);color:var(--sr-source-text);}
+.style-preview-marker svg {display:block;overflow:visible;}
+.style-preview-marker path {stroke-linejoin:round;stroke-linecap:round;}
+.style-preview-halo {stroke:white;stroke-width:5px;}
+.style-preview-corners {stroke:var(--sr-source-accent);stroke-width:2.5px;}
+.style-preview-marker span {
+ position:absolute;bottom:100%;left:0;margin-bottom:5px;padding:2px 6px;
+ border:1px solid var(--sr-source-border);border-radius:5px;
+ background:var(--sr-source-soft);color:var(--sr-source-text);font-size:11px;white-space:nowrap;
+}
 .ai-interpretations{width:310px;max-width:calc(100% - 16px);padding:0 10px 8px;overflow:auto;}
 .ai-interpretations header{padding:10px 0;}
 .ai-interpretations .semantic-suggestion-card{margin:6px 0;}
@@ -1910,7 +1921,6 @@ button.primary-action,
 .design-ai-actions .ai-flow-status.is-success { color:#2c6b45; }
 .design-ai-actions .ai-flow-status.is-warning { color:#8a5a10; }
 .design-ai-actions .ai-flow-result>.ai-flow-secondary { padding:9px;border-color:#cdd8e1;border-radius:9px;text-align:center; }
-.source-outline.is-candidate{opacity:.75;}
 
 /* Match a layer: suggestion, list link and "Copy from" level switcher */
 .design-ai-actions .ai-flow-label { margin:0 0 6px;font-size:12px;color:var(--sr-text-muted); }
