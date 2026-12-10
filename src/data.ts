@@ -836,27 +836,12 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     color: '#52525b'
   });
 
-  // Sticky bottom action bar
-  nodes.push({
-    id: 'detail-bottom-bar',
-    type: 'group',
-    parent: `screen-detail`,
-    x: sDetail.x,
-    y: START_Y + SCREEN_H - 96,
-    w: SCREEN_W,
-    h: 96,
-    label: 'Sticky CTA Bar',
-    screen: 'Detail',
-    bg: '#ffffff',
-    border: '1px solid #f4f4f5'
-  });
-
   nodes.push({
     id: 'detail-primary-cta',
     type: 'button',
-    parent: 'detail-bottom-bar',
+    parent: 'screen-detail',
     x: sDetail.x + 20,
-    y: START_Y + SCREEN_H - 74,
+    y: START_Y + 600,
     w: SCREEN_W - 40,
     h: 52,
     label: 'Add to Bag CTA (Detail)',
@@ -869,6 +854,8 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     fontSize: 14,
     fontWeight: '700'
   });
+
+  addTabBar(sDetail.name, sDetail.x, START_Y);
 
   // ---------------------------------------------
   // 4. SCREEN: FAVORITES / WISHLIST
