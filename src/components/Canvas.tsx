@@ -90,7 +90,7 @@ export default function Canvas({
   const membership=inferredRef?membershipFor(inferredRef,nodes):null;
   const [focusedMemberId,setFocusedMemberId]=useState<string|null>(null);
   const pendingScopeFit=useRef(false);
-  const membershipPointer=useRef<{id:string;pointerId:number;start:Point;shift:boolean;moved:boolean;screenPoints:Point[];path:Point[];lastSampleTime:number}|null>(null);
+  const membershipPointer=useRef<{id:string|null;pointerId:number;start:Point;shift:boolean;moved:boolean;screenPoints:Point[];path:Point[];lastSampleTime:number}|null>(null);
   const pendingInterpretation=useRef<string|null>(null);
   const mergeGestureIds=(ids:string[])=>[...new Set([...additiveBase.current,...ids])];
   const [adjustOpen,setAdjustOpen]=useState(false);
@@ -285,8 +285,8 @@ export default function Canvas({
       return;
     }
     if((draftRef&&activeInterpretation||toolMode==='reference'&&!draftRef&&confirmedRef?.membership)&&node&&node.type!=='screen'&&!node.library&&!shareMode){
-      const hit=membershipCanvasTarget(node.id,membership!,activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes,{deep:e.metaKey||e.ctrlKey,extend:e.shiftKey})||node;
-      e.preventDefault();membershipPointer.current={id:hit.id,pointerId:e.pointerId,start:{x:e.clientX,y:e.clientY},shift:e.shiftKey,moved:false,screenPoints:[{x:e.clientX,y:e.clientY}],path:[getCanvasCoords(e)],lastSampleTime:e.timeStamp};
+      const hit=membershipCanvasTarget(node.id,membership!,activeInterpretation?.selectedIds||confirmedRef?.activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes,{deep:e.metaKey||e.ctrlKey,extend:e.shiftKey});
+      e.preventDefault();membershipPointer.current={id:hit?.id??null,pointerId:e.pointerId,start:{x:e.clientX,y:e.clientY},shift:e.shiftKey,moved:false,screenPoints:[{x:e.clientX,y:e.clientY}],path:[getCanvasCoords(e)],lastSampleTime:e.timeStamp};
       containerRef.current?.setPointerCapture(e.pointerId);return;
     }
     lastPick.current=null;
@@ -370,7 +370,7 @@ export default function Canvas({
       appendGestureSamples(click,e.nativeEvent,getCanvasCoords);
       if(toolMode==='reference'&&isSmartGestureStroke(click.screenPoints))promoteMembershipGesture(click);
       else {membershipPointer.current=null;if(containerRef.current?.hasPointerCapture(e.pointerId))containerRef.current.releasePointerCapture(e.pointerId);
-        if(!click.moved){setFocusedMemberId(click.id);toggleMember(click.id,!(currentMembership?.selectedIds||confirmedRef?.selectedIds||[]).includes(click.id));}return;}
+        if(!click.moved&&click.id){setFocusedMemberId(click.id);toggleMember(click.id,!(currentMembership?.selectedIds||confirmedRef?.selectedIds||[]).includes(click.id));}return;}
     }
 
     if(panPoint.current){panPoint.current=null;setIsPanning(false);if(containerRef.current?.hasPointerCapture(e.pointerId))containerRef.current.releasePointerCapture(e.pointerId);return;}
@@ -522,7 +522,7 @@ export default function Canvas({
 
   // Active highlights
   const activeCandidate = hoveredInterpretation || activeInterpretation;
-  const currentMembership=membership?resolveMembership(membership,activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes):null;
+  const currentMembership=membership?resolveMembership(membership,activeInterpretation?.selectedIds||confirmedRef?.activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes):null;
   const displayedMembership=membership&&activeCandidate?resolveMembership(membership,activeCandidate.selectedIds,nodes):null;
   const showObjectHighlights=!(draftRef&&inkReading);
   const activeIds = !showObjectHighlights?[]:displayedMembership?displayedMembership.selectedIds:(draftRef?[]:confirmedRef?.membership?validReferenceIds(confirmedRef,nodes):confirmedRef?.selectedIds||[]);
@@ -595,8 +595,8 @@ export default function Canvas({
             const isScreen = node.type === 'screen';
             const isSelected = (movingIds.length?movingIds:activeIds).includes(node.id);
             const isExemplar = exemplarIds.includes(node.id);
-            const membershipTarget=membership?membershipCanvasTarget(node.id,membership,activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes)?.id:undefined;
-            const membershipAction=membership&&(draftRef&&activeInterpretation||!draftRef&&confirmedRef?.membership)&&!isScreen&&!node.library?(currentMembership?.selectedIds.includes(membershipTarget||node.id)?'Click to remove':'Click to add'):undefined;
+            const membershipTarget=membership?membershipCanvasTarget(node.id,membership,activeInterpretation?.selectedIds||confirmedRef?.activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes)?.id:undefined;
+            const membershipAction=membershipTarget&&(draftRef&&activeInterpretation||!draftRef&&confirmedRef?.membership)&&!isScreen&&!node.library?(currentMembership?.selectedIds.includes(membershipTarget)?'Click to remove':'Click to add'):undefined;
             const isHovered = hoveredNodeId === node.id && toolMode === 'pointer';
 
             return (

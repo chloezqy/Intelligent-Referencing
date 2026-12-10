@@ -173,3 +173,30 @@ test('unsuggested objects use the same click toggle without modifiers, preservin
  const titleState=initialMembership(['hc1-title'],nodes);
  assert.equal(membershipCanvasTarget('sc2-title',titleState,['hc1-title'],nodes)?.id,'sc2-title','adding at the current depth does not require Shift');
 });
+
+test('image interpretation toggles the image from the card body and restores it without adding the card',()=>{
+ const ids=['hc1-img','hc2-img'];
+ let state=initialMembership(['hc1','hc2'],nodes);
+ assert.equal(membershipCanvasTarget('hc1-title',state,ids,nodes)?.id,'hc1-img');
+ assert.equal(membershipCanvasTarget('sc2',state,ids,nodes)?.id,'sc2-img');
+ state=editMembership(state,'hc1-img',false,nodes);
+ assert.deepEqual(resolveMembership(state,ids,nodes).selectedIds,['hc2-img']);
+ assert.equal(membershipCanvasTarget('hc1',state,ids,nodes)?.id,'hc1-img');
+ state=editMembership(state,'hc1-img',true,nodes);
+ assert.deepEqual(resolveMembership(state,ids,nodes).selectedIds,ids);
+});
+
+test('title interpretations allow other text roles without guessing between multiple text layers',()=>{
+ const state=initialMembership(['hc1','hc2'],nodes);
+ const ids=['hc1-title','hc2-title'];
+ for(const role of ['price','rating']){
+  const child=nodes.find(node=>node.parent==='hc1'&&node.role===role)!;
+  const target=membershipCanvasTarget(child.id,state,ids,nodes)!;
+  assert.equal(target.id,child.id);
+  const added=editMembership(state,target.id,true,nodes);
+  assert.ok(resolveMembership(added,ids,nodes).selectedIds.includes(child.id));
+ }
+ assert.equal(membershipCanvasTarget('hc1',state,ids,nodes),undefined);
+ assert.equal(membershipCanvasTarget('hc1-img',state,ids,nodes),undefined);
+ assert.equal(membershipCanvasTarget('hc1-img',state,ids,nodes,{deep:true})?.id,'hc1-img');
+});

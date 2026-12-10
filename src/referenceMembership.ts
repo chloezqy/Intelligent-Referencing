@@ -20,7 +20,7 @@ export function membershipFor(reference:InferredReference,nodes:UIElement[]):Ref
 const related=(a:string,b:string,nodes:UIElement[])=>a===b||layerPath(a,nodes).some(n=>n.id===b)||layerPath(b,nodes).some(n=>n.id===a);
 /** Original evidence is retained; explicitly excluded examples stop seeding inference. */
 export function activeExampleIds(state:ReferenceMembership,nodes:UIElement[]){
- return available(state.touchedIds,nodes).filter(id=>!state.excludedIds.some(excluded=>related(id,excluded,nodes)));
+ return available(state.touchedIds,nodes).filter(id=>!layerPath(id,nodes).some(layer=>state.excludedIds.includes(layer.id)));
 }
 /** Exclusions are stored even when out of scope or unavailable. Ancestors cannot swallow a hole. */
 export function resolveMembership(state:ReferenceMembership,candidateIds:string[],nodes:UIElement[]){
@@ -42,8 +42,25 @@ export function resetMembership(state:ReferenceMembership):ReferenceMembership{r
 export function membershipCanvasTarget(rawId:string,state:ReferenceMembership,candidateIds:string[],nodes:UIElement[],options:{deep?:boolean;extend?:boolean}={}){
  const hit=nodes.find(n=>n.id===rawId);if(!hit||hit.type==='screen'||hit.library)return undefined;
  if(options.deep)return hit;
- const known=new Set([...candidateIds,...state.touchedIds,...state.excludedIds,...state.includedIds]);
- return [...layerPath(rawId,nodes)].reverse().find(n=>known.has(n.id))||canvasSelectionTarget(rawId,nodes,resolveMembership(state,candidateIds,nodes).selectedIds,{extend:true})||hit;
+ const path=layerPath(rawId,nodes).reverse();
+ const types=new Set(nodes.filter(node=>candidateIds.includes(node.id)&&!node.library&&node.type!=='screen').map(node=>node.type));
+ if(types.size){
+  const matchesType=(node:UIElement)=>!node.library&&types.has(node.type);
+  const contextualHit=path.find(matchesType);
+  if(contextualHit)return contextualHit;
+  if(state.includedIds.includes(rawId)||state.excludedIds.includes(rawId))return hit;
+
+  // Resolve a composite only when its matching child is unambiguous.
+  for(const parent of path){
+   const matches=descendants([parent.id],nodes).filter(node=>node.id!==parent.id&&matchesType(node));
+   if(matches.length===1)return matches[0];
+   if(matches.length>1)return undefined;
+  }
+  return undefined;
+ }
+
+ const known=new Set([...state.touchedIds,...state.excludedIds,...state.includedIds]);
+ return path.find(node=>known.has(node.id))||canvasSelectionTarget(rawId,nodes,resolveMembership(state,candidateIds,nodes).selectedIds,{extend:true})||hit;
 }
 export function membershipReason(id:string,state:ReferenceMembership,interpretation:Interpretation|undefined,nodes:UIElement[]):MembershipReason{
  if(state.excludedIds.includes(id))return 'excluded';
