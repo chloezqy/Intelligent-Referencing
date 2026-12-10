@@ -16,7 +16,13 @@ Local candidates use authored roles and hierarchy. Type and send a clarification
 
 ## 2. Make a visible library transformation
 
-Select `hc1`, `hc2`, `hc3`, and `hc4` through Layers or a confirmed gesture.
+Studio Blue shows two Product Card variants. A filled red heart marks saved products, and an outline heart marks unsaved products. Both belong to the same card family.
+
+1. Choose Smart Gesture (G) and click the Angle Task Lamp card on Home.
+2. Choose All screens. The Product cards interpretation includes both saved and unsaved cards.
+3. Click cards to exclude them with the minus cursor. For example, exclude some red-heart cards. Click the Product cards option to confirm the remaining targets.
+
+With the negotiated cards selected:
 
 1. In AI Actions, choose Match library.
 2. Select Colors, Text, Corners, Shadow, and Spacing when offered.

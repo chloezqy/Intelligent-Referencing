@@ -876,13 +876,11 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
   const sFav = SCREEN_CONFIGS[3];
   addScreenFrame(sFav);
   addStatusBar(sFav.name, sFav.x, START_Y);
-  addNavBar(sFav.name, sFav.x, START_Y, 'Saved Wishlist (3)');
-
   const favItems = [
     { id: 'fav1', title: 'Camden Accent Chair', price: '$289.00', rating: '4.9', hue: '#f1f5f9', stock: 'In Stock' },
-    { id: 'fav2', title: 'Marlow Dining Chair', price: '$195.00', rating: '4.7', hue: '#e2e8f0', stock: 'Only 2 Left' },
-    { id: 'fav3', title: 'Stoneware Bowl Set', price: '$65.00', rating: '4.6', hue: '#e9f5fe', stock: 'In Stock' }
   ];
+
+  addNavBar(sFav.name, sFav.x, START_Y, `Saved Wishlist (${favItems.length})`);
 
   favItems.forEach((item, i) => {
     const cy = START_Y + 104 + i * 140;
@@ -1008,7 +1006,7 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     type: 'button',
     parent: `screen-favorites`,
     x: sFav.x + 16,
-    y: START_Y + 540,
+    y: START_Y + 104 + favItems.length * 140,
     w: 343,
     h: 46,
     label: 'Move All to Bag CTA',
@@ -1017,7 +1015,7 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     bg: '#0d99ff',
     color: '#ffffff',
     radius: 12,
-    text: 'Move all to bag · $549.00',
+    text: `Move all to bag · ${favItems[0].price}`,
     fontSize: 13,
     fontWeight: '700'
   });
@@ -1337,10 +1335,20 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     fontWeight: '700'
   });
 
+  // The Favorites screen authors the wishlist; the same product shows the same state elsewhere.
+  const savedTitles = new Set(favItems.map(item => item.title));
+  for(const node of nodes){
+    if(node.role!=='favorite')continue;
+    const title=node.label.replace(/^Wishlist Heart · /,'');
+    node.selected=node.screen==='Detail'?savedTitles.has('Camden Accent Chair'):savedTitles.has(title);
+    node.color=node.selected?'#ef4444':'#505050';
+    node.radius=Math.min(node.w,node.h)/2;
+    node.border='1px solid #dddddd';
+  }
   if(style==='contrast'){applyContrastStyles(nodes);return nodes;}
   // A neutral, rectangular retail baseline keeps Studio Blue's transformation visible.
   for(const node of nodes){
-    if(node.type!=='group')node.radius=0;node.shadow=undefined;
+    if(node.type!=='group'&&node.role!=='favorite')node.radius=0;node.shadow=undefined;
     if(node.text){node.fontFamily='Arial, sans-serif';node.letterSpacing=0;node.fontWeight='400';node.color='#242424';}
     if(node.bg&&node.bg!=='transparent')node.bg='#f3f3f3';
     if(node.border)node.border='1px solid #dddddd';
@@ -1359,7 +1367,7 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
       node.bg=active?'#242424':'#f5f5f5';node.color=active?'#ffffff':'#606060';node.border=active?'1px solid #242424':'1px solid #e0e0e0';node.fontWeight='500';
     }
     if(node.role==='tabIcon')node.color=node.fontWeight==='700'?'#171717':'#858585';
-    if(node.role==='favorite'){node.color='#505050';node.bg='#ffffff';}
+    if(node.role==='favorite'){node.color=node.selected?'#ef4444':'#505050';node.bg='#ffffff';}
     if(node.type==='badge'){node.bg='#ededed';node.color='#454545';node.fontWeight='500';}
     if(node.id==='home-hero'){node.bg='#eeeeec';node.color='#202020';node.fontWeight='500';node.fontSize=18;node.text='New for your home.\nShop the collection';node.lineHeight=1.3;}
     if(node.id==='search-input')node.text='Search furniture & home';

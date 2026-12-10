@@ -5,7 +5,13 @@ import type {UIElement} from './types';
 import {applyPatches,validatePatches,changedPatches,Patch} from './editing';
 const STORAGE='sr-document-v2';
 export function useDocument(){
- const [nodes,setNodes]=useState<UIElement[]>(()=>{try{const patches=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(Array.isArray(patches)){validatePatches(MOCK_NODES,MOCK_NODES.filter(n=>!n.library&&n.type!=='screen').map(n=>n.id),patches);return applyPatches(MOCK_NODES,patches);}}catch{}return MOCK_NODES;});
+ const [nodes,setNodes]=useState<UIElement[]>(()=>{try{const patches=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(Array.isArray(patches)){
+  const editableIds=MOCK_NODES.filter(node=>!node.library&&node.type!=='screen').map(node=>node.id);
+  const existingIds=new Set(MOCK_NODES.map(node=>node.id));
+  const retained=patches.filter(patch=>existingIds.has(patch?.id));
+  validatePatches(MOCK_NODES,editableIds,retained);
+  return applyPatches(MOCK_NODES,retained);
+ }}catch{}return MOCK_NODES;});
  const current=useRef(nodes);current.current=nodes;
  const [preview,setPreview]=useState<Patch[]>([]),[revision,setRevision]=useState(0),[storageError,setStorageError]=useState('');
  const history=useRef<{past:UIElement[][];future:UIElement[][]}>({past:[],future:[]});

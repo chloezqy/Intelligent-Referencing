@@ -403,7 +403,9 @@ export default function Canvas({
     const closedPath=closeSmartGesture(pending.path);
     const inkPath=pending.path.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
     setGesturePaths(paths=>pending.shift?[...paths,inkPath]:[inkPath]);
-    const touched=smartGestureEvidence(closedPath,nodes,transform.scale,28);
+    const tappedLayer=!isSmartGestureStroke(pending.screenPoints)&&pending.node
+      ?canvasSelectionTarget(pending.node.id,nodes,[],{deep:pending.deep}):undefined;
+    const touched=tappedLayer?[tappedLayer.id]:smartGestureEvidence(closedPath,nodes,transform.scale,28);
     const results=touched.length?inferSelection(closedPath,nodes):[];
     const first=results[0]||{id:'touched',label:`${touched.length} touched layers`,description:'Directly touched layers',reasoning:'Direct gesture coverage',selectedIds:touched,exemplarIds:touched,inferredIds:[],scope:'exemplars' as const,confidence:'medium' as const};
     const base=pending.shift?(activeInterpretation?.selectedIds??inferredRef?.selectedIds??[]):[];
@@ -623,7 +625,7 @@ export default function Canvas({
                   height: node.h,
                   backgroundColor: node.bg || 'transparent',
                   color: node.color || '#18181b',
-                  borderRadius: node.radius || 0,
+                  borderRadius: node.role==='favorite'?'50%':node.radius||0,
                   border: isScreen ? 'none' : node.border || 'none',
                   fontSize: mockFontSize(node),
                   fontWeight: node.fontWeight as any,

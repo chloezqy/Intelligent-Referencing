@@ -13,7 +13,7 @@ const attempt=(task:number):StudyAttempt=>({id:'attempt',task,startedAt:at,basel
 const event=(type:string,details:Partial<StudyEvent>={}):StudyEvent=>({type,at,...details});
 const complete=(a:StudyAttempt,nodes=MOCK_NODES,refs=[] as ReturnType<typeof freshDemo>['references'])=>evaluateStudy(a,nodes,refs).every(c=>c.done);
 test('all three selection levels accept normal selection or confirmed rough gestures',()=>{
- assert.deepEqual(STUDY_TASKS.slice(0,3).map(t=>t.targets.length),[4,8,15]);
+ assert.deepEqual(STUDY_TASKS.slice(0,3).map(t=>t.targets.length),[4,8,13]);
  for(const task of [0,1,2]){
   const ids=STUDY_TASKS[task].targets,a=attempt(task);
   a.events=[event('selection',{ids,method:'conventional'})];assert.equal(complete(a),true);
@@ -135,7 +135,7 @@ test('Level 3 advances after confirming all images from a normal click and AI in
  a.events.push(event('interpretation_choice',{ids,method:'smart-ref'}));
  const done=completeStudyAttempt(a,MOCK_NODES,[],at),session=newStudySession('P0');session.attempts=[done];
  assert.equal(done.outcome,'complete');assert.equal(nextStudyTask(session),3);
- assert.deepEqual(studySelectionProgress(a),{selected:15,total:15,extra:0});
+ assert.deepEqual(studySelectionProgress(a),{selected:13,total:13,extra:0});
 });
 test('Level 3 cannot reuse an old confirmation or accept library images instead of a product image',()=>{
  const a=attempt(2),ids=STUDY_TASKS[2].targets;
@@ -144,7 +144,7 @@ test('Level 3 cannot reuse an old confirmation or accept library images instead 
  a.events.push(event('interpretation_choice',{ids:['hc1-img']}));assert.equal(complete(a),false);
  a.events.push(event('interpretation_choice',{ids}));assert.equal(complete(a),true);
  a.events.push(event('selection',{ids:[...ids.slice(0,-1),'ds-product-card-img'],method:'conventional'}));assert.equal(complete(a),false);
- assert.deepEqual(studySelectionProgress(a),{selected:14,total:15,extra:1});
+ assert.deepEqual(studySelectionProgress(a),{selected:12,total:13,extra:1});
 });
 test('All screens image interpretation resolves the exact Level 3 set across component types',async()=>{
  const {scopeElements,resolveScopeIds}=await import('./gestureContext');

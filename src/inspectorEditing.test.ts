@@ -17,9 +17,10 @@ test('Inspector filters actions by object compatibility, sibling layout and reco
  assert.deepEqual(inspectorActions(['ds-product-card'],MOCK_NODES).actions,[]);
 });
 test('Reference editing uses only the target and explicitly chosen property categories',()=>{
- const c=localComparison('A',['hc1','sc1'],'fixture',MOCK_NODES);c.purpose=DESIGN_REFERENCE_PURPOSE;c.designReference={direction:sideDirection(c),properties:['colors']};
+ const nodes=applyPatches(MOCK_NODES,[{id:'sc1',changes:{bg:'#f8f6f2'}}]);
+ const c=localComparison('A',['hc1','sc1'],'fixture',nodes);c.purpose=DESIGN_REFERENCE_PURPOSE;c.designReference={direction:sideDirection(c),properties:['colors']};
  assert.deepEqual(inspectorTargets(c,['hc1','sc1']),['sc1']);
- const proposal=referenceTransfer(c,MOCK_NODES);assert.ok(proposal.mappings.length);
+ const proposal=referenceTransfer(c,nodes);assert.ok(proposal.mappings.length);
  assert.ok(proposal.mappings.flatMap(m=>m.patches).every(p=>Object.keys(p.changes).every(key=>['bg','color','border'].includes(key))));
  assert.ok(!inspectorActions(['sc1'],MOCK_NODES,c).actions.includes('Typography'));assert.ok(!inspectorActions(['sc1'],MOCK_NODES,c).actions.includes('Ask AI'));
 });

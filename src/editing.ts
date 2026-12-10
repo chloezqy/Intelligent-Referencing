@@ -81,6 +81,7 @@ export function matchStyles(ids:string[],nodes:UIElement[],sourceId:string):Edit
  const mappings:Mapping[]=[];
  for(const target of targets){if(target.id===source.id)continue;if(target.type!==source.type)continue;
   for(const n of descendants([target.id],nodes)){if(sourceSet.has(n.id))continue;const s=n.id===target.id?source:sourceTree.find(s=>s.id!==source.id&&s.type===n.type&&(n.role?s.role===n.role:!s.role));if(!s||n.type==='image'&&n.id!==target.id)continue;
+   if(n.role==='favorite'&&s.role==='favorite'&&Boolean(n.selected)!==Boolean(s.selected))continue;
    mappings.push({id:`match-${n.id}`,label:`${n.label} ← ${s.label}`,patches:[{id:n.id,changes:styleOf(s)}]});
   }
  }
@@ -93,6 +94,8 @@ export function libraryProposal(ids:string[],nodes:UIElement[]):EditProposal{
  const libraryStyle=(id:string)=>{const source=nodes.find(n=>n.id===id&&n.library);if(!source)throw new Error('The in-file library source is unavailable.');return styleOf(source);};
  const map=(id:string,label:string,predicate:(n:UIElement)=>boolean,style:Partial<UIElement>)=>{const patches=tree.filter(predicate).map(n=>({id:n.id,changes:{...style,token:label}}));if(patches.length)mappings.push({id,label,patches});};
  map('cards','Product Card / Default',n=>n.type==='card'&&n.component==='ProductCard',libraryStyle('ds-product-card'));
+ map('heart-unsaved','Wishlist heart / Unsaved',n=>n.role==='favorite'&&!n.selected,libraryStyle('ds-product-card-fav'));
+ map('heart-saved','Wishlist heart / Saved',n=>n.role==='favorite'&&!!n.selected,libraryStyle('ds-product-card-list-fav'));
  map('images','Product image → library corner radius (preserve image fill)',n=>n.role==='productImage',{radius:libraryStyle('ds-product-card-img').radius});
  map('titles','Product title → Typography / Body',n=>n.role==='productTitle',libraryStyle('ds-product-card-title'));
  map('prices','Price → Typography / Price',n=>n.role==='price',libraryStyle('ds-product-card-price'));

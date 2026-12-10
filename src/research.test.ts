@@ -19,4 +19,4 @@ test('Task 3 requires correct buttons, a new matching fill, and unchanged conten
 for(const level of [4,5] as const)test(`Task ${level}: library state and exact production targets required`,()=>{
  const a=attempt(level),ids=TASKS[level-1].targets;select(a,ids);action(a);assert.equal(evaluateAttempt(a,[]).complete,false);const proposal=libraryProposal(ids,MOCK_NODES),after=applyPatches(MOCK_NODES,proposalPatches(proposal,proposal.mappings.map(m=>m.id),MOCK_NODES));assert.equal(evaluateAttempt(a,[],after).complete,true);select(a,[...ids,'home-chip-0']);assert.equal(evaluateAttempt(a,[],after).complete,false);
 });
-test('Whole-file research excludes read-only library examples and includes checkout CTAs',()=>{assert.equal(TASKS[4].targets.length,15);assert.ok(TASKS[4].targets.includes('chk-place-order-cta'));assert.ok(!TASKS[4].targets.includes('ds-product-card-cta'));});
+test('Whole-file research excludes read-only library examples and includes checkout CTAs',()=>{assert.equal(TASKS[4].targets.length,13);assert.ok(TASKS[4].targets.includes('chk-place-order-cta'));assert.ok(!TASKS[4].targets.includes('ds-product-card-cta'));});

@@ -49,24 +49,32 @@ export function buildLibrary():UIElement[]{
  rule('ds-divider-components',478);
  group('ds-panel-card',48,504,678,400);
  text('ds-card-heading','Components',48,504,500,20,COLORS['Text Primary'],'600',28);
- text('ds-card-caption','Product card / Grid',48,550,300,13);
+ text('ds-card-caption','Product card / Unsaved',48,550,300,13);
  const cardId='ds-product-card',cx=48,cy=590;
- add({id:cardId,type:'card',x:x+cx,y:y+cy,w:198,h:264,label:'Product Card / Default',component:'ProductCard',role:'card',...COMPONENT_STYLES['Product Card']});
+ add({id:cardId,type:'card',x:x+cx,y:y+cy,w:198,h:264,label:'Product Card / Unsaved',component:'ProductCard',role:'card',...COMPONENT_STYLES['Product Card']});
  add({id:`${cardId}-img`,parent:cardId,type:'image',x:x+cx+12,y:y+cy+12,w:174,h:112,label:'Image · Camden Accent Chair',role:'productImage',...PRODUCT_IMAGE_STYLE});
  add({id:`${cardId}-title`,parent:cardId,type:'text',x:x+cx+12,y:y+cy+132,w:174,h:22,label:'Library Product Title',role:'productTitle',text:'Camden Accent Chair',...TYPOGRAPHY.Body,textAlign:'left'});
  add({id:`${cardId}-rating`,parent:cardId,type:'text',x:x+cx+12,y:y+cy+156,w:174,h:18,label:'Library Product Rating',role:'rating',text:'★ 4.9  (128)',...TYPOGRAPHY.Caption,color:COLORS.Secondary,textAlign:'left'});
  add({id:`${cardId}-price`,parent:cardId,type:'text',x:x+cx+12,y:y+cy+180,w:174,h:24,label:'Library Price',role:'price',text:'$289.00',...TYPOGRAPHY.Price,textAlign:'left'});
  add({id:`${cardId}-cta`,parent:cardId,type:'button',x:x+cx+12,y:y+cy+216,w:174,h:36,label:'Library Primary Button',role:'primaryCTA',text:'Add to bag',...COMPONENT_STYLES['Primary Button']});
- text('ds-card-metrics','198 × 264  /  Default',48,872,260,13);
- text('ds-list-heading','Product card / List',294,550,400,13);
+ text('ds-card-metrics','198 × 264  /  Grid',48,872,260,13);
+ text('ds-list-heading','Product card / Saved',294,550,400,13);
  const list='ds-product-card-list',lx=294,ly=590;
- add({id:list,type:'card',x:x+lx,y:y+ly,w:343,h:110,label:'Product Card / List',component:'ProductCard',role:'card',...COMPONENT_STYLES['Product Card']});
- add({id:`list}-img`,parent:list,type:'image',x:x+lx+12,y:y+ly+12,w:80,h:86,label:'Image · Angle Task Lamp',role:'productImage',...PRODUCT_IMAGE_STYLE});
- add({id:`list}-title`,parent:list,type:'text',x:x+lx+104,y:y+ly+12,w:227,h:22,label:'List Product Title',role:'productTitle',text:'Angle Task Lamp',...TYPOGRAPHY.Body,textAlign:'left'});
- add({id:`list}-rating`,parent:list,type:'text',x:x+lx+104,y:y+ly+36,w:227,h:18,label:'List Product Rating',role:'rating',text:'★ 4.7  (65)',...TYPOGRAPHY.Caption,color:COLORS.Secondary,textAlign:'left'});
- add({id:`list}-price`,parent:list,type:'text',x:x+lx+104,y:y+ly+70,w:110,h:26,label:'List Product Price',role:'price',text:'$85.00',...TYPOGRAPHY.Price,textAlign:'left'});
+ add({id:list,type:'card',x:x+lx,y:y+ly,w:343,h:110,label:'Product Card / Saved',component:'ProductCard',role:'card',...COMPONENT_STYLES['Product Card']});
+ add({id:`list}-img`,parent:list,type:'image',x:x+lx+12,y:y+ly+12,w:80,h:86,label:'Image · Camden Accent Chair',role:'productImage',...PRODUCT_IMAGE_STYLE});
+ add({id:`list}-title`,parent:list,type:'text',x:x+lx+104,y:y+ly+12,w:192,h:22,label:'List Product Title',role:'productTitle',text:'Camden Accent Chair',...TYPOGRAPHY.Body,textAlign:'left'});
+ add({id:`list}-rating`,parent:list,type:'text',x:x+lx+104,y:y+ly+36,w:227,h:18,label:'List Product Rating',role:'rating',text:'★ 4.9  (128)',...TYPOGRAPHY.Caption,color:COLORS.Secondary,textAlign:'left'});
+ add({id:`list}-price`,parent:list,type:'text',x:x+lx+104,y:y+ly+70,w:110,h:26,label:'List Product Price',role:'price',text:'$289.00',...TYPOGRAPHY.Price,textAlign:'left'});
  add({id:`list}-cta`,parent:list,type:'button',x:x+lx+247,y:y+ly+66,w:84,h:32,label:'List Primary Button',role:'primaryCTA',text:'Add',...COMPONENT_STYLES['Primary Button']});
- text('ds-list-metrics','343 × 110  /  Compact',294,716,400,13);
+ text('ds-list-metrics','343 × 110  /  List',294,716,400,13);
+ const addHeart=(parent:string,dx:number,dy:number,saved:boolean)=>add({
+  id:`${parent}-fav`,parent,type:'button',role:'favorite',selected:saved,
+  x:x+dx,y:y+dy,w:24,h:24,label:saved?'Wishlist heart / Saved':'Wishlist heart / Unsaved',
+  bg:saved?'#fff0f3':COLORS.Surface,color:saved?'#c83349':COLORS['Text Secondary'],
+  radius:12,border:`1px solid ${saved?'#f4c8d1':COLORS.Border}`
+ });
+ addHeart(cardId,cx+154,cy+20,false);
+ addHeart(list,lx+307,ly+10,true);
  // Controls share a single open column, without surrounding cards.
  group('ds-panel-controls',774,504,598,400);
  text('ds-components-heading','Controls & navigation',774,550,598,13);

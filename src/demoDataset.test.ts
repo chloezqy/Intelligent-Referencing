@@ -20,8 +20,8 @@ test('demo cards align and every authored layer fits within its parent',()=>{
  for(const id of homeIds){const node=(suffix:string)=>MOCK_NODES.find(n=>n.id===`${id}-${suffix}`)!;
   for(const [a,b] of [['title','rating'],['rating','price'],['price','cta']])assert.ok(node(a).y+node(a).h<=node(b).y,`${id}: ${a} overlaps ${b}`);
  }
- assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='productImage').length,15);
- assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='primaryCTA').length,15);
+ assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='productImage').length,13);
+ assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='primaryCTA').length,13);
  assert.equal(MOCK_NODES.filter(n=>!n.library&&n.role==='filterChip').length,8);
 });
 test('neutral baseline offers all library categories and matching preserves product content and layouts',()=>{
@@ -81,10 +81,13 @@ test('library typography fits narrow prices and chips without losing content',as
  }
 });
 
-test('commerce screens use rectangular components, neutral styling and no emoji copy',()=>{
+test('commerce screens keep rectangular components, circular save controls and neutral styling',()=>{
  const commerce=MOCK_NODES.filter(n=>!n.library);
  for(const node of commerce){
-  if(node.type!=='group')assert.equal(node.radius,0,node.id);
+  if(node.role==='favorite'){
+   assert.equal(node.radius,Math.min(node.w,node.h)/2,node.id);
+   assert.match(node.border||'',/^1px solid /,node.id);
+  }else if(node.type!=='group')assert.equal(node.radius,0,node.id);
   if(!isMockSymbol(node))assert.doesNotMatch(node.text||'',/[🔍📍💳⚠️🛍]/u,node.id);
   if(node.text)assert.equal(node.fontFamily,'Arial, sans-serif',node.id);
  }

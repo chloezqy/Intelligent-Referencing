@@ -51,7 +51,7 @@ test('Scope eligibility retains gesture hierarchy and only broadens after scope 
 test('AI-chosen semantic granularity resolves every eligible instance, while touched and mixed groups stay exact',()=>{
  const screen=scopeElements(['hc1-img','hc2-img'],MOCK_NODES,'screen'),file=scopeElements(['hc1-cta'],MOCK_NODES,'document');
  assert.deepEqual(resolveScopeIds(['hc1','hc2'],screen,'screen'),cards);
- assert.equal(resolveScopeIds(['hc1-cta'],file,'document').length,15);
+ assert.equal(resolveScopeIds(['hc1-cta'],file,'document').length,13);
  assert.deepEqual(resolveScopeIds(['hc1-title','hc1-price'],file,'document'),['hc1-title','hc1-price']);
  assert.deepEqual(resolveScopeIds(['hc1','hc1-img'],screen,'exemplars'),['hc1']);
 });

@@ -6,6 +6,10 @@ import {MOCK_NODES} from './data';
 import {buildLibrary,COMPONENT_STYLES,TYPOGRAPHY,COLORS} from './designSystem';
 import {matchStyles,libraryProposal,proposalPatches,applyPatches,changedPatches,descendants} from './editing';
 import EditingToolbar from './components/EditingToolbar';
+import {localReferenceCandidates} from './localReference';
+import {scopeElements} from './gestureContext';
+import {confirmMembership,editMembership,initialMembership} from './referenceMembership';
+import {ACTION_CATEGORIES,categoryProposal,selectionStyleChanges} from './selectionAIActions';
 const ids=['hc1','hc2','hc3','hc4'];
 test('complete card application changes every card and nested styles with real library values',()=>{
  const p=libraryProposal(ids,MOCK_NODES),patches=proposalPatches(p,p.mappings.map(m=>m.id),MOCK_NODES),after=applyPatches(MOCK_NODES,patches);
@@ -80,4 +84,32 @@ test('library matching preserves selected filter state and consistent chip typog
  const selected=after.find(n=>n.id==='search-filter-1')!,source=MOCK_NODES.find(n=>n.id==='ds-component-chip-selected')!;
  assert.equal(selected.selected,true);assert.equal(selected.bg,source.bg);assert.equal(selected.color,source.color);assert.equal(selected.text,'Price < $300');
  for(const id of ids){const chip=after.find(n=>n.id===id)!;assert.equal(chip.fontSize,source.fontSize);if(id!==selected.id)assert.notEqual(chip.bg,selected.bg);}
+});
+
+
+test('all-screen card matching includes both wishlist states and applies library styles to negotiated targets only',()=>{
+ const nodes=MOCK_NODES,exemplarIds=['hc2'],scope='document';
+ const candidate=localReferenceCandidates({
+  contextId:'card-demo',selectedIds:exemplarIds,exemplarIds,scope,elements:scopeElements(exemplarIds,nodes,scope)
+ })[0];
+ const cards=nodes.filter(node=>node.type==='card'&&node.component==='ProductCard'&&!node.library);
+ assert.deepEqual(new Set(candidate.elementIds),new Set(cards.map(card=>card.id)));
+ const saved=nodes.find(node=>node.id==='ds-product-card-list-fav')!;
+ const unsaved=nodes.find(node=>node.id==='ds-product-card-fav')!;
+ assert.equal(saved.selected,true);assert.equal(unsaved.selected,false);
+ assert.notEqual(saved.color,unsaved.color);
+ const membership=editMembership(initialMembership(exemplarIds,nodes),'fav1',false,nodes);
+ const reference=confirmMembership({selectedIds:exemplarIds,exemplarIds,scope,label:'Cards',membership},{
+  id:candidate.id,label:'Product cards',description:'',reasoning:candidate.reason,source:candidate.source,
+  selectedIds:candidate.elementIds,exemplarIds,inferredIds:candidate.elementIds.filter(id=>!exemplarIds.includes(id)),scope,confidence:'medium'
+ },nodes);
+ const changes=selectionStyleChanges(reference.selectedIds,nodes);
+ const proposal=categoryProposal(reference.selectedIds,nodes,changes,[...ACTION_CATEGORIES]);
+ const patches=proposalPatches(proposal,proposal.mappings.map(mapping=>mapping.id),nodes);
+ const after=applyPatches(nodes,patches);
+ for(const excluded of descendants(['fav1'],nodes))assert.deepEqual(after.find(node=>node.id===excluded.id),excluded);
+ assert.equal(after.find(node=>node.id==='sc1-fav')!.color,saved.color);
+ assert.equal(after.find(node=>node.id==='hc2-fav')!.color,unsaved.color);
+ assert.equal(after.find(node=>node.id==='sc1-fav')!.selected,true);
+ assert.equal(after.find(node=>node.id==='hc2-fav')!.selected,false);
 });
