@@ -2117,16 +2117,25 @@ button.primary-action,
 .ai-category-shadow {width:20px;height:14px;background:white;border:1px solid #d3dbe1;border-radius:2px;}
 .ai-category-spacing {display:flex;width:22px;height:16px;border:1px dashed #83909a;box-sizing:border-box;}
 .ai-category-spacing>i {flex:1;background:#c8ddeb;border-radius:1px;}
-.ai-category-canvas {display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eef2f5;padding-top:10px;font-size:13px;}
-.ai-canvas-segments {display:flex;width:120px;padding:2px;border-radius:7px;background:#f1f4f7;}
-.design-ai-actions .ai-canvas-segments button {flex:1;border:0;border-radius:5px;padding:4px 0;background:transparent;font-size:12px;color:var(--sr-text-secondary);}
-.design-ai-actions .ai-canvas-segments button[aria-checked=true] {background:white;box-shadow:0 0 0 1px #d6dfe6;color:var(--sr-text);}
-.ai-canvas-segments[aria-disabled=true] {opacity:.45;}
+.ai-canvas-segments {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;
+ padding:3px;border:1px solid #dfe7ee;border-radius:9px;background:#fff;
+}
+.design-ai-actions .ai-canvas-segments button {
+ border:0;border-radius:6px;min-height:30px;padding:4px 8px;
+ background:transparent;font-size:12px;color:var(--sr-text-secondary);
+}
+.design-ai-actions .ai-canvas-segments button[aria-checked=true] {
+ background:var(--sr-accent-soft);color:var(--sr-accent-strong);font-weight:600;
+}
+.design-ai-actions .ai-canvas-segments:not([aria-disabled=true]) button[aria-checked=false]:hover {background:#f3f6f9;}
+.ai-canvas-segments[aria-disabled=true] {opacity:.45;cursor:default;}
+.ai-canvas-segments[aria-disabled=true] button {cursor:default;}
 .design-ai-actions .ai-category-row:focus-visible,.design-ai-actions .ai-canvas-segments button:focus-visible {outline:2px solid #0d99ff;outline-offset:2px;}
 
-/* Shared property selection treatment: library, source, and design reference. */
-.design-ai-actions .ai-category-row:hover {background:#f3f6f9;}
-.design-ai-actions .ai-category-row[aria-checked=true]:hover {background:#deecfb;}
+/* Category hover feedback accompanies source previews. */
+.design-ai-actions .has-hover-preview .ai-category-row:hover {background:#f3f6f9;}
+.design-ai-actions .has-hover-preview .ai-category-row[aria-checked=true]:hover {background:#deecfb;}
 
 /* Batch 2 (docs/UI_AUDIT.md): inspector property sections use the shared scale so they match AI actions.
    12px body, 11px secondary, 12px/600 section titles, nothing below 10px, slate surfaces. */

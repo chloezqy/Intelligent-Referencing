@@ -125,7 +125,7 @@ export default function SelectionAIActions({comparison,user,onPairStart,onPairDi
    {alreadyMatched&&<StylesMatched onChooseSource={()=>mode==='source'?repick():start('source')}/>}
 
    {!!changes.length&&<>
-    <StyleCategoryRows changes={changes} categories={categories} onHover={onHoverSource} onToggle={category=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}/>
+    <StyleCategoryRows changes={changes} categories={categories} onHover={mode==='source'?onHoverSource:undefined} onToggle={category=>setCategories(previous=>previous.includes(category)?previous.filter(c=>c!==category):[...previous,category])}/>
     <CanvasComparison preview={preview} empty={!chosen.length} onChange={setPreviewMode}/>
    </>}
    {(!!changes.length||!!issue)&&<div className="ai-flow-footer">{!!changes.length&&<button type="button" className="ai-flow-primary" disabled={!!issue} onClick={applyChosen}>{verb} {chosen.length} {chosen.length===1?'style':'styles'}</button>}<button type="button" className="ai-flow-ghost" onClick={dismiss}>Dismiss</button></div>}

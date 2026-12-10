@@ -32,10 +32,10 @@ test('category row click delegates toggling and rerender reflects selection',()=
 test('canvas radio callbacks map Before to false and After to true, empty selection blocks switching',()=>{
  const calls:boolean[]=[];
  const tree=CanvasComparison({preview:true,empty:false,onChange:on=>calls.push(on)});
- const buttons=tree.props.children[1].props.children;
+ const buttons=tree.props.children;
  buttons[0].props.onClick();buttons[1].props.onClick();assert.deepEqual(calls,[false,true]);
  const empty=CanvasComparison({preview:true,empty:true,onChange:on=>calls.push(on)});
- empty.props.children[1].props.children[0].props.onClick();assert.deepEqual(calls,[false,true]);
+ empty.props.children[0].props.onClick();assert.deepEqual(calls,[false,true]);
 });
 test('category rows have no tooltip and hover/focus highlight unique targets with cleanup',()=>{
  const calls:(string[]|null)[]=[];
