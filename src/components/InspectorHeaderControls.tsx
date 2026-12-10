@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {UserRound,ChevronDown,Play,Check} from 'lucide-react';
+import {UserRound,ChevronDown,Play,Check,Share2} from 'lucide-react';
 import type {RoomSnapshot,Session,UserId} from '../collaboration';
 import {userName,userInitial} from '../collaboration';
 
@@ -42,6 +42,6 @@ function PerspectiveMenu({current,room,onPerspective}:{current:UserId;room?:Room
 export default function InspectorHeaderControls({session,room,mode,onPerspective}:{session:Session|null;room?:RoomSnapshot|null;mode:string;onPerspective:(user:'A'|'B')=>void}){
  return <div className="figma-inspector-actions">
   <div className="inspector-profile">{mode==='demo'?<PerspectiveMenu current={session?.userId||'A'} room={room} onPerspective={onPerspective}/>:<><PresenceStack self={session?.userId} room={room}/><ChevronDown size={10}/></>}</div>
-  <div className="inspector-share-actions"><button type="button" disabled aria-label="Present"><Play size={19} strokeWidth={1.5}/><ChevronDown size={10}/></button><button type="button" disabled className="figma-share-button">Share</button></div>
+  <div className="inspector-share-actions"><button type="button" disabled aria-label="Present"><Play size={19} strokeWidth={1.5}/><ChevronDown size={10}/></button><button type="button" disabled aria-label="Share" title="Share" className="figma-share-button"><Share2 size={15} aria-hidden="true"/><span className="share-button-label">Share</span></button></div>
  </div>;
 }
