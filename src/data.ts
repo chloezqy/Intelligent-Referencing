@@ -1322,6 +1322,8 @@ function buildDataset(style: DemoStyle = 'neutral'): UIElement[] {
     fontWeight: '700'
   });
 
+  addTabBar(sCheckout.name, sCheckout.x, START_Y, 3);
+
   // The Favorites screen authors the wishlist; the same product shows the same state elsewhere.
   const savedTitles = new Set(favItems.map(item => item.title));
   for(const node of nodes){
