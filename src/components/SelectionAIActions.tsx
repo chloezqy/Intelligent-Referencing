@@ -1,3 +1,4 @@
+import {ElementPreview} from './ReferencePreviewCard';
 import {StylesMatched} from './StyleMatchStatus';
 import PairStyleMatch from './PairStyleMatch';
 import type {ComparisonContext,UserId} from '../collaboration';
@@ -16,10 +17,19 @@ import {requestAI} from '../aiClient';
 import AIActionsPanel,{AIIcon} from './AIActionsPanel';
 interface Props {comparison?:ComparisonContext;user?:UserId;onPairStart?:()=>void;onPairDismiss?:()=>void;onPairShare?:(details:ReferenceShareDetails)=>void;key?:string;ids:string[];nodes:UIElement[];sourceId:string|null;onSource:(id:string|null)=>void;picking:boolean;onPicking:(v:boolean)=>void;onPreview:(patches:Patch[])=>void;onApply:(proposal:EditProposal,patches:Patch[])=>boolean|void;onUndo:()=>void;canUndo:boolean;onState:(state:string)=>void;onEvent?:(type:string,details?:{patches:Patch[];ids:string[]})=>void;onLocateLibrary?:()=>void;onHoverSource?:(id:string|string[]|null)=>void}
 const fieldLabels:Record<string,string>={bg:'Fill',color:'Text color',border:'Stroke',fontFamily:'Font',fontSize:'Size',fontWeight:'Weight',lineHeight:'Line height',letterSpacing:'Letter spacing',radius:'Radius',shadow:'Shadow',spacing:'Spacing',x:'X',y:'Y',w:'Width',h:'Height'};
-/** The locally ranked source while picking; "Use" makes it the source. */
-export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:string;onUse:(id:string)=>void}){
- return <div className="ai-flow-source-row is-suggested"><i style={{background:node.bg||node.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={node.label}>{node.label}</strong><small>{node.library?"Library":node.screen} · {reason}</small></div><button type="button" className="ai-flow-primary" onClick={()=>onUse(node.id)}>Use source</button></div>;
-}
+export function SuggestedSource({node,nodes,onUse}:{node:UIElement;nodes:UIElement[];onUse:(id:string)=>void}){
+ const label=node.label.replace(/^(?:Wishlist Item|Product Card) \((.+)\)$/, '$1');
+ const location=node.library?'Library':node.screen;
+ return <button type="button" className="ai-source-suggestion" title={node.label}
+   aria-label={`Use suggested source: ${label}${location?` from ${location}`:''}`} onClick={()=>onUse(node.id)}>
+  <span className="ai-source-suggestion-preview" aria-hidden="true">
+   <ElementPreview element={node} nodes={nodes}/>
+  </span>
+  <span className="ai-source-suggestion-footer">
+   <small>Suggested{location?` · ${location}`:''}</small>
+   <span className="ai-source-suggestion-action">Use source</span>
+  </span>
+ </button>;
 }
 export default function SelectionAIActions({comparison,user,onPairStart,onPairDismiss,onPairShare,ids,nodes,sourceId,onSource,picking,onPicking,onPreview,onApply,onUndo,canUndo,onState,onEvent,onLocateLibrary,onHoverSource}:Props){
  const [mode,setMode]=useState<'library'|'source'|null>(comparison?'source':null),[categories,setCategories]=useState<ActionCategory[]>([]),[preview,setPreview]=useState(false),[needCategory,setNeedCategory]=useState(false);
@@ -109,15 +119,20 @@ export default function SelectionAIActions({comparison,user,onPairStart,onPairDi
  const alreadyMatched=!issue&&!changes.length&&(mode==='library'||mode==='source'&&!!sourceId);
  const sourceRow=rootSource&&<div className={`ai-flow-source-row ${issue?'is-warning':''}`}><i style={{background:rootSource.bg||rootSource.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={rootSource.label}>{rootSource.label}</strong><small>Source · {rootSource.library?'Library':`${rootSource.screen} screen`}</small></div>{!alreadyMatched&&<button type="button" className={issue?'ai-flow-change-button':'ai-flow-link'} onClick={()=>repick()}>Change</button>}</div>;
  const suggested=nodes.find(n=>n.id===suggestion);
- const suggestionReason=suggested&&selected[0]?(suggested.component&&suggested.component===selected[0].component?'same component':suggested.role&&suggested.role===selected[0].role?'same role':'same type'):'';
  function applySuggestion(id:string){onHoverSource?.(null);onSource(id);onPicking(false);}
  function repick(){setCategories([]);setPreview(false);onPreview([]);onSource(null);onPicking(true);}
  return <AIActionsPanel count={selected.length}>
   <div className="ai-flow-modes" role="group" aria-label="AI action mode"><button type="button" disabled={!editable||busy} aria-pressed={mode==='library'} onClick={()=>start('library')}>Match library</button><button type="button" disabled={!editable||busy} aria-pressed={mode==='source'} onClick={()=>start('source')}>{ids.length>1?'Match styles':'Match source'}</button></div>
   {!editable&&<p className="ai-actions-empty">Select editable layers to make changes.</p>}
   {waitingForSource&&<div className="ai-flow-source">
-   <div className="ai-flow-dropzone" role="status"><span className="ai-flow-pick-icon"><MousePointer2 size={19} aria-hidden="true"/></span><div><strong>Click a source on the canvas</strong><small>Copy its styles · Keep your content</small></div></div>
-   {(suggesting||suggested)&&<div className="ai-flow-suggested" onMouseEnter={()=>suggested&&onHoverSource?.(suggested.id)} onMouseLeave={()=>onHoverSource?.(null)} onFocus={()=>suggested&&onHoverSource?.(suggested.id)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))onHoverSource?.(null);}}><p className="ai-flow-label">Suggested source</p>{!suggested&&suggesting?<p className="ai-flow-hint-muted" role="status">Looking for a similar layer…</p>:suggested&&<SuggestedSource node={suggested} reason={suggestionReason} onUse={applySuggestion}/>}</div>}
+   <div className="ai-flow-dropzone" role="status">
+    <MousePointer2 size={16} aria-hidden="true"/>
+    <strong>Pick a source on the canvas</strong>
+   </div>
+   {suggested?<div onMouseEnter={()=>onHoverSource?.(suggested.id)} onMouseLeave={()=>onHoverSource?.(null)}
+     onFocus={()=>onHoverSource?.(suggested.id)} onBlur={()=>onHoverSource?.(null)}>
+    <SuggestedSource node={suggested} nodes={nodes} onUse={applySuggestion}/>
+   </div>:suggesting&&<p className="ai-flow-hint-muted" role="status">Finding a similar layer…</p>}
   </div>}
   {comparison&&mode==='source'&&<PairStyleMatch key={comparison.snapshotId} context={comparison} nodes={nodes} user={user} onPreview={onPreview} onApply={onApply} onDismiss={()=>{reset();setMode(null);onPairDismiss?.();}} onShare={onPairShare} onHover={onHoverSource}/> }
   {!comparison&&(mode==='library'||mode==='source'&&!!sourceId)&&<div className="ai-flow-result">

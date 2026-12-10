@@ -36,12 +36,11 @@ test('source levels list the whole card then its styled children, and each level
  assert.deepEqual(levelTargets(['hc1'],MOCK_NODES,'sc1-img','sc1'),['hc1-img']);
 });
 
-test('the suggestion row shows the reason and its Use button sets that layer as the source',()=>{
+test('the suggestion shows the actual card with an explicit Use source action',()=>{
  const node=MOCK_NODES.find(n=>n.id==='sc1')!;let used:string|null=null;
- const element=SuggestedSource({node,reason:'same component',onUse:id=>{used=id;}});
+ const element=SuggestedSource({node,nodes:MOCK_NODES,onUse:id=>{used=id;}});
  const html=renderToStaticMarkup(element);
- assert.match(html,/Search · same component/);assert.match(html,/>Use source</);
- const button=(element.props.children as React.ReactElement[]).find(child=>child.type==='button')!;
- (button.props as {onClick:()=>void}).onClick();
+ assert.match(html,/Suggested · Search/);assert.match(html,/class="element-preview"/);assert.match(html,/<image/);assert.match(html,/>Use source</);assert.match(html,/aria-label="Use suggested source:/);
+ (element.props as {onClick:()=>void}).onClick();
  assert.equal(used,'sc1');
 });

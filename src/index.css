@@ -1875,8 +1875,6 @@ button.primary-action,
 .design-ai-actions .ai-flow-summary {line-height:1.5;}
 
 /* Match a layer: waiting for a layer */
-.design-ai-actions .ai-flow-dropzone { flex-direction:column; }
-.design-ai-actions .ai-flow-dropzone svg { margin-bottom:6px; }
 .design-ai-actions .ai-flow-or { margin:0;text-align:center;font-size:12px;color:var(--ai-muted); }
 .design-ai-actions .ai-flow-source select { width:100%;min-width:0;padding:8px 10px;border:1px solid #d6dce1;border-radius:9px;background:#fff;color:var(--ai-text);font-size:13px; }
 
@@ -1926,7 +1924,6 @@ button.primary-action,
 .design-ai-actions .ai-flow-label { margin:0 0 6px;font-size:12px;color:var(--sr-text-muted); }
 .design-ai-actions .ai-flow-hint-muted { margin:0;font-size:12px;color:var(--sr-text-muted); }
 .design-ai-actions .ai-flow-list-link { align-self:center;margin-top:-4px; }
-.design-ai-actions .ai-flow-suggested { display:flex;flex-direction:column;min-width:0; }
 .design-ai-actions .ai-flow-levels>div { display:flex;flex-wrap:wrap;gap:6px; }
 .design-ai-actions .ai-flow-levels button { padding:4px 12px;border:1px solid #dfe6ec;border-radius:999px;background:#fff;color:var(--sr-text-secondary);font-size:13px; }
 .design-ai-actions .ai-flow-levels button:hover:not([aria-pressed=true]) { background:#f7f8f9; }
@@ -1952,10 +1949,6 @@ button.primary-action,
 .comment-thread .conversation-reply-field>button:disabled {background:#f0f4f7;color:var(--sr-text-subtle);opacity:1;}
 .design-ai-actions .ai-command { gap:7px;border-radius:10px; }
 .design-ai-actions .ai-command>button { border-radius:8px; }
-.design-ai-actions .ai-flow-source-row.is-suggested { padding:10px; }
-.design-ai-actions .ai-flow-source-row.is-suggested strong {font-weight:500;}
-.design-ai-actions .ai-flow-source-row.is-suggested .ai-flow-primary { flex:none;width:auto; }
-.design-ai-actions .ai-flow-suggested .ai-flow-label { font-weight:500; }
 .design-ai-actions .ai-flow-hint-muted[role=status] {display:flex;align-items:center;gap:9px;padding:10px 2px;color:#59778c;}
 .design-ai-actions .ai-flow-hint-muted[role=status]::before {content:"";width:14px;height:14px;flex:none;border:2px solid #d6e9f7;border-top-color:#278fce;border-radius:50%;animation:ai-orbit .8s cubic-bezier(.5,.1,.5,.9) infinite;}
 .design-ai-actions .ai-flow-suggestion[role=status] p:first-child {animation:ai-reveal .35s ease both;}
@@ -1979,26 +1972,38 @@ button.primary-action,
 .interpretation-composer>div {background:transparent;padding:0;}
 .design-ai-actions .ai-command>button {width:32px;height:32px;padding:0;outline:0;box-shadow:none;}
 .design-ai-actions .ai-command button svg {background:transparent;}
-.design-ai-actions .ai-flow-suggested {padding:0;border:0;border-radius:0;background:transparent;gap:5px;}
-.design-ai-actions .ai-flow-source-row.is-suggested {background:white;border-color:#d8e3ec;box-shadow:none;cursor:default;transition:border-color .18s,background .18s;}
-.design-ai-actions .ai-flow-source-row.is-suggested:hover {border-color:#89bfe6;background:#f3f9fe;}
-.design-ai-actions .ai-flow-suggested .ai-flow-label {color:var(--sr-text-secondary);}
 .design-ai-actions .ai-library-label {display:inline;padding:0;border:0;background:transparent;color:#237cb9;font:inherit;font-weight:500;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer;}
 .design-ai-actions .ai-library-label:hover,.design-ai-actions .ai-library-label:focus-visible { text-decoration-style:solid; }
 
-/* Canvas source picking: a compact instruction with a clear interaction cue. */
-.design-ai-actions .ai-flow-dropzone { display:grid;text-align:left; }
-.design-ai-actions .ai-flow-pick-icon { display:grid;place-items:center; }
-.design-ai-actions .ai-flow-dropzone svg {margin:0;color:inherit;}
-.design-ai-actions .ai-flow-dropzone strong { display:block; }
-.design-ai-actions .ai-flow-dropzone small { display:block; }
-.design-ai-actions .ai-flow-dropzone p {grid-column:2;margin:2px 0 0;font-size:10px;line-height:1.5;color:var(--sr-text-muted);}
-
-/* A quiet picking cue, leaving the canvas as the primary interaction. */
-.design-ai-actions .ai-flow-dropzone {grid-template-columns:24px minmax(0,1fr);align-items:center;gap:10px;padding:10px 2px;border:0;border-radius:0;background:transparent;}
-.design-ai-actions .ai-flow-pick-icon {width:24px;height:28px;border-radius:0;background:transparent;box-shadow:none;color:#258bcc;}
-.design-ai-actions .ai-flow-dropzone strong {font-size:12px;font-weight:500;line-height:1.5;color:#344e62;}
-.design-ai-actions .ai-flow-dropzone small {margin-top:4px;font-size:11px;line-height:1.5;color:var(--sr-text-muted);}
+/* One compact surface for canvas picking and the optional suggestion. */
+.design-ai-actions .ai-flow-source {
+ gap:0;background:white;border-radius:var(--sr-radius-md);
+}
+.design-ai-actions .ai-flow-dropzone {
+ display:flex;align-items:center;gap:8px;padding:8px 10px;
+ background:var(--sr-source-soft);border-radius:7px;color:var(--sr-source-text);
+}
+.design-ai-actions .ai-flow-dropzone svg {flex:none;color:var(--sr-source-accent);}
+.design-ai-actions .ai-flow-dropzone strong {font-size:12px;font-weight:600;}
+.design-ai-actions .ai-source-suggestion {
+ display:grid;gap:8px;width:100%;padding:8px 10px;
+ border:0;
+ border-radius:0 0 7px 7px;background:white;text-align:left;color:var(--sr-text);
+}
+.design-ai-actions .ai-source-suggestion:hover {background:var(--sr-source-soft);}
+.ai-source-suggestion-preview {
+ display:block;height:104px;padding:8px;overflow:hidden;
+ border:1px solid var(--sr-border);border-radius:6px;background:var(--sr-surface-muted);
+}
+.ai-source-suggestion-preview .element-preview {display:block;}
+.ai-source-suggestion-footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;}
+.ai-source-suggestion-footer small {color:var(--sr-text-secondary);font-size:11px;}
+.ai-source-suggestion-action {
+ padding:5px 10px;border-radius:var(--sr-radius-md);
+ background:var(--sr-source-accent);color:white;font-size:12px;font-weight:600;
+}
+.design-ai-actions .ai-source-suggestion:is(:hover,:focus-visible) .ai-source-suggestion-action {box-shadow:0 0 0 2px var(--sr-source-border);}
+.design-ai-actions .ai-flow-source>.ai-flow-hint-muted {padding:6px 10px;}
 
 @font-face {font-family:Inter;src:url(/fonts/InterVariable.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}
 
@@ -2164,7 +2169,6 @@ button.primary-action,
 
 /* Primary: 12px semi-bold, 8px corners, 34px tall; 30px compact version for buttons inside rows. */
 .design-ai-actions .ai-flow-primary {min-height:var(--sr-control-h);padding:7px 14px;border-radius:var(--sr-radius-md);font-size:var(--sr-text-md);font-weight:600;}
-.design-ai-actions .ai-flow-source-row.is-suggested .ai-flow-primary {min-height:var(--sr-control-h-compact);padding:6px 10px;border-radius:var(--sr-radius-md);font-size:var(--sr-text-md);font-weight:600;}
 
 /* Secondary (bordered) and quiet (text-only) buttons. */
 .design-ai-actions .ai-flow-secondary {min-height:var(--sr-control-h);padding:7px 12px;border:1px solid var(--sr-border-strong);border-radius:var(--sr-radius-md);color:var(--sr-text);font-size:var(--sr-text-md);font-weight:500;}
