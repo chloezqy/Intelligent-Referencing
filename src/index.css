@@ -2270,10 +2270,14 @@ button.primary-action,
 .ai-pair-thumbnail>svg {max-width:100%;max-height:100%;}
 .design-ai-actions .ai-pair-chips>button {width:26px;height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#617b8d;}
 .design-ai-actions .ai-pair-chips>button:hover {background:#e7f1fc;}
-.ai-pair-mismatch {display:flex;align-items:flex-start;gap:5px;margin:0;font-size:11px;color:#946a24;line-height:1.4;}
-.ai-pair-mismatch svg {flex:none;margin-top:1px;}
 .design-ai-actions .ai-pair-share {display:flex;justify-content:center;align-items:center;gap:5px;border:0;padding:3px;background:none;color:#3f78a8;font-size:12px;}
 .design-ai-actions .ai-pair-share:hover {text-decoration:underline;}
 .ai-pair-ai-status {display:flex;align-items:center;gap:5px;font-size:11px;color:#83909a;}
 .design-ai-actions .ai-pair-ai-status button {border:0;background:none;color:#3f78a8;padding:0;font-size:11px;}
 .ai-category-size {display:block;box-sizing:border-box;border:1.5px solid #6b7882;border-radius:2px;}
+
+
+.design-ai-actions .ai-match-notice .ai-match-status-icon {
+ background:var(--sr-accent-soft);color:var(--sr-accent-strong);
+}
+.design-ai-actions .ai-match-notice p {margin-bottom:0;overflow-wrap:break-word;}

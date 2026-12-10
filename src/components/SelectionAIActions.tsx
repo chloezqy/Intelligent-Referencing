@@ -1,3 +1,4 @@
+import {StylesMatched} from './StyleMatchStatus';
 import PairStyleMatch from './PairStyleMatch';
 import type {ComparisonContext,UserId} from '../collaboration';
 import type {ReferenceShareDetails} from '../unifiedReference';
@@ -5,7 +6,7 @@ import StyleCategoryRows,{CanvasComparison} from './StyleCategoryRows';
 import EditPlanReview from './EditPlanReview';
 import {createEditReview,reviewedPatches,type EditReview} from '../editReview';
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowUp,Check,CircleAlert,MousePointer2,Square} from 'lucide-react';
+import {ArrowUp,CircleAlert,MousePointer2,Square} from 'lucide-react';
 import type {UIElement} from '../types';
 import {ACTION_CATEGORIES,categoryProposal,selectionStyleChanges,type ActionCategory} from '../selectionAIActions';
 import {canvasSourceCandidates} from '../layerStyleReference';
@@ -19,9 +20,6 @@ const fieldLabels:Record<string,string>={bg:'Fill',color:'Text color',border:'St
 export function SuggestedSource({node,reason,onUse}:{node:UIElement;reason:string;onUse:(id:string)=>void}){
  return <div className="ai-flow-source-row is-suggested"><i style={{background:node.bg||node.color||'#eef1f4'}} aria-hidden="true"/><div><strong title={node.label}>{node.label}</strong><small>{node.library?"Library":node.screen} · {reason}</small></div><button type="button" className="ai-flow-primary" onClick={()=>onUse(node.id)}>Use source</button></div>;
 }
-/** A successful comparison with no work to apply. */
-export function StylesMatched({onChooseSource}:{onChooseSource:()=>void}){
- return <div className="ai-match-status" role="status"><span className="ai-match-status-icon" aria-hidden="true"><Check size={15}/></span><div><strong>Styles match</strong><p>No changes needed.</p><button type="button" onClick={onChooseSource}>Choose another source</button></div></div>;
 }
 export default function SelectionAIActions({comparison,user,onPairStart,onPairDismiss,onPairShare,ids,nodes,sourceId,onSource,picking,onPicking,onPreview,onApply,onUndo,canUndo,onState,onEvent,onLocateLibrary,onHoverSource}:Props){
  const [mode,setMode]=useState<'library'|'source'|null>(comparison?'source':null),[categories,setCategories]=useState<ActionCategory[]>([]),[preview,setPreview]=useState(false),[needCategory,setNeedCategory]=useState(false);

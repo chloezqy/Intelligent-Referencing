@@ -1,5 +1,6 @@
+import {StyleMatchNotice,StylesMatched} from './StyleMatchStatus';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {AlertCircle,ArrowLeftRight} from 'lucide-react';
+import {ArrowLeftRight} from 'lucide-react';
 import type {ComparisonContext,UserId} from '../collaboration';
 import type {UIElement} from '../types';
 import type {EditProposal,Patch} from '../editing';
@@ -36,11 +37,11 @@ export default function PairStyleMatch({context,nodes,user,onPreview,onApply,onD
  const mismatch=pairMismatch(nodes.find(n=>n.id===facts.reference[0]),nodes.find(n=>n.id===facts.target[0]));
  return <div ref={root} className="ai-flow-result ai-pair-match">
   <PairChips context={context} nodes={nodes} direction={direction} user={user} onSwap={swap}/>
-  {mismatch&&<p className="ai-pair-mismatch" role="status"><AlertCircle size={13}/>{mismatch}</p>}
+  {mismatch&&<StyleMatchNotice title="Different layer types">{mismatch}</StyleMatchNotice>}
   {facts.reference.length!==1&&<p className="ai-flow-hint-muted">Choose one reference layer to match styles. Grouped selections can still be shared.</p>}
   {ai.message&&<div className="ai-pair-ai-status"><small>AI unavailable · Style matching remains available.</small>{ai.retryable&&<button type="button" onClick={ai.request}>Retry</button>}</div>}
-  {!!facts.changes.length?<><StyleCategoryRows changes={facts.changes} categories={categories} onToggle={toggle} onHover={onHover}/><CanvasComparison preview={preview} empty={!validKeys.length} onChange={setPreview}/><div className="ai-flow-footer"><button type="button" className="ai-flow-primary" disabled={applying||!!result.error} onClick={apply}>{applying?'Applying…':`Apply ${validKeys.length} ${validKeys.length===1?'style':'styles'}`}</button><button type="button" className="ai-flow-ghost" onClick={onDismiss}>Dismiss</button></div></>:<div className="ai-match-status" role="status"><div><strong>{!mismatch&&facts.reference.length===1&&facts.target.length?'Styles already match. Only content differs.':'No compatible style changes available.'}</strong></div></div>}
+  {!!facts.changes.length?<><StyleCategoryRows changes={facts.changes} categories={categories} onToggle={toggle} onHover={onHover}/><CanvasComparison preview={preview} empty={!validKeys.length} onChange={setPreview}/><div className="ai-flow-footer"><button type="button" className="ai-flow-primary" disabled={applying||!!result.error} onClick={apply}>{applying?'Applying…':`Apply ${validKeys.length} ${validKeys.length===1?'style':'styles'}`}</button><button type="button" className="ai-flow-ghost" onClick={onDismiss}>Dismiss</button></div></>:(!mismatch&&facts.reference.length===1&&facts.target.length?<StylesMatched/>:<StyleMatchNotice title="No compatible style changes"/>)}
   {needCategory&&<p className="ai-flow-hint" role="status">Turn on at least one category</p>}
-  {(message||result.error)&&<p className="ai-flow-hint-muted" role="status">{message||result.error}</p>}
+  {result.error?<StyleMatchNotice title="Unable to match styles">{result.error}</StyleMatchNotice>:message&&<p className="ai-flow-hint-muted" role="status">{message}</p>}
  </div>;
 }

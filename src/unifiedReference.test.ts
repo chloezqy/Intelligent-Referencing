@@ -102,11 +102,11 @@ test('Size is separate and unchecked by default; checked categories commit only 
 test('Pair mismatch is compact and no longer suppresses selectable style rows',()=>{
  const c=localComparison('A',['hc1','sc2-img'],'mismatch',MOCK_NODES);
  const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
- assert.match(html,/A card and an image\. Only shared styles are shown\./);assert.match(html,/ai-pair-mismatch/);
+ assert.match(html,/A card and an image\. Only shared styles are shown\./);assert.match(html,/ai-match-notice/);
  assert.doesNotMatch(html,/Suggested match/);
 });
 test('Matching pair retains status without redundant Done or sharing buttons',()=>{
  const c=localComparison('A',['hc1','hc2'],'matching',MOCK_NODES);
  const html=renderToStaticMarkup(React.createElement(PairStyleMatch,{context:c,nodes:MOCK_NODES,onPreview:noop,onApply:()=>true,onDismiss:noop}));
- assert.match(html,/Styles already match\. Only content differs\./);assert.doesNotMatch(html,/>Done<|Share comparison/);
+ assert.match(html,/<strong>Styles match<\/strong><p>No changes needed\.<\/p>/);assert.doesNotMatch(html,/>Done<|Share comparison/);
 });
