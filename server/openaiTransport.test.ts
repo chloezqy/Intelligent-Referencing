@@ -21,6 +21,11 @@ test('long Retry-After returns a safe wait signal instead of retrying early or e
  let calls=0;await assert.rejects(requestOpenAI({},'fixture',{timeoutMs:100,sleep:async()=>{throw Error('Cannot wait beyond deadline');},fetcher:async()=>{calls++;return Response.json({error:{code:'rate_limit_exceeded'}},{status:429,headers:{'Retry-After':'60'}});}}),(e:AIServiceError)=>e.code==='rate_limit'&&e.retryAfter===60);assert.equal(calls,1);
 });
 test('timeouts and malformed responses fail safely',async()=>{
- await assert.rejects(requestOpenAI({},'secret-fixture',{timeoutMs:5,fetcher:async(_u,init)=>new Promise<Response>((_r,reject)=>init!.signal!.addEventListener('abort',()=>reject(Error('secret-fixture')),{once:true}))}),(e:AIServiceError)=>e.code==='timeout'&&!e.message.includes('secret-fixture'));
+ // A real pending fetch keeps Node alive. The mock needs a referenced handle
+ // because AbortSignal.timeout alone can let the test worker exit early.
+ const keepAlive=setInterval(()=>{},1000);
+ try{
+  await assert.rejects(requestOpenAI({},'secret-fixture',{timeoutMs:5,fetcher:async(_u,init)=>new Promise<Response>((_r,reject)=>init!.signal!.addEventListener('abort',()=>reject(Error('secret-fixture')),{once:true}))}),(e:AIServiceError)=>e.code==='timeout'&&!e.message.includes('secret-fixture'));
+ }finally{clearInterval(keepAlive);}
  await assert.rejects(requestOpenAI({},'fixture',{fetcher:async()=>new Response('not json')}),(e:AIServiceError)=>e.code==='invalid_response');
 });

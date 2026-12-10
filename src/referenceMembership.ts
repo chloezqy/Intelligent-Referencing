@@ -1,6 +1,6 @@
 import type {InferredReference,Interpretation,ReferenceMembership,UIElement} from './types';
-import {descendants,roots} from './editing';
-import {layerPath,canvasSelectionTarget} from './selectionInteraction';
+import {descendants,roots} from './editing.js';
+import {layerPath,canvasSelectionTarget} from './selectionInteraction.js';
 
 export type MembershipReason='touched'|'same_component'|'same_semantic_role'|'inside_example'|'manual_inclusion'|'interpretation'|'excluded'|'excluded_descendant';
 export const MEMBERSHIP_REASONS:Record<MembershipReason,string>={
@@ -31,6 +31,12 @@ export function resolveMembership(state:ReferenceMembership,candidateIds:string[
  return {selectedIds,touchedIds,inferredIds:selectedIds.filter(id=>!touchedIds.includes(id)),excludedIds:unique(state.excludedIds),
   blockedIds:candidates.filter(id=>blocked(id)&&!state.excludedIds.includes(id)),
   missingIds:unique([...state.touchedIds,...candidateIds,...state.includedIds]).filter(id=>!nodes.some(n=>n.id===id))};
+}
+/** Natural-language refinements define an exact result; gesture examples remain provenance, not forced matches. */
+export function resolveInterpretationMembership(state:ReferenceMembership,candidateIds:string[],interpretation:Interpretation|undefined,nodes:UIElement[]){
+ if(!interpretation?.id.startsWith('intent-'))return resolveMembership(state,candidateIds,nodes);
+ const resolved=resolveMembership({...state,touchedIds:[]},candidateIds,nodes);
+ return {...resolved,touchedIds:activeExampleIds(state,nodes)};
 }
 export function editMembership(state:ReferenceMembership,id:string,include:boolean,nodes:UIElement[]):ReferenceMembership{
  if(!available([id],nodes).length)return state;
@@ -76,7 +82,7 @@ export function membershipReason(id:string,state:ReferenceMembership,interpretat
  return 'interpretation';
 }
 export function confirmMembership(reference:InferredReference,interpretation:Interpretation,nodes:UIElement[]):InferredReference{
- const membership=membershipFor(reference,nodes),resolved=resolveMembership(membership,interpretation.selectedIds,nodes);
+ const membership=membershipFor(reference,nodes),resolved=resolveInterpretationMembership(membership,interpretation.selectedIds,interpretation,nodes);
  if(!resolved.selectedIds.length)throw Error('Include at least one available layer before confirming.');
  return {...reference,label:interpretation.label,scope:interpretation.scope,selectionMethod:'smart-ref',matchingRole:interpretation.matchingRole,matchingComponent:interpretation.matchingComponent,
   selectedIds:[...resolved.selectedIds],exemplarIds:resolved.selectedIds.filter(id=>membership.touchedIds.includes(id)),
@@ -85,5 +91,5 @@ export function confirmMembership(reference:InferredReference,interpretation:Int
 /** Use the same frozen IDs for transformation, presence and saved-reference handoff. */
 export function validReferenceIds(reference:InferredReference,nodes:UIElement[]){
  if(!reference.membership)return available(reference.selectedIds,nodes);
- return resolveMembership({...reference.membership,includedIds:[]},reference.selectedIds,nodes).selectedIds;
+ return resolveInterpretationMembership({...reference.membership,includedIds:[]},reference.selectedIds,reference.activeInterpretation,nodes).selectedIds;
 }

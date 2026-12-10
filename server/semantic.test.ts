@@ -1,3 +1,4 @@
+import {emptyIntentPlan} from '../src/referenceIntent';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
@@ -72,4 +73,36 @@ test('Design-change disabled and malformed requests retain deterministic fallbac
  let calls=0;const fetcher=async()=>{calls++;throw new Error('Must not call');};
  await endpoint({enabled:false,key:'fixture',fetcher},async url=>{assert.equal((await post(url,{task:'design-changes',contextId:'x',referenceIds:['hc1'],targetIds:['sc1'],properties:['colors']})).status,503);});
  await endpoint({enabled:true,key:'fixture',fetcher},async url=>{assert.equal((await post(url,{task:'design-changes',contextId:'x',referenceIds:['made-up'],targetIds:['sc1'],properties:['colors']})).status,400);});assert.equal(calls,0);
+});
+
+test('intent task keeps previous context, rejects out-of-scope IDs and caches a validated plan',async()=>{
+ const data={
+  task:'reference-intent',contextId:'intent-1',scope:'screen',intent:'Find chair cards',
+  examples:['hc1'],touched:['hc1','hc2'],active:['hc1','hc3'],excluded:['hc2'],included:[],
+  previous:{instruction:'Find these cards',poolIds:['hc1','hc3']}
+ };
+ let calls=0;
+ await endpoint({enabled:true,key:'fixture-only',fetcher:async(_url,init)=>{
+  calls++;
+  const payload=JSON.parse(String(init?.body)),context=JSON.parse(payload.input);
+  assert.equal(payload.text.format.name,'reference_intent');
+  assert.deepEqual(context.active,data.active);
+  assert.deepEqual(context.excluded,data.excluded);
+  assert.deepEqual(context.previous,data.previous);
+  assert.ok(context.elements.some((n:any)=>n.id==='hc1-price'&&n.parent==='hc1'&&n.text==='$289.00'));
+  assert.ok(context.elements.every((n:any)=>n.screen==='Home'));
+  const plan={...emptyIntentPlan(),target:'cards',semanticIds:context.intent==='Invalid reference'?['sc1']:['hc1','hc3'],semanticLabel:'chairs'};
+  return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({status:'execute',plan,message:''})}]}]});
+ }},async url=>{
+  const first=await post(url,data);
+  assert.equal(first.status,200);
+  assert.deepEqual((await first.json()).decision.plan.semanticIds,['hc1','hc3']);
+  const cached=await (await post(url,{...data,contextId:'intent-2'})).json();
+  assert.equal(cached.cached,true);
+  assert.equal(cached.contextId,'intent-2');
+  assert.equal(calls,1);
+  const invalid=await post(url,{...data,intent:'Invalid reference'});
+  assert.equal(invalid.status,502);
+  assert.equal((await invalid.json()).code,'invalid_response');
+ });
 });
