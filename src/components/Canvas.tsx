@@ -17,7 +17,7 @@ import {appendGestureSamples,isSmartGestureStroke} from '../gestureSamples';
 import {canvasSelectionTarget,nestedSelection,mergeLayerSelection,canvasMarqueeTargets,isSelectionDrag,pickSourceTarget} from '../selectionInteraction';
 import {toolDragIntent,moveTargets,movePositions,Positions} from '../toolInteraction';
 import {useSemanticSuggestions} from '../useSemanticSuggestions';
-import {PANEL_SCOPES,scopeScreens,gestureTouched} from '../gestureContext';
+import {PANEL_SCOPES,scopeElements,scopeScreens,gestureTouched} from '../gestureContext';
 import {closeSmartGesture,smartGestureEvidence} from '../smartGesture';
 import {selectionOptionLabel} from '../semanticSuggestionPresentation';
 import { selectionActionLayout, INTERPRETATION_PANEL_WIDTH } from '../selectionActionLayout';
@@ -536,12 +536,14 @@ export default function Canvas({
 
   // Active highlights
   const activeCandidate = hoveredInterpretation || activeInterpretation;
-  const currentMembership=membership?resolveMembership(membership,activeInterpretation?.selectedIds||confirmedRef?.activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],nodes):null;
-  const displayedMembership=membership&&activeCandidate?resolveMembership(membership,activeCandidate.selectedIds,nodes):null;
+  const currentInterpretation=activeInterpretation||confirmedRef?.activeInterpretation;
+  const currentMembership=membership?resolveInterpretationMembership(membership,activeInterpretation?.selectedIds||confirmedRef?.activeInterpretation?.selectedIds||confirmedRef?.selectedIds||[],currentInterpretation,nodes):null;
+  const displayedMembership=membership&&activeCandidate?resolveInterpretationMembership(membership,activeCandidate.selectedIds,activeCandidate,nodes):null;
+  const scopeMembership=membership&&hoveredScope?resolveMembership(membership,scopePreviewIds,nodes):null;
   const showObjectHighlights=!(draftRef&&inkReading);
-  const activeIds = !showObjectHighlights?[]:displayedMembership?displayedMembership.selectedIds:(draftRef?[]:confirmedRef?.membership?validReferenceIds(confirmedRef,nodes):confirmedRef?.selectedIds||[]);
+  const activeIds = !showObjectHighlights?[]:scopeMembership?scopeMembership.selectedIds:displayedMembership?displayedMembership.selectedIds:(draftRef?[]:confirmedRef?.membership?validReferenceIds(confirmedRef,nodes):confirmedRef?.selectedIds||[]);
   const membershipOutlines=showObjectHighlights&&!!membership&&(!!draftRef||!!confirmedRef?.membership)&&!movingIds.length;
-  const outlineMembership=displayedMembership||(membership?resolveMembership(draftRef?membership:{...membership,includedIds:[]},draftRef?[]:confirmedRef?.selectedIds||[],nodes):null);
+  const outlineMembership=scopeMembership||displayedMembership||(membership?resolveMembership(draftRef?membership:{...membership,includedIds:[]},draftRef?[]:confirmedRef?.selectedIds||[],nodes):null);
   const drawingStack = selectionState==='drawing' && !!pendingPointer.current?.shift;
   const showGestureAnimation = selectionState==='drawing' || !!draftRef&&inkReading;
   const previewing = !!activeCandidate && !drawingStack;
